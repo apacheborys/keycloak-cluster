@@ -66,6 +66,39 @@ Local Keycloak 26.x cluster with two nodes, shared PostgreSQL database, and an e
   - Keycloak DB: `postgresql://keycloak:keycloak@localhost:5433/keycloak`
   - Symfony DB: `postgresql://symfony:symfony@localhost:5433/symfony`
 
+## Observe failover when a Keycloak node is stopped
+
+Start the full stack and wait until both Keycloak nodes are healthy:
+
+```bash
+docker compose up -d
+docker compose ps
+./scripts/watch-keycloak-cluster.sh
+```
+
+While the monitor runs, stop either `keycloak-1` or `keycloak-2` in Docker Desktop.
+You can also use a second terminal:
+
+```bash
+docker compose stop keycloak-1
+# Observe node1=DOWN, node2=UP, Nginx=OK in the monitor.
+docker compose start keycloak-1
+```
+
+Repeat with `keycloak-2` after the first node has recovered. Keep Nginx and
+PostgreSQL running. The monitor never stops or starts containers itself.
+`UP`/`DOWN` means direct HTTP reachability, not Docker container status.
+Each `Nginx=OK` requires HTTP 200 from both OIDC discovery and JWKS through
+`localhost:8080`. Failures, curl exit codes (`rc`) and request times are shown
+without client retries. Press Ctrl+C for totals, including checks observed
+with exactly one responding node. Single-node success demonstrates HTTP
+failover; it does not verify login, refresh tokens or session replication.
+
+For a finite run: `CHECKS=5 ./scripts/watch-keycloak-cluster.sh`.
+Use `--help` for URL, realm, interval and timeout settings. The script requires
+Bash and curl; it reads no credentials and changes no application data.
+It exits with code 1 if any load balancer check failed during the run.
+
 ## Extensions
 - Place your JARs/extension folders into `extensions/` (mounted to `/opt/keycloak/providers` on both nodes).
 - After changing `extensions/`: `docker compose restart keycloak-1 keycloak-2`.
