@@ -1,2 +1,6 @@
 .env
 .vscode/
+
+# JetBrains IDE settings
+.idea/
+*.iml
