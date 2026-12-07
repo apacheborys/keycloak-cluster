@@ -43,6 +43,8 @@ final class JwtPolicyDemoCommand extends Command
         private readonly iterable $userEntityConfigs,
         private readonly CallsignValuePrefixer $callsignValuePrefixer,
         private readonly LoggerInterface $logger,
+        #[Autowire('%env(bool:KEYCLOAK_BRIDGE_EXPOSE_INFRASTRUCTURE_FAILURE_STATUS)%')]
+        private readonly bool $exposeInfrastructureFailureStatus,
     ) {
         parent::__construct();
     }
@@ -116,6 +118,7 @@ HELP);
                     userEntityConfigs: $real ? $this->userEntityConfigs : [new UserEntityConfig('trusted', KeycloakUser::class)],
                     callsignValuePrefixer: $real ? $this->callsignValuePrefixer : new CallsignValuePrefixer('demo'),
                     logger: $real ? $this->logger : null,
+                    exposeInfrastructureFailureStatus: $this->exposeInfrastructureFailureStatus,
                 );
                 $technicalValid = $technical?->verifyJwt($token);
                 $result = $this->evaluator->evaluate($token, $scenario['issuers'], $scenario['audiences'], $acceptance, $authenticator);
@@ -126,7 +129,7 @@ HELP);
                 );
                 $passed = $passed && $ok;
                 $results[] = [
-                    'scenario' => $scenario['name'], 'claims' => $this->claimsForDisplay($token),
+                    'scenario' => $scenario['name'], ...$this->claimsForDisplay($token),
                     'allowed_issuers' => $scenario['issuers'], 'allowed_audiences' => $scenario['audiences'],
                     'technical_valid' => $technicalValid, ...$result,
                     'expected_accepted' => $scenario['expected'] ?? null, 'pass' => $ok,
@@ -144,7 +147,7 @@ HELP);
             $message = $exception instanceof InvalidArgumentException ? $exception->getMessage()
                 : 'Cannot run the JWT demo. Check dependencies, token format, policy configuration and Keycloak connectivity.';
             if ($input->getOption('json')) {
-                $output->writeln(json_encode(['error' => $message], JSON_THROW_ON_ERROR));
+                $output->writeln(json_encode(['error' => $message], JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
             } else {
                 $io->error($message);
             }
@@ -176,6 +179,9 @@ HELP);
 
     private function readToken(string $path): string
     {
+        if ($path !== '-' && (str_contains($path, '://') || !is_file($path) || !is_readable($path))) {
+            throw new InvalidArgumentException('Use a readable local JWT file or - for stdin; stream wrappers are not supported.');
+        }
         $raw = @file_get_contents($path === '-' ? 'php://stdin' : $path, false, null, 0, 1048577);
         if ($raw === false || strlen($raw) > 1048576 || trim($raw) === '') {
             throw new InvalidArgumentException('Provide a readable JWT file or stdin, non-empty and at most 1 MiB.');
@@ -184,13 +190,31 @@ HELP);
         return trim($raw);
     }
 
-    /** @return array<string, mixed> */
+    /** @return array{claims: array<string, mixed>, invalid_claim_types: array<string, string>} */
     private function claimsForDisplay(string $token): array
     {
         $parts = explode('.', $token);
-        $payload = json_decode(base64_decode(strtr($parts[1] ?? '', '-_', '+/')) ?: '', true);
+        $payload = json_decode(base64_decode(strtr($parts[1] ?? '', '-_', '+/')) ?: '');
+        $claims = [];
+        $invalidTypes = [];
+        if ($payload instanceof \stdClass) {
+            foreach (['iss', 'aud', 'azp'] as $name) {
+                if (!property_exists($payload, $name)) {
+                    continue;
+                }
+                $value = $payload->{$name};
+                if (is_string($value)) {
+                    $claims[$name] = $value;
+                } elseif ($name === 'aud' && is_array($value) && array_all($value, static fn (mixed $entry): bool => is_string($entry))) {
+                    $claims[$name] = $value;
+                } else {
+                    // Preserve JSON object/array distinctions and never echo arbitrary nested data.
+                    $invalidTypes[$name] = is_object($value) ? 'object' : get_debug_type($value);
+                }
+            }
+        }
 
-        return array_intersect_key(is_array($payload) ? $payload : [], array_flip(['iss', 'aud', 'azp']));
+        return ['claims' => $claims, 'invalid_claim_types' => $invalidTypes];
     }
 
     /** @param list<array<string, mixed>> $results */
@@ -205,9 +229,12 @@ HELP);
         $rows = [];
         foreach ($results as $result) {
             $short = static fn (mixed $value): string => str_replace([SignedTokenProvider::ISSUER, SignedTokenProvider::OTHER_ISSUER], ['A', 'B'], json_encode($value, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+            $claim = static fn (string $name): mixed => isset($result['invalid_claim_types'][$name])
+                ? '(invalid type: ' . $result['invalid_claim_types'][$name] . ')'
+                : ($result['claims'][$name] ?? '(missing)');
             $rows[] = array_map(static fn (string $cell): string => OutputFormatter::escape($cell), [
-                $result['scenario'], $short($result['claims']['iss'] ?? null),
-                $short($result['claims']['aud'] ?? '(missing)'), $short($result['claims']['azp'] ?? '(missing)'),
+                $result['scenario'], $short($claim('iss')),
+                $short($claim('aud')), $short($claim('azp')),
                 $short($result['allowed_issuers']), $short($result['allowed_audiences']),
                 $result['technical_valid'] === null ? 'not run separately' : ($result['technical_valid'] ? 'VALID' : 'INVALID'),
                 ($result['accepted'] ? 'ACCEPT' : 'REJECT') . ' / ' . $result['http'],
@@ -227,7 +254,7 @@ HELP);
         $io->text('Client call: $keycloak->verifyJwt($jwt, $allowedIssuers, $allowedAudiences);');
         $io->text('No allowed_azp setting: client_id/azp and API audience are different concepts. CLI policy overrides do not change the running firewall.');
         if ($passed) {
-            $io->success($matrix ? 'All 12 expected outcomes match, including expected rejections.' : 'Token accepted by the client and Symfony authenticator.');
+            $io->success($matrix ? sprintf('All %d expected outcomes match, including expected rejections.', count($results)) : 'Token accepted by the client and Symfony authenticator.');
         } else {
             $io->error($matrix ? 'Unexpected matrix result.' : 'Token rejected. Read the policy, claims and reason above.');
         }

@@ -73,6 +73,10 @@ omits the claim. `--tamper` changes the payload after signing. `--json` produces
 machine-readable report containing only these three claims, configuration and
 results; it never includes the raw JWT or signing key.
 
+Offline discovery is available only for A and B. Other issuer URLs can fail
+technical discovery even when explicitly allowed; use A/B for offline policy
+experiments and real-token mode for an actual Keycloak issuer.
+
 A rejected single-token example exits 1. Invalid input/configuration exits 2.
 CLI policy overrides affect only that command process, not the HTTP firewall.
 
@@ -80,10 +84,14 @@ CLI policy overrides affect only that command process, not the HTTP firewall.
 
 ```yaml
 # symfony/config/packages/keycloak_bridge.yaml (fragment)
+parameters:
+  keycloak.allowed_issuers: ['%env(KEYCLOAK_BRIDGE_TOKEN_ISSUER)%']
+  keycloak.allowed_audiences: ['%env(KEYCLOAK_BRIDGE_AUDIENCE)%']
+
 keycloak_bridge:
   security:
-    allowed_issuers: ['%env(KEYCLOAK_BRIDGE_TOKEN_ISSUER)%']
-    allowed_audiences: ['%env(KEYCLOAK_BRIDGE_AUDIENCE)%']
+    allowed_issuers: '%keycloak.allowed_issuers%'
+    allowed_audiences: '%keycloak.allowed_audiences%'
 ```
 
 For this stand, set the following in the root `.env`, then recreate Symfony:
@@ -102,7 +110,10 @@ flows. `account` identifies Keycloak's account API; a real application should
 configure its own resource audience and arrange for Keycloak to issue it.
 The offline matrix intentionally uses `orders-api` independently of this default.
 
-Use YAML lists for several allowed values. Both lists must contain at least one
+Edit the two `keycloak.allowed_*` parameters in this file when configuring
+several allowed values. The firewall, debug endpoints and CLI all receive these
+same lists; the command also preserves the configured infrastructure-failure
+status policy. Both lists must contain at least one
 non-blank string. They come from trusted application configuration, never from
 the JWT being checked. `base_url` and `client_id` configure connections and
 client credentials; they do not establish which JWT issuers/audiences to accept.
@@ -142,7 +153,10 @@ for hardcoded audiences and the separate role-based Audience Resolve mapper.
 ## Check your real token
 
 Save only the raw access token to a file, or pipe it through stdin. Avoid putting
-it in command-line arguments. Only the safe `iss`/`aud`/`azp` excerpt is printed.
+it in command-line arguments. Only the `iss`/`aud`/`azp` excerpt is printed.
+Non-string values (except string arrays in `aud`) are omitted and described in
+`invalid_claim_types`; arbitrary nested data is never echoed. `--token-file`
+accepts regular local files or stdin, with a 1 MiB limit, and rejects URL/stream wrappers.
 
 ```bash
 cat /tmp/access-token.jwt | docker compose exec -T -e XDEBUG_MODE=off symfony \
@@ -174,9 +188,10 @@ retry with an issuer derived from the token after a trust failure.
 python3 scripts/test-jwt-policy-demo.py
 ```
 
-The nine CLI checks run in Docker with dedicated unusable database credentials
+The fifteen checks run in Docker with dedicated unusable database credentials
 (`jwt_policy_test` on `127.0.0.1:1`), a Keycloak URL under `unused.invalid`, and
 no-access test client credentials. An accidental database or live-Keycloak call
 therefore cannot touch the development stand. These checks cover the signed
 matrix, CLI policy overrides, one/multiple audiences, issuer restrictions,
-malformed stdin, real-token policy selection and safe token handling.
+malformed stdin, real-token policy selection, shared container configuration,
+unsafe-database refusal and safe token handling.

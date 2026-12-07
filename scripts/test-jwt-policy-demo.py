@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Exercise the CLI in Docker with unusable, isolated DB/Keycloak credentials."""
+import base64
 import json
 from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +17,7 @@ TEST_ENV = {
     "KEYCLOAK_BRIDGE_BASE_URL": "https://unused.invalid",
     "KEYCLOAK_BRIDGE_TOKEN_ISSUER": "https://unused.invalid/realms/jwt-policy-test",
     "KEYCLOAK_BRIDGE_AUDIENCE": "test-api",
+    "KEYCLOAK_BRIDGE_EXPOSE_INFRASTRUCTURE_FAILURE_STATUS": "0",
     "KEYCLOAK_BRIDGE_CLIENT_REALM": "jwt-policy-test",
     "KEYCLOAK_BRIDGE_USER_REALM": "jwt-policy-test",
     "KEYCLOAK_BRIDGE_CLIENT_ID": "policy-test",
@@ -40,6 +43,60 @@ class JwtPolicyDemoTest(unittest.TestCase):
         if token:
             self.assertNotIn(token, process.stdout + process.stderr)
         return report
+
+    def test_shared_policy_is_injected_into_firewall_debug_and_cli(self):
+        process = subprocess.run(
+            [*EXEC, "php", "tests/JwtPolicy/shared-policy.php"],
+            text=True, capture_output=True, cwd=ROOT, timeout=60,
+        )
+        self.assertEqual(0, process.returncode, process.stderr or process.stdout)
+        self.assertTrue(json.loads(process.stdout)["shared_policy"])
+
+    def test_rejects_stream_wrappers_as_token_files(self):
+        report = self.run_demo("--token-file=data://text/plain,not-a-jwt", status=2)
+        self.assertIn("local", report["error"])
+
+    def test_invalid_claim_containers_are_not_echoed(self):
+        secret = "nested-value-must-not-be-printed"
+        payload = {
+            "iss": {"password": secret}, "aud": {"0": "orders-api", "credential": secret},
+            "azp": [secret], "email": secret,
+        }
+        encode = lambda value: base64.urlsafe_b64encode(json.dumps(value).encode()).decode().rstrip("=")
+        token = encode({"alg": "RS256", "kid": "test"}) + "." + encode(payload) + ".signature"
+        report = self.run_demo("--token-file=-", token=token, status=1)
+        row = report["scenarios"][0]
+        self.assertEqual({"iss": "object", "aud": "object", "azp": "array"}, row["invalid_claim_types"])
+        self.assertNotIn(secret, json.dumps(report))
+
+    def test_shared_policy_check_refuses_an_unsafe_database(self):
+        command = [*EXEC[:-1], "-e", "DATABASE_URL=postgresql://unsafe:no_access@postgres:5432/development", EXEC[-1]]
+        process = subprocess.run(
+            [*command, "php", "tests/JwtPolicy/shared-policy.php"],
+            text=True, capture_output=True, cwd=ROOT, timeout=60,
+        )
+        self.assertNotEqual(0, process.returncode)
+        self.assertIn("dedicated inaccessible test database", process.stdout + process.stderr)
+
+    def test_regular_local_file_is_read(self):
+        with tempfile.NamedTemporaryFile(mode="w", dir=ROOT / "symfony/var", prefix="jwt policy ", delete=False) as file:
+            file.write("local-file-private-fixture")
+            path = Path(file.name)
+        try:
+            report = self.run_demo(f"--token-file=var/{path.name}", status=1)
+            self.assertEqual("malformed_token", report["scenarios"][0]["reason"])
+            self.assertNotIn("local-file-private-fixture", json.dumps(report))
+        finally:
+            path.unlink()
+
+    def test_numeric_key_audience_object_is_not_reported_as_an_array(self):
+        payload = {"iss": "https://unused.invalid/realms/jwt-policy-test", "aud": {"0": "orders-api"}, "azp": "frontend"}
+        encode = lambda value: base64.urlsafe_b64encode(json.dumps(value).encode()).decode().rstrip("=")
+        token = encode({"alg": "RS256", "kid": "test"}) + "." + encode(payload) + ".signature"
+        report = self.run_demo("--token-file=-", token=token, status=1)
+        row = report["scenarios"][0]
+        self.assertEqual("object", row["invalid_claim_types"]["aud"])
+        self.assertNotIn("aud", row["claims"])
 
     def test_matrix_checks_real_signatures_and_policy_separately(self):
         report = self.run_demo()
