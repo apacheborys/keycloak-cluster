@@ -4,10 +4,10 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
-        "php": ">=8.2",
+        "php": "^8.4",
         "ext-ctype": "*",
         "ext-iconv": "*",
-        "apacheborys/symfony-keycloak-bundle": "0.0.8",
+        "apacheborys/symfony-keycloak-bundle": "^0.1.1",
         "doctrine/doctrine-bundle": "^3.2",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.6",
@@ -21,7 +21,9 @@
         "symfony/runtime": "7.4.*",
         "symfony/security-bundle": "7.4.*",
         "symfony/validator": "7.4.*",
-        "symfony/yaml": "7.4.*"
+        "symfony/yaml": "7.4.*",
+        "ext-openssl": "*",
+        "apacheborys/keycloak-php-client": "^0.1.0"
     },
     "config": {
         "allow-plugins": {
@@ -63,6 +65,7 @@
         "keycloak:mapper-flow": "XDEBUG_MODE=off php bin/console keycloak:custom-mapper:flow",
         "keycloak:local-id-fallback-flow": "XDEBUG_MODE=off php bin/console keycloak:local-id-fallback:flow",
         "keycloak:advanced-suite": [
+            "@keycloak:jwt-policy",
             "@keycloak:functional-suite",
             "@keycloak:role-flow",
             "@keycloak:jwt-flow",
@@ -76,7 +79,8 @@
         ],
         "post-update-cmd": [
             "@auto-scripts"
-        ]
+        ],
+        "keycloak:jwt-policy": "XDEBUG_MODE=off php bin/console keycloak:jwt-policy:demo"
     },
     "conflict": {
         "symfony/symfony": "*"
@@ -89,24 +93,12 @@
     },
     "repositories": [
         {
-            "type": "path",
-            "url": "/app/keycloak-php-client",
-            "options": {
-                "symlink": true
-            },
-            "versions": {
-                "apacheborys/keycloak-php-client": "0.0.17"
-            }
+            "type": "vcs",
+            "url": "https://github.com/apacheborys/keycloak-php-client"
         },
         {
-            "type": "path",
-            "url": "/app/symfony-keycloak-bundle",
-            "options": {
-                "symlink": true
-            },
-            "versions": {
-                "apacheborys/symfony-keycloak-bundle": "0.0.8"
-            }
+            "type": "vcs",
+            "url": "https://github.com/apacheborys/symfony-keycloak-bundle"
         }
     ]
 }

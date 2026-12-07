@@ -29,7 +29,6 @@ final readonly class KeycloakJwtAuthorizationFlowService
     public function __construct(
         private KeycloakServiceInterface $keycloakService,
         private KeycloakJwtAuthenticator $jwtAuthenticator,
-        private KeycloakJwtAuthenticatorFactory $jwtAuthenticatorFactory,
         private KeycloakUserCloneFactory $userCloneFactory,
         private HttpClientInterface $httpClient,
         private ValidatorInterface $validator,
@@ -176,23 +175,6 @@ final readonly class KeycloakJwtAuthorizationFlowService
                 jwt: $jwt,
             );
         } catch (AuthenticationException $exception) {
-            if (
-                $exception instanceof KeycloakJwtAuthenticationException
-                && $exception->getReasonCode() === KeycloakJwtAuthenticationException::REASON_UNSUPPORTED_ISSUER
-            ) {
-                try {
-                    $token = JsonWebToken::fromRawToken(rawToken: $jwt);
-                    $this->authenticateWithAuthenticator(
-                        authenticator: $this->jwtAuthenticatorFactory->createForIssuer($token->getPayload()->getIss()),
-                        jwt: $jwt,
-                    );
-
-                    return true;
-                } catch (AuthenticationException $derivedException) {
-                    throw new LogicException('KeycloakJwtAuthenticator rejected JWT token: ' . $derivedException->getMessage(), 0, $derivedException);
-                }
-            }
-
             throw new LogicException('KeycloakJwtAuthenticator rejected JWT token: ' . $exception->getMessage(), 0, $exception);
         }
 

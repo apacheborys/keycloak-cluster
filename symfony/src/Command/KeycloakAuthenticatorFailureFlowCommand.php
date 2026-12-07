@@ -12,7 +12,7 @@ use Apacheborys\KeycloakPhpClient\Exception\KeycloakInvalidResponseException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakRateLimitException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakServerException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakTransportException;
-use Apacheborys\KeycloakPhpClient\Service\KeycloakJwtVerificationServiceInterface;
+use Apacheborys\KeycloakPhpClient\Service\KeycloakJwtAcceptanceServiceInterface;
 use Apacheborys\KeycloakPhpClient\ValueObject\KeycloakClientConfig;
 use Apacheborys\SymfonyKeycloakBridgeBundle\Model\UserEntityConfig;
 use Apacheborys\SymfonyKeycloakBridgeBundle\Security\Exception\KeycloakJwtAuthenticationException;
@@ -49,6 +49,10 @@ final class KeycloakAuthenticatorFailureFlowCommand extends Command
      */
     public function __construct(
         private readonly KeycloakClientConfig $keycloakClientConfig,
+        #[Autowire('%keycloak.allowed_issuers%')]
+        private readonly array $allowedIssuers,
+        #[Autowire('%keycloak.allowed_audiences%')]
+        private readonly array $allowedAudiences,
         #[AutowireIterator('keycloak.user_entity_config')]
         iterable $userEntityConfigs,
         private readonly CallsignValuePrefixer $callsignValuePrefixer,
@@ -148,7 +152,7 @@ final class KeycloakAuthenticatorFailureFlowCommand extends Command
      * @return list<array{
      *     name: string,
      *     token: string,
-     *     service: KeycloakJwtVerificationServiceInterface,
+     *     service: KeycloakJwtAcceptanceServiceInterface,
      *     expected_status: int,
      *     expected_reason: string
      * }>
@@ -168,7 +172,7 @@ final class KeycloakAuthenticatorFailureFlowCommand extends Command
                 'token' => $validJwt,
                 'service' => $this->createVerificationService(static fn (string $_): bool => false),
                 'expected_status' => $this->expectedStatus(Response::HTTP_UNAUTHORIZED),
-                'expected_reason' => KeycloakJwtAuthenticationException::REASON_SIGNATURE_VALIDATION_FAILED,
+                'expected_reason' => KeycloakJwtAuthenticationException::REASON_TOKEN_VALIDATION_FAILED,
             ],
             [
                 'name' => 'KeycloakRateLimitException',
@@ -290,14 +294,15 @@ final class KeycloakAuthenticatorFailureFlowCommand extends Command
      */
     private function runScenario(
         string $token,
-        KeycloakJwtVerificationServiceInterface $verificationService,
+        KeycloakJwtAcceptanceServiceInterface $verificationService,
         int $expectedStatus,
         string $expectedReason,
     ): array {
         $request = new Request(server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
         $authenticator = new KeycloakJwtAuthenticator(
-            jwtVerificationService: $verificationService,
-            keycloakClientConfig: $this->keycloakClientConfig,
+            jwtAcceptanceService: $verificationService,
+            allowedIssuers: $this->allowedIssuers,
+            allowedAudiences: $this->allowedAudiences,
             userEntityConfigs: $this->userEntityConfigs,
             callsignValuePrefixer: $this->callsignValuePrefixer,
             exposeInfrastructureFailureStatus: $this->exposeInfrastructureFailureStatus,
@@ -370,14 +375,14 @@ final class KeycloakAuthenticatorFailureFlowCommand extends Command
         $now = time();
         $identifier = Uuid::uuid4()->toString();
         $prefixedIdentifier = $this->callsignValuePrefixer->prefix($identifier);
-        $issuer = rtrim($this->keycloakClientConfig->getBaseUrl(), '/') . '/realms/' . $this->keycloakClientConfig->getClientRealm();
+        $issuer = $this->allowedIssuers[0];
 
         $payload = [
             'exp' => $now + 3600,
             'iat' => $now,
             'jti' => Uuid::uuid4()->toString(),
             'iss' => $issuer,
-            'aud' => [$this->keycloakClientConfig->getClientId()],
+            'aud' => $this->allowedAudiences,
             'sub' => Uuid::uuid4()->toString(),
             'typ' => 'Bearer',
             'azp' => $this->keycloakClientConfig->getClientId(),
@@ -440,16 +445,16 @@ final class KeycloakAuthenticatorFailureFlowCommand extends Command
         );
     }
 
-    private function createVerificationService(callable $handler): KeycloakJwtVerificationServiceInterface
+    private function createVerificationService(callable $handler): KeycloakJwtAcceptanceServiceInterface
     {
-        return new class(Closure::fromCallable($handler)) implements KeycloakJwtVerificationServiceInterface
+        return new class(Closure::fromCallable($handler)) implements KeycloakJwtAcceptanceServiceInterface
         {
             public function __construct(
                 private readonly Closure $handler,
             ) {
             }
 
-            public function verifyJwt(string $jwt): bool
+            public function verifyJwt(string $jwt, array $allowedIssuers, array $allowedAudiences): bool
             {
                 return ($this->handler)($jwt);
             }

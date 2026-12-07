@@ -10,14 +10,14 @@ Local Keycloak 26.x cluster with two nodes, shared PostgreSQL database, and an e
 
 ## Compatibility notes for current library versions
 - The demo is currently aligned with:
-  - `apacheborys/keycloak-php-client: 0.0.17`
-  - `apacheborys/symfony-keycloak-bundle: 0.0.8`
+  - `apacheborys/keycloak-php-client: 0.1.0`
+  - `apacheborys/symfony-keycloak-bundle: 0.1.1`
 - The demo now covers the release line that adds:
   - typed Keycloak HTTP exceptions in `apacheborys/keycloak-php-client`, including `KeycloakRateLimitException`, `KeycloakInvalidResponseException`, `KeycloakServerException`, `KeycloakTransportException`, `KeycloakAuthenticationException`, and `KeycloakAuthorizationException`
   - safe Symfony authenticator failure mapping in `apacheborys/symfony-keycloak-bundle`
 - JWT verification flows now exercise the bundle authenticator path directly, including explicit handling when the authenticator rejects a token.
 - `keycloak_bridge.security.expose_infrastructure_failure_status` is enabled by default in this test stand via `KEYCLOAK_BRIDGE_EXPOSE_INFRASTRUCTURE_FAILURE_STATUS=1`.
-  - `1` allows infrastructure and upstream availability failures such as JWKS fetch or Keycloak outages to surface as `429` / `502` / `503`.
+  - `1` preserves `429` / `502` / `503` when an injected acceptance service propagates typed upstream exceptions. The default client reports technical failures as `false`, resulting in `401`.
   - `0` forces those paths to return `401` instead, while the bundle still logs diagnostics through the configured Symfony logger.
 - The firewall-protected authenticator route returns minimal safe JSON such as:
   ```json
@@ -33,9 +33,23 @@ Local Keycloak 26.x cluster with two nodes, shared PostgreSQL database, and an e
 - `keycloak_bridge.callsign` is now required. In this repository it namespaces local-id data exposed to Keycloak and JWTs, for example:
   - attribute: `external-user-id`
   - JWT claim: `external_user_id`
-- `KEYCLOAK_BRIDGE_BASE_URL` defaults to `http://localhost:8080` in this test stand so the real Symfony authenticator accepts the issuer published in local JWTs.
+- `KEYCLOAK_BRIDGE_BASE_URL` defaults to `http://localhost:8080` for client connections. JWT trust is configured separately through `KEYCLOAK_BRIDGE_TOKEN_ISSUER` and `KEYCLOAK_BRIDGE_AUDIENCE`.
 - The demo now includes a dedicated local-id fallback flow where `keycloakId` is intentionally `null` and the libraries must continue working through the local-id attribute fallback.
 - Flow commands now validate their input with `symfony/validator` before making Keycloak calls. This keeps integration failures focused on library behavior instead of malformed local fixtures.
+
+## JWT issuer / audience / requesting-client demo
+
+```bash
+docker compose exec symfony composer keycloak:jwt-policy
+```
+
+Shows 12 signed-token scenarios as a table: exact issuer trust, string/array
+`aud`, multiple allowed values, and why `azp` never replaces `aud`. The default
+matrix runs entirely in memory with real RSA verification and no database or
+Keycloak mutations. Use `--single` to try your own claim/policy values or
+`--token-file=-` to check a real token through stdin.
+
+[Examples and Keycloak audience-mapper setup](docs/use-cases/08-jwt-issuer-audience-azp.md).
 
 ## Detailed documentation
 - Full documentation index: [docs/README.md](docs/README.md)
@@ -123,8 +137,9 @@ It exits with code 1 if any load balancer check failed during the run.
   - Fixture storage now uses ORM (`Entity + Repository`) with migrations.
   - Run once on fresh install (or after dependency updates): `docker compose exec symfony php bin/console doctrine:migrations:migrate --no-interaction`
 - Local bundle development:
-  - `BUNDLE_PATH` -> mounts `symfony-keycloak-bundle` into `/app/symfony-keycloak-bundle` (Composer path repo).
-  - `CLIENT_PATH` -> mounts `keycloak-php-client` into `/app/keycloak-php-client` (Composer path repo).
+  - The default Composer lock installs approved library releases from GitHub, independently of local unpublished library changes.
+  - `BUNDLE_PATH` / `CLIENT_PATH` still mount sibling checkouts at `/app/symfony-keycloak-bundle` and `/app/keycloak-php-client`.
+  - To work against these checkouts, explicitly add path repositories to the application's Composer configuration and assign accurate versions in each repository's `options.versions`. Restore the committed Composer configuration/lock to return to the reproducible demo.
 
 ## Non-obvious implementation details
 - Why `socat` is installed in `symfony.Dockerfile`:

@@ -12,17 +12,22 @@ use Apacheborys\KeycloakPhpClient\Exception\KeycloakInvalidResponseException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakRateLimitException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakServerException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakTransportException;
-use Apacheborys\KeycloakPhpClient\Service\KeycloakJwtVerificationServiceInterface;
+use Apacheborys\KeycloakPhpClient\Service\KeycloakJwtAcceptanceServiceInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Throwable;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 #[Route('/api/keycloak', name: 'api_keycloak_')]
 final readonly class KeycloakJwtDebugController
 {
     public function __construct(
-        private KeycloakJwtVerificationServiceInterface $jwtVerificationService,
+        private KeycloakJwtAcceptanceServiceInterface $jwtAcceptanceService,
+        #[Autowire('%keycloak.allowed_issuers%')]
+        private array $allowedIssuers,
+        #[Autowire('%keycloak.allowed_audiences%')]
+        private array $allowedAudiences,
     ) {
     }
 
@@ -47,7 +52,7 @@ final readonly class KeycloakJwtDebugController
         }
 
         try {
-            $isValid = $this->jwtVerificationService->verifyJwt($token);
+            $isValid = $this->jwtAcceptanceService->verifyJwt($token, $this->allowedIssuers, $this->allowedAudiences);
         } catch (KeycloakException $exception) {
             return $this->buildVerificationFailureResponse($exception);
         }
@@ -90,7 +95,7 @@ final readonly class KeycloakJwtDebugController
         }
 
         try {
-            $isValid = $this->jwtVerificationService->verifyJwt($token);
+            $isValid = $this->jwtAcceptanceService->verifyJwt($token, $this->allowedIssuers, $this->allowedAudiences);
         } catch (KeycloakException $exception) {
             return $this->buildVerificationFailureResponse($exception);
         }

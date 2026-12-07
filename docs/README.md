@@ -17,6 +17,8 @@ The goal is to show realistic integration patterns, not only isolated API calls.
 - [Use Case 6: Role Lifecycle Automation and JWT Role Verification](./use-cases/06-role-management-lifecycle.md)
 - [Use Case 7: Operating Without Persisted Keycloak Id](./use-cases/07-local-id-fallback-without-persisted-keycloak-id.md)
 
+- [Use Case 8: JWT issuer, audience and requesting client](./use-cases/08-jwt-issuer-audience-azp.md)
+
 ## Quick validation commands
 
 Run from project root:
@@ -31,6 +33,7 @@ The suite validates:
 
 - user creation with plain password
 - user creation with hashed passwords (`argon`, `bcrypt`, `md5`)
+- isolated signed-token issuer/audience/azp policy matrix
 - role update flow
 - JWT verification and refresh flow, including direct debug verification and the real `/api/protected/me` firewall path
 - authenticator failure response mapping
@@ -39,11 +42,11 @@ The suite validates:
 
 ## Current version notes
 
-- This repository currently targets `apacheborys/keycloak-php-client 0.0.17` and `apacheborys/symfony-keycloak-bundle 0.0.8`.
+- This repository currently targets `apacheborys/keycloak-php-client 0.1.0` and `apacheborys/symfony-keycloak-bundle 0.1.1`.
 - The current demo release line covers typed Keycloak HTTP exceptions in the client and safe Symfony authenticator failure mapping in the bundle.
 - Typed client exceptions exercised in this stack include `KeycloakRateLimitException`, `KeycloakInvalidResponseException`, `KeycloakServerException`, `KeycloakTransportException`, `KeycloakAuthenticationException`, and `KeycloakAuthorizationException`.
 - `keycloak_bridge.security.expose_infrastructure_failure_status` is wired through `KEYCLOAK_BRIDGE_EXPOSE_INFRASTRUCTURE_FAILURE_STATUS` and defaults to `1` in this stack.
-- Use `1` to let infrastructure and upstream failures return `429` / `502` / `503`; use `0` to force those paths to return `401` while keeping diagnostics in the logs.
+- Use `1` to preserve `429` / `502` / `503` for propagated typed exceptions; use `0` to map them to `401`. The default client reports technical failures as `false` and therefore produces `401`.
 - Minimal authenticator responses are returned to clients, for example:
   ```json
   {
