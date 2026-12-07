@@ -14,7 +14,6 @@ use Apacheborys\KeycloakPhpClient\ValueObject\OidcGrantType;
 use Apacheborys\SymfonyKeycloakBridgeBundle\Model\UserEntityConfig;
 use Apacheborys\SymfonyKeycloakBridgeBundle\Security\KeycloakJwtAuthenticator;
 use Apacheborys\SymfonyKeycloakBridgeBundle\Security\KeycloakJwtUser;
-use Apacheborys\SymfonyKeycloakBridgeBundle\Security\Exception\KeycloakJwtAuthenticationException;
 use Apacheborys\SymfonyKeycloakBridgeBundle\Service\Internal\CallsignValuePrefixer;
 use LogicException;
 use RuntimeException;
@@ -36,7 +35,6 @@ final readonly class KeycloakLocalIdFallbackFlowService
     public function __construct(
         private KeycloakServiceInterface $keycloakService,
         private KeycloakJwtAuthenticator $jwtAuthenticator,
-        private KeycloakJwtAuthenticatorFactory $jwtAuthenticatorFactory,
         #[AutowireIterator('keycloak.user_entity_config')]
         private iterable $userEntityConfigs,
         private CallsignValuePrefixer $callsignValuePrefixer,
@@ -349,22 +347,7 @@ final readonly class KeycloakLocalIdFallbackFlowService
                 jwt: $jwt,
             );
         } catch (AuthenticationException $exception) {
-            if (
-                $exception instanceof KeycloakJwtAuthenticationException
-                && $exception->getReasonCode() === KeycloakJwtAuthenticationException::REASON_UNSUPPORTED_ISSUER
-            ) {
-                try {
-                    $token = JsonWebToken::fromRawToken(rawToken: $jwt);
-                    $passport = $this->authenticateWithAuthenticator(
-                        authenticator: $this->jwtAuthenticatorFactory->createForIssuer($token->getPayload()->getIss()),
-                        jwt: $jwt,
-                    );
-                } catch (AuthenticationException $derivedException) {
-                    throw new LogicException('KeycloakJwtAuthenticator rejected JWT token: ' . $derivedException->getMessage(), 0, $derivedException);
-                }
-            } else {
-                throw new LogicException('KeycloakJwtAuthenticator rejected JWT token: ' . $exception->getMessage(), 0, $exception);
-            }
+            throw new LogicException('KeycloakJwtAuthenticator rejected JWT token: ' . $exception->getMessage(), 0, $exception);
         }
 
         $userBadge = $passport->getBadge(UserBadge::class);

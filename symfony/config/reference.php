@@ -1014,6 +1014,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     logger_service?: scalar|Param|null, // Default: null
  *     realm_list_ttl?: int|Param, // Default: 3600
  *     security?: array{
+ *         allowed_issuers?: list<string|Param>,
+ *         allowed_audiences?: list<string|Param>,
  *         expose_infrastructure_failure_status?: bool|Param, // Default: true
  *     },
  *     user_entities?: array<string, array{ // Default: []
