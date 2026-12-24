@@ -22,8 +22,15 @@ keycloak_bridge:
   user_entities:
     'App\\Keycloak\\LocalUser':
       realm: '%env(KEYCLOAK_BRIDGE_USER_REALM)%'
+      # The identifier stays optional (ADR 0003): users without a value — the realm admin, service
+      # accounts, pre-migration users — must keep logging in and syncing. `false` also removes a rule
+      # an older release wrote.
+      attributes_map:
+        - { property: 'id', required: false }
       role:
         allow_creation: true
     'App\\Keycloak\\FixtureUser':
       realm: '%env(KEYCLOAK_BRIDGE_MAPPER_REALM)%'
+      attributes_map:
+        - { property: 'id', required: false }
       mapper: 'App\\Keycloak\\Mapper\\FixtureUserMapper'

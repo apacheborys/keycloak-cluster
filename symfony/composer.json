@@ -7,23 +7,23 @@
         "php": "^8.4",
         "ext-ctype": "*",
         "ext-iconv": "*",
-        "apacheborys/symfony-keycloak-bundle": "^0.1.1",
+        "ext-openssl": "*",
+        "apacheborys/keycloak-php-client": "^0.2",
+        "apacheborys/symfony-keycloak-bundle": "^0.2",
         "doctrine/doctrine-bundle": "^3.2",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.6",
         "nyholm/psr7": "^1.8.2",
         "symfony/console": "7.4.*",
         "symfony/dotenv": "7.4.*",
-        "symfony/flex": "^2.10",
+        "symfony/flex": "^2.12",
         "symfony/framework-bundle": "7.4.*",
         "symfony/http-client": "7.4.*",
-        "symfony/monolog-bundle": "^3.11.1",
+        "symfony/monolog-bundle": "^3.11.3",
         "symfony/runtime": "7.4.*",
         "symfony/security-bundle": "7.4.*",
         "symfony/validator": "7.4.*",
-        "symfony/yaml": "7.4.*",
-        "ext-openssl": "*",
-        "apacheborys/keycloak-php-client": "^0.1.0"
+        "symfony/yaml": "7.4.*"
     },
     "config": {
         "allow-plugins": {
@@ -66,6 +66,7 @@
         "keycloak:local-id-fallback-flow": "XDEBUG_MODE=off php bin/console keycloak:local-id-fallback:flow",
         "keycloak:advanced-suite": [
             "@keycloak:bootstrap",
+            "@keycloak:identifier-check",
             "@keycloak:jwt-policy",
             "@keycloak:functional-suite",
             "@keycloak:role-flow",
@@ -82,7 +83,8 @@
             "@auto-scripts"
         ],
         "keycloak:jwt-policy": "XDEBUG_MODE=off php bin/console keycloak:jwt-policy:demo",
-        "keycloak:bootstrap": "XDEBUG_MODE=off php bin/console keycloak:bootstrap"
+        "keycloak:bootstrap": "XDEBUG_MODE=off php bin/console keycloak:bootstrap",
+        "keycloak:identifier-check": "XDEBUG_MODE=off php bin/console keycloak:identifier-attribute:check"
     },
     "conflict": {
         "symfony/symfony": "*"
@@ -96,10 +98,12 @@
     "repositories": [
         {
             "type": "vcs",
+            "no-api": true,
             "url": "https://github.com/apacheborys/keycloak-php-client"
         },
         {
             "type": "vcs",
+            "no-api": true,
             "url": "https://github.com/apacheborys/symfony-keycloak-bundle"
         }
     ]
