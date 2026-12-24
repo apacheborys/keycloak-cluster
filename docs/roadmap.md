@@ -424,6 +424,14 @@ Milestones (target versions; flashlight: names and order only, no dates):
 - E2E for rotation runs only in provisioned mode: rotating keys needs an administrator, while the
   library under test still uses only the API client's credentials (ADR 0006).
 
+### 2026-12-24 — client signing-key cache implemented (TASK-015…017), 5-role review
+
+- Client branch `feat/signing-key-cache`. Unit 541 tests, local CI green on 8.4/8.5/8.6, e2e 46/46
+  including the key-rotation test (AC3).
+- Skill review: discovery had no retry limit and no grace, so AC4 broke for outages longer than the
+  discovery TTL. Fixed red-first. The low-level verifier's unbounded realm names were deferred to the
+  hardening backlog. Pool added to the quick start. Details in TASK-015.
+
 ## Hardening backlog
 
 - [ ] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
@@ -434,6 +442,10 @@ Milestones (target versions; flashlight: names and order only, no dates):
 - [ ] ADR 0007 option C: the authenticator cross-checks `sub` with the persisted Keycloak id, as
       defense in depth. Decide together with step 4, where local copies carry `keycloakId`.
 - [ ] Decision: should non-identifier mapped attributes (for example a first name) stay user-editable?
+- [ ] Low-level `KeycloakJwtVerificationService` derives the realm from the token's `iss`: unbounded realm names
+      (one discovery request and cache entry each). Older than ADR 0008; the acceptance path and the bundle
+      check the issuer allowlist first. Option: an optional allowlist of realms in the verifier. Found in the
+      TASK-015 review, 2026-12-24.
       Bootstrap makes every ensured attribute admin-editable only (since client 0.1.1 / bundle
       0.1.2). That is safe, but users can no longer edit their profile in the Account Console.
       Owner decides. Implement in step 2 if it changes.

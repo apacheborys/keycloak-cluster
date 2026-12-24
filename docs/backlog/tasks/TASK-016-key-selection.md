@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Todo |
+| Status | Done 2026-12-24 — same branch as TASK-015 |
 | Epic | EPIC-003 |
 | Repo | keycloak-php-client |
 | Depends on | TASK-014 |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Todo |
+| Status | In progress — e2e and changelog done; merge and tag wait for the owner |
 | Epic | EPIC-003 |
 | Repo | keycloak-php-client |
 | Depends on | TASK-015…017 |
