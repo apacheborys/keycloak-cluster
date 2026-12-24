@@ -313,6 +313,19 @@ local user copies up to date.
   both symptoms and a `kcadm` recipe verified on Keycloak 26.0.5), README links. Local CI 8.4/8.5/8.6
   green, e2e 45/45. Tag `0.2.0` and the GitHub release wait for the owner.
 
+### 2026-12-24 — client 0.2.0 released; TASK-007 in review
+
+- Owner approved: client#33 and stand#11 merged, tag `0.2.0` and GitHub release published (TASK-006 done).
+- TASK-007, bundle#14: requires client ^0.2; `required` maps onto the client's declared requirement
+  (TDD-001 §4.3); the bootstrapper's own profile sync and HTTP-client dependency removed. Local CI
+  8.4/8.5/8.6 green (92 tests). BC breaks (`KeycloakBootstrapper` constructor, `getRequired()`)
+  go into the bundle 0.2.0 CHANGELOG (TASK-008). Real-Keycloak check of the bundle: TASK-009.
+- `ci-local.sh`: anonymous GitHub API calls hit 403 and Composer will not clone without a token, so
+  the throwaway copy marks VCS repositories `no-api` (git over https, no credentials).
+- The 5-role review for this batch was first written inline. At the owner's request it was rerun
+  through the skill. Findings: admin-only edit applies to every bootstrapped attribute (documented in
+  bundle#14, goes into the TASK-008 CHANGELOG); a duplicated test was removed. Details in TASK-007.
+
 ## Hardening backlog
 
 - [ ] Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log

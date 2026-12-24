@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-php-client#33 (CHANGELOG + README); tag and release wait for the owner's go |
+| Status | Done 2026-12-24 — client#33 merged, tag `0.2.0`, GitHub release published |
 | Epic | EPIC-001 |
 | Repo | keycloak-php-client |
 | Depends on | TASK-005 |
