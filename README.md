@@ -74,6 +74,11 @@ Keycloak mutations. Use `--single` to try your own claim/policy values or
 - Fresh clone smoke test (single command, after the bootstrap script):
   - `docker compose exec symfony sh -lc 'php bin/console doctrine:migrations:migrate --no-interaction && composer run keycloak:advanced-suite'`
   - the suite starts with `keycloak:bootstrap`, which ensures the `external-user-id` user-profile attribute and the `external_user_id` JWT claim mapper exist.
+  - it then runs `keycloak:identifier-check` (`keycloak:identifier-attribute:check`), which fails the suite if the identifier attribute:
+    - is editable by users or still has a `required` rule;
+    - prevents a user without a value from logging in or being updated through the admin API (the realm admin and pre-migration users are such users);
+    - lets a user rewrite it through the Account API and be resolved as another local user by `/api/protected/me`.
+  - The stand declares the identifier `required: false` (`config/packages/keycloak_bridge.yaml`), so bootstrap also repairs a realm that an older client release made required.
 
 ## Access
 - Admin: `admin` / `admin` (set via `KC_BOOTSTRAP_ADMIN_*` in `.env`).

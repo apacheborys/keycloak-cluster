@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — symfony-keycloak-bundle#15; tag and release wait for the owner's go |
+| Status | Done 2026-12-24 — bundle#15 merged, tag `0.2.0`, GitHub release published |
 | Epic | EPIC-001 |
 | Repo | symfony-keycloak-bundle |
 | Depends on | TASK-007 |

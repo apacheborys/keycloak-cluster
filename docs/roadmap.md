@@ -334,6 +334,18 @@ local user copies up to date.
 - The skill review found that the TASK-007 sweep had removed the only test of the explicit `id`
   mapping defaults. Restored.
 
+### 2026-12-24 — bundle 0.2.0 released; stand on 0.2 (TASK-008, TASK-009 done)
+
+- Bundle 0.2.0 tagged and released on the owner's go.
+- The stand requires both libraries `^0.2`. It declares the identifier `required: false`.
+- New `keycloak:identifier-attribute:check` in `advanced-suite` checks three things:
+  - the attribute's permissions and that it has no `required` rule;
+  - a user without a value can log in and can be updated through the admin API (FF-4);
+  - Account API impersonation is refused (ADR 0007), with a positive control.
+- Red proof against realms left by clients 0.1.0 and 0.1.1. One bundle 0.2 bootstrap repairs both.
+- Fresh-volume run green: suite, realm admin login 200, client e2e 45/45.
+- The stand's `composer.json` reads GitHub repositories with `no-api`.
+
 ## Hardening backlog
 
 - [ ] Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
