@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — symfony-keycloak-bundle#14 |
+| Status | Done 2026-12-24 — bundle#14 merged |
 | Epic | EPIC-001 |
 | Repo | symfony-keycloak-bundle |
 | Depends on | TASK-006 |
@@ -92,3 +92,5 @@ run again through it.
   attribute" for the permission change. Because of the bundle's use of the client, it applies to all
   bootstrapped attributes; the bundle 0.2.0 CHANGELOG states this (TASK-008).
 - Prototyper: no throwaway code is left. The stand impersonation script is carried into TASK-009.
+- Correction (TASK-008 review): removing that test lost the only check that an explicit `id`
+  mapping keeps the default names. The check was restored in the mapping test (bundle#15).

@@ -326,6 +326,14 @@ local user copies up to date.
   through the skill. Findings: admin-only edit applies to every bootstrapped attribute (documented in
   bundle#14, goes into the TASK-008 CHANGELOG); a duplicated test was removed. Details in TASK-007.
 
+### 2026-12-24 — TASK-007 merged; TASK-008 prepared
+
+- bundle#14 and stand#12 merged on the owner's go. bundle#15 prepares 0.2.0: CHANGELOG with BC
+  breaks, the new default, admin-only edit, and "Upgrading from 0.1", including the implicit
+  identifier mapping. Local CI green with client 0.2.0 from its tag.
+- The skill review found that the TASK-007 sweep had removed the only test of the explicit `id`
+  mapping defaults. Restored.
+
 ## Hardening backlog
 
 - [ ] Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
