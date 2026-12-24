@@ -13,9 +13,9 @@ RUN apt-get update \
       } > /usr/local/etc/php/conf.d/99-xdebug.ini \
     && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
     && curl -sS https://get.symfony.com/cli/installer | bash \
-    && mv /root/.symfony*/bin/symfony /usr/local/bin/symfony \
+    && mv "$(find /root/.config/symfony-cli /root/.symfony5 /root/.symfony -path '*/bin/symfony' -type f 2>/dev/null | head -n1)" /usr/local/bin/symfony \
     && apt-get clean \
-    && rm -rf /var/lib/apt/lists/* /root/.symfony*
+    && rm -rf /var/lib/apt/lists/* /root/.symfony* /root/.config/symfony-cli
 
 WORKDIR /app
 

@@ -66,9 +66,12 @@ Keycloak mutations. Use `--single` to try your own claim/policy values or
 - Requirements: Docker + Docker Compose.
 - Copy `.env.example` to `.env` and adjust credentials if needed.
 - Start: `docker compose up -d`.
+- Prepare Keycloak once per fresh database (idempotent): `./scripts/bootstrap-keycloak.sh`
+  - sets `sslRequired=none`, creates/updates the confidential client from `KEYCLOAK_BRIDGE_CLIENT_ID` / `KEYCLOAK_BRIDGE_CLIENT_SECRET` (service account + direct access grants) and grants its service account the realm `admin` role.
 - Stop: `docker compose down`.
-- Fresh clone smoke test (single command):
+- Fresh clone smoke test (single command, after the bootstrap script):
   - `docker compose exec symfony sh -lc 'php bin/console doctrine:migrations:migrate --no-interaction && composer run keycloak:advanced-suite'`
+  - the suite starts with `keycloak:bootstrap`, which ensures the `external-user-id` user-profile attribute and the `external_user_id` JWT claim mapper exist.
 
 ## Access
 - Admin: `admin` / `admin` (set via `KC_BOOTSTRAP_ADMIN_*` in `.env`).

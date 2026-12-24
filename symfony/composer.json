@@ -65,6 +65,7 @@
         "keycloak:mapper-flow": "XDEBUG_MODE=off php bin/console keycloak:custom-mapper:flow",
         "keycloak:local-id-fallback-flow": "XDEBUG_MODE=off php bin/console keycloak:local-id-fallback:flow",
         "keycloak:advanced-suite": [
+            "@keycloak:bootstrap",
             "@keycloak:jwt-policy",
             "@keycloak:functional-suite",
             "@keycloak:role-flow",
@@ -80,7 +81,8 @@
         "post-update-cmd": [
             "@auto-scripts"
         ],
-        "keycloak:jwt-policy": "XDEBUG_MODE=off php bin/console keycloak:jwt-policy:demo"
+        "keycloak:jwt-policy": "XDEBUG_MODE=off php bin/console keycloak:jwt-policy:demo",
+        "keycloak:bootstrap": "XDEBUG_MODE=off php bin/console keycloak:bootstrap"
     },
     "conflict": {
         "symfony/symfony": "*"
