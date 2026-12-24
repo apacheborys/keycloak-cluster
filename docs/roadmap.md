@@ -432,6 +432,18 @@ Milestones (target versions; flashlight: names and order only, no dates):
   discovery TTL. Fixed red-first. The low-level verifier's unbounded realm names were deferred to the
   hardening backlog. Pool added to the quick start. Details in TASK-015.
 
+### 2026-12-24 — ADR 0008 Addendum 1 (Proposed): stampede protection, scheduled refresh
+
+- Owner's question: does the cache prevent an avalanche of requests from many nodes at once? Partly. Found:
+  no atomic claim in PSR-6, synchronized expiry for processes sharing a pool, and 401s for valid tokens
+  on a cold start (and with grace 0 during a refresh).
+- Addendum 1: refresh ahead with jitter (rule 8), bounded wait with a failure flag in the marker (rule 9),
+  `refreshSigningKeys()` for cron (rule 10; the owner asked for a command in any framework). Implemented
+  on the client PR #34 (559 unit tests, local CI green, e2e 46/46).
+- Skill review: wait capped at the refresh interval (a stuck marker expires then); docs corrected (a cold
+  start costs up to twice the wait, short HTTP timeouts recommended). A true parallel race cannot be
+  shown by sequential unit tests: stand load run added to TASK-020.
+
 ## Hardening backlog
 
 - [ ] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log

@@ -12,6 +12,10 @@
 ## What
 
 - Stand requires `^0.3`; fresh-volume run; advanced suite and client e2e green.
+- Load run (ADR 0008 Addendum 1 compliance): parallel workers verifying tokens against one shared pool
+  across several TTLs, cold start included; count requests to the JWKS and discovery endpoints (nginx or
+  Keycloak access log). Expected: about one per realm per TTL and no 401 for valid tokens. If not, revisit
+  option A (distributed lock).
 - Five-role review of the epic; close EPIC-003; roadmap review log.
 
 ## Acceptance criteria

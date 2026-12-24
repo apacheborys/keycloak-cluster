@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted 2026-12-24 — implementation in progress |
 | Epic | [EPIC-003](../../backlog/epics/EPIC-003-signing-key-cache-hardening.md) |
-| Decisions | [0008](../adr/0008-signing-keys-cached-as-a-set-with-bounded-refresh.md), [0005](../adr/0005-release-identifier-requirement-change-as-0-2-0.md) (versioning), [0006](../adr/0006-prove-keycloak-semantics-with-e2e.md) (e2e) |
+| Decisions | [0008](../adr/0008-signing-keys-cached-as-a-set-with-bounded-refresh.md) incl. Addendum 1 (rules 8–10), [0005](../adr/0005-release-identifier-requirement-change-as-0-2-0.md) (versioning), [0006](../adr/0006-prove-keycloak-semantics-with-e2e.md) (e2e) |
 | Repos | `keycloak-php-client`, `symfony-keycloak-bundle`, `keycloak-cluster` |
 | Author / date | Claude, 2026-12-24 |
 
@@ -51,6 +51,8 @@ New value object `ValueObject\SigningKeyCachePolicy` (final readonly), validated
 | `refreshInterval` | 30 s | 1 – `jwksTtl` |
 | `staleGrace` | 3 600 s | 0 – 86 400 (0 disables) |
 | `discoveryTtl` | 3 600 s | 60 – 86 400 |
+| `refreshAheadRatio` | 0.2 | 0 – 0.5 (0 disables) |
+| `coldStartWaitMs` | 1 000 ms | 0 – 5 000 (0 disables) |
 
 - `KeycloakClientConfig` gets an optional trailing `?SigningKeyCachePolicy $signingKeyCachePolicy`.
   `getSigningKeyCachePolicy()` returns the defaults when it is null.
@@ -63,7 +65,9 @@ New value object `ValueObject\SigningKeyCachePolicy` (final readonly), validated
   - `getJwks(string $realm, string $jwksUri)` becomes `getJwks(string $realm): JwksDto`, which returns the
     set the cache currently trusts and refreshes it by rules 1–3;
   - `getOpenIdConfiguration(string $realm, bool $allowToUseCache = true)` keeps its signature;
-    its TTL comes from the policy.
+    its TTL comes from the policy;
+  - new `refreshSigningKeys(string $realm): JwksDto` (rule 10): refetches discovery and the key set,
+    stores both, starts the refresh interval; throws on failure and leaves the last good set in place.
 - `OidcInteractionHttpClientInterface::getJwk()` is **removed** (the uncached layer has no use for it).
 - `JwkDto`: `use` and `alg` become `?string` (RFC 7517 makes them optional); `toArray()` omits
   them when null.
@@ -81,44 +85,54 @@ All keys carry `sha1(baseUrl . '|' . realm)` (rule 6).
 | Key | Value | Pool expiry |
 |-----|-------|-------------|
 | `keycloak.jwks.<h>` | JSON `{"fetched_at": int, "jwks": {...}}` | `jwksTtl + staleGrace` |
-| `keycloak.jwks_refresh.<h>` | int, time of the last refresh attempt | `refreshInterval` |
-| `keycloak.openid_configuration.<h>` | discovery JSON | `discoveryTtl` |
+| `keycloak.jwks_refresh.<h>` | JSON `{"at": int, "failed": bool}`, the last refresh attempt | `refreshInterval` |
+| `keycloak.openid_configuration.<h>` | JSON `{"fetched_at": int, "configuration": {...}}` | `discoveryTtl + staleGrace` |
+| `keycloak.openid_configuration_refresh.<h>` | as the key-set marker | `refreshInterval` |
 
 Freshness is decided by `fetched_at` and the clock, not by pool expiry, so the same entry serves
 both the fresh window and the grace window. A cached value that cannot be decoded counts as a miss.
 
-### 4.3 Algorithm: `findSigningKey(realm, kid, alg)`
+### 4.3 Algorithm
+
+The key set and the discovery document follow one algorithm, `obtain(kind, realm, insufficient)`.
+`insufficient` is set only for key lookups: it reports that the set has no key for the token's `kid`
+and `alg`.
 
 ```
-set = read(jwks)                       // null on miss
-if set is fresh (now - fetched_at < jwksTtl):
-    key = set.findSigningKey(kid, alg)
-    if key: return key                                   // AC1: no HTTP call
-    if not claimRefresh(): return null                   // unknown kid inside the interval (AC2)
-    return refresh()?.findSigningKey(kid, alg)           // on failure: warn, keep the fresh set, null
+entry = read(kind)                                       // null on miss or undecodable value
+if entry is fresh (age < ttl):
+    if insufficient(entry):                              // unknown kid
+        return claim() ? refresh() ?? entry : entry      // ≤ 1 refresh per interval (AC2)
+    if refreshAheadDue(age) and claim():                 // rule 8
+        return refresh() ?? entry                        // failure keeps the fresh entry
+    return entry                                         // AC1: no HTTP call
 // expired or missing
-if claimRefresh():
-    fresh = refresh()                                    // on failure: warn
-    if fresh: return fresh.findSigningKey(kid, alg)
+if claim():
+    fresh = refresh(); if fresh: return fresh
 else:
-    set = read(jwks)                                     // another process may have refreshed
-    if set is fresh: return set.findSigningKey(kid, alg)
-if set within grace (now - fetched_at < jwksTtl + staleGrace):
-    return set.findSigningKey(kid, alg)                  // stale on error (AC4)
-return null                                              // fail closed, warning logged
+    entry = waitForOther(entry)                          // rule 9
+    if entry is fresh: return entry
+return entry within grace ? entry : null                 // stale on error (AC4), then fail closed
 ```
 
-- `claimRefresh()` returns false when the refresh marker exists. Otherwise it writes the marker and
-  returns true. PSR-6 has no compare-and-set, so concurrent processes may each refresh once per interval
-  (accepted in ADR 0008).
-- `refresh()` reads discovery (cached), GETs `jwks_uri`, stores the set with `fetched_at = now`. On a
-  404 from `jwks_uri` it refetches discovery bypassing the cache and, if the URI changed, retries once.
-  Network errors, non-2xx answers and malformed bodies are failures.
-- A failure is logged at `warning` with realm, exception class and how long the set has been stale.
-  Because refreshes are claimed per interval, warnings are rate-limited the same way.
-- `getJwks(realm)` follows the same path without a `kid`. A fresh set is returned as is. When the
-  set is expired, it refreshes if it can claim; otherwise it returns the set within grace or throws
-  `KeycloakSigningKeysUnavailableException`.
+- `refreshAheadDue(age)`: with `window = ttl × refreshAheadRatio` and `start = ttl − window`,
+  false before `start`, otherwise `random() < (age − start) / window`.
+- `claim()` returns false when the marker exists and is younger than the interval. Otherwise it writes
+  `{"at": now, "failed": false}` and returns true. PSR-6 has no compare-and-set, so concurrent
+  processes may each claim once; rule 8 makes such coincidences rare.
+- `refresh()` fetches and stores the entry. On failure it sets `failed: true` in the marker, logs a
+  warning with realm, exception class and age of the last good entry, and returns null. The key-set
+  refresh reads discovery through `obtain` and handles a JWKS 404 by refetching discovery once,
+  bypassing the cache, and retrying if the URI changed.
+- `waitForOther(entry)`: if a usable entry exists (fresh or within grace), it returns it immediately.
+  Otherwise it polls every 50 ms, up to `min(coldStartWaitMs, refreshInterval)`, until a usable entry
+  appears or the marker says the refresh failed. Discovery and the key set wait separately (worst case
+  twice the wait on a cold start).
+- Results: `findSigningKey` returns null for no entry; `getJwks` throws
+  `SigningKeysUnavailableException`; `getOpenIdConfiguration` rethrows the last fetch failure, or throws
+  `SigningKeysUnavailableException` when it did not fetch.
+- `refreshSigningKeys(realm)`: fetch discovery (bypass), write the key-set marker, fetch and store the set.
+  The first failure propagates and marks the marker failed; stored entries are untouched.
 
 ### 4.4 Key selection (rule 5)
 
@@ -143,6 +157,9 @@ keycloak_bridge:
 - The config node validates the same ranges as the policy, so errors appear at container build.
 - `KeycloakClientConfig` gets a `SigningKeyCachePolicy` built from `signing_keys`. The factory gets
   `logger_service` and the clock (`clock` service when present, otherwise the system clock).
+- Command `keycloak:signing-keys:refresh [--realm=...]` calls `refreshSigningKeys()` for every realm
+  derived from `security.allowed_issuers` (or the given ones). It exits non-zero if any realm failed,
+  so cron reports it.
 - A compiler pass handles the no-pool case. If the pool is the default `cache.app` and it is not
   defined, the pass falls back to no pool. When there is no pool, explicit `null` included, it writes
   a warning to the container build log. The message names the effect: under PHP-FPM, keys are cached
@@ -176,6 +193,12 @@ Unit (counting HTTP fake + mutable clock + in-memory pool), red first:
 - selection: `enc` key, `alg` mismatch and non-RSA keys are never returned (AC5); keys without
   `use` / `alg` are accepted; a set with an EC key still parses;
 - verification: unsupported `alg` makes no HTTP call; a key from `n`/`e` without `x5c` verifies;
+- refresh ahead: none before the window; inside it, driven by an injected random source; keeps the
+  fresh set on failure; with 1 000 lookups across the window, one fetch per interval;
+- wait: the loser picks up the set a "concurrent" winner stores while it waits (injected sleeper);
+  stops at once when the marker says failed; stops after `coldStartWaitMs`;
+- `refreshSigningKeys`: request path then sees a fresh set with 0 fetches; failure throws, keeps the
+  last good set, and marks the marker failed;
 - policy validation ranges.
 
 E2E (client, provisioned mode only, because rotating keys needs an administrator; the library is

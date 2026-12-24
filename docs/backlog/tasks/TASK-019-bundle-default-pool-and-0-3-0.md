@@ -12,7 +12,8 @@
 ## What
 
 - `cache_pool` defaults to `cache.app`; compiler pass falls back and warns when no pool exists.
-- `signing_keys` options mapped to `SigningKeyCachePolicy`; logger and clock passed to the factory.
+- `signing_keys` options (incl. `refresh_ahead_ratio`, `cold_start_wait_ms`) mapped to `SigningKeyCachePolicy`; logger and clock passed to the factory.
+- Command `keycloak:signing-keys:refresh [--realm=...]` (ADR 0008 rule 10): realms from `allowed_issuers`; non-zero exit on failure; docs with a cron example and the APCu caveat.
 - Docs and CHANGELOG; require client `^0.3`; release 0.3.0 after owner approval.
 
 ## Acceptance criteria

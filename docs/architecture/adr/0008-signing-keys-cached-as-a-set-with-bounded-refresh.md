@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-24)
+Accepted (2026-12-24). Addendum 1 (rules 8–10): Proposed.
 
 ## Context
 
@@ -103,9 +103,71 @@ The change ships as client 0.3.0 and bundle 0.3.0 (ADR 0005: behavior and config
   verifies.
 - Holistic, triggered (stand suite): the JWT flows stay green with the bundle's default pool.
 
+## Addendum 1 (Proposed, 2026-12-24): stampede protection and scheduled refresh
+
+### Context
+
+The owner asked whether the cache prevents an avalanche of requests to Keycloak from many nodes at once.
+Reading the implementation of rules 1–7 showed three gaps:
+- PSR-6 has no atomic "set if absent". Every process that reads the pool before the first one writes the
+  refresh marker refreshes too.
+- All processes that share a pool see the same fetch time, so the set expires for all of them in the
+  same second. The race above then repeats every TTL.
+- With no usable set (cold start after a deploy or a cache clear, or past the grace period), processes
+  that lose the claim find no keys and reject valid tokens until the winner has stored the set.
+
+The owner also asked that refreshing can run from a scheduled command (cron), in any framework.
+
+### Alternatives
+
+| Option | For | Against |
+|--------|-----|---------|
+| A. Distributed lock (for example Symfony Lock on Redis) | Exactly one fetch | New dependency and infrastructure; still needs a waiting strategy |
+| B. **Refresh ahead with jitter, a bounded wait when nothing is usable, and an explicit refresh call for schedulers** | No new dependencies; spreads refreshes over time; removes the cold-start 401s | Not exactly one fetch: rare coincidences remain |
+| C. Scheduler only | Simple | Request path still needs protection when the scheduler is missing or late |
+
+Bottom line: B. A stays possible later if load tests on the stand show that B is not enough.
+
+### Decision
+
+8. **Refresh ahead.** In the last part of the TTL (default 20 %, configurable 0–50 %, 0 disables it), each lookup
+   triggers a refresh with a probability that rises linearly from 0 at the start of that window to 1 at the
+   TTL. The refresh marker (rule 2) still admits one refresh per interval. Lookups that do not refresh keep
+   using the fresh set, so refreshes spread out in time and no longer coincide at expiry. The same applies
+   to the discovery document.
+9. **Bounded wait when nothing is usable.** When a process finds no usable set or discovery document and
+   another process holds the refresh marker, it polls the pool every 50 ms for up to the cold-start wait
+   (default 1 s, configurable 0–5 s, never longer than the refresh interval, after which a stuck marker
+   expires anyway), then gives up. Discovery and the key set are waited for separately, so a cold start
+   costs a request at most twice the wait. A usable entry, even stale within grace, is never waited for. The marker records whether that refresh failed. If it
+   did, waiting stops at once, so an outage does not block every request for the full wait.
+10. **Scheduled refresh.** The client exposes `refreshSigningKeys(realm)`. It refetches discovery and the key
+    set, stores both, starts the refresh interval, and throws when Keycloak cannot be reached. The last good
+    set stays in the pool. Frameworks wrap it in a command (the bundle: `keycloak:signing-keys:refresh`). Run
+    every TTL / 2 or more often, so request paths never see an expired set. This only helps when the
+    command and the web processes share the pool. APCu does not share memory between CLI and PHP-FPM.
+
+### Consequences
+
+- At the steady state, Keycloak sees about one fetch per realm per TTL per shared pool; with a scheduler,
+  one per run.
+- A cold start costs at most the wait (default 1 s) for requests that lose the claim, instead of a 401.
+- Two more policy values (refresh-ahead ratio, cold-start wait), and one new method on the client facade.
+
+### Compliance
+
+- Unit: refresh ahead happens only inside the window, keeps serving the fresh set, and on failure keeps
+  the set; a waiting process picks up the set another process stored; waiting stops when the marker says
+  the refresh failed; `refreshSigningKeys()` makes the request path see a fresh set and throws on failure
+  without losing the last good set.
+- Unit (simulated concurrency): many lookups across the refresh-ahead window cause one fetch per interval,
+  and the shared set never reaches expiry (mutation-checked: fails with refresh ahead disabled).
+- Holistic (stand, TASK-020): parallel workers against one shared pool; requests to the JWKS endpoint are
+  counted. Unit tests run sequentially and cannot show a true race.
+
 ## Notes
 
 - Author: Claude
 - Created: 2026-12-24
-- Approved by / date: Borys (owner), 2026-12-24
+- Approved by / date: Borys (owner), 2026-12-24 (rules 1–7); Addendum 1: —
 - Related: ADR 0005 (versioning), 0006 (e2e); EPIC-003; TDD-002; roadmap H1 / milestone M2
