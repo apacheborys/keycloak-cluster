@@ -44,10 +44,10 @@ other user-profile fields.
 | [TASK-003](../tasks/TASK-003-create-identifier-attribute-optional.md) Create identifier attribute from the declared requirement | client | Done | 002 |
 | [TASK-004](../tasks/TASK-004-reconcile-requirement-single-pass.md) Reconcile requirement and validators in one pass | client | Done | 003 |
 | [TASK-005](../tasks/TASK-005-e2e-no-lockout-regression.md) E2E regression: no lock-out, upgrade path heals | client | Done | 001 (case 1, red first), 004 |
-| [TASK-006](../tasks/TASK-006-release-client-0-2-0.md) Release client 0.2.0 | client | Todo | 005 |
-| [TASK-007](../tasks/TASK-007-bundle-delegates-requirement.md) Bundle maps `required` and drops its own sync | bundle | Todo | 006 |
-| [TASK-008](../tasks/TASK-008-release-bundle-0-2-0.md) Release bundle 0.2.0 | bundle | Todo | 007 |
-| [TASK-009](../tasks/TASK-009-stand-on-0-2-and-no-lockout-check.md) Stand on 0.2 with a no-lock-out check | cluster | Todo | 008 |
+| [TASK-006](../tasks/TASK-006-release-client-0-2-0.md) Release client 0.2.0 | client | Done | 005 |
+| [TASK-007](../tasks/TASK-007-bundle-delegates-requirement.md) Bundle maps `required` and drops its own sync | bundle | Done | 006 |
+| [TASK-008](../tasks/TASK-008-release-bundle-0-2-0.md) Release bundle 0.2.0 | bundle | Done | 007 |
+| [TASK-009](../tasks/TASK-009-stand-on-0-2-and-no-lockout-check.md) Stand on 0.2 with a no-lock-out check | cluster | Done | 008 |
 | [TASK-010](../tasks/TASK-010-epic-review-and-close.md) 5-role review and close the epic | cluster | Todo | 009 |
 
 ## Review result
