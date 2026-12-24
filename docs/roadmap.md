@@ -33,7 +33,7 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | # | Step | Repos | Depends on |
 |---|------|-------|------------|
 | 1 | Identifier attribute must not be required | client, bundle, stand | — |
-| H1 | Key cache hardening (proposed by the 2026-12-24 control audit; owner decides) | client, bundle | 1 |
+| H1 | Key cache hardening (owner: next milestone, 2026-12-24) — [EPIC-003](backlog/epics/EPIC-003-signing-key-cache-hardening.md) | client, bundle | 1 |
 | 2 | Stand hardening, CI, Packagist, commit | stand, client, bundle | 1 |
 | 3a | Rewrite the legacy password hash provider | extension, client, bundle | 2 |
 | 3b | Bulk user migration command | bundle, client, stand | 3a |
@@ -298,7 +298,8 @@ local user copies up to date.
 ### 2026-12-24 — key cache hardening (recorded, not started)
 
 - Owner's request: review how the client caches Keycloak signing keys and discovery. Findings and a
-  fix plan are recorded (owner has the details). Item added below to "Hardening backlog": whole-set
+  fix plan were first kept local; disclosed 2026-12-24 by the owner's decision (no users yet), the
+  public record is ADR 0008 §Context. Item added below to "Hardening backlog": whole-set
   key cache with shorter, configurable TTLs, bounded refresh for unknown keys, stale grace on
   Keycloak outage, a default cache pool in the bundle, wider key/algorithm support. Scheduled after
   the EPIC-001 0.2.0 release; urgent parts may go to 0.1.x patches.
@@ -407,25 +408,76 @@ Milestones (target versions; flashlight: names and order only, no dates):
 | Milestone | Content | Releases |
 |---|---|---|
 | M1 ✓ | Step 1 + EPIC-002 | client 0.1.1/0.2.0, bundle 0.1.2/0.2.0 |
-| M2 | H1 key cache hardening (if the owner puts it first) | client 0.3.0 (TTL/config change), bundle 0.3.0 (default cache pool); patch for maintained branches per policy |
+| M2 | H1 key cache hardening (owner: next, 2026-12-24) | client 0.3.0 (TTL/config change), bundle 0.3.0 (default cache pool); no backports (0.1 not maintained) |
 | M3 | Step 2: stand hardening, Packagist, local CI | stand only + library docs; library patch releases if code changes |
 | M4 | Step 3a + 3b: new hash provider, bulk migration | extension 1.0 (new ids), client/bundle minor |
 | M5 | Step 4: events | extension minor, client/bundle minor |
 | M6 | Step 5: other frameworks | core + Laravel/Yii3 packages 0.1 |
 
+### 2026-12-24 — ADR 0008 accepted; TDD-002 and EPIC-003 tasks (TASK-014 done)
+
+- Owner approved ADR 0008 and EPIC-003 and lifted the embargo on the key-cache findings.
+- TDD-002 written. It found one more weakness not in the ADR's context: a JWKS that contains any
+  key without `use`/`alg`/`n`/`e` (for example an EC key) fails to parse as a whole. It is covered by
+  rule 5 (unusable keys are skipped). Also from TDD-002: an unsupported `alg` is rejected before any
+  lookup, so it never costs a network call.
+- E2E for rotation runs only in provisioned mode: rotating keys needs an administrator, while the
+  library under test still uses only the API client's credentials (ADR 0006).
+
+### 2026-12-24 — client signing-key cache implemented (TASK-015…017), 5-role review
+
+- Client branch `feat/signing-key-cache`. Unit 541 tests, local CI green on 8.4/8.5/8.6, e2e 46/46
+  including the key-rotation test (AC3).
+- Skill review: discovery had no retry limit and no grace, so AC4 broke for outages longer than the
+  discovery TTL. Fixed red-first. The low-level verifier's unbounded realm names were deferred to the
+  hardening backlog. Pool added to the quick start. Details in TASK-015.
+
+### 2026-12-24 — ADR 0008 Addendum 1 (accepted by the owner): stampede protection, scheduled refresh
+
+- Owner's question: does the cache prevent an avalanche of requests from many nodes at once? Partly. Found:
+  no atomic claim in PSR-6, synchronized expiry for processes sharing a pool, and 401s for valid tokens
+  on a cold start (and with grace 0 during a refresh).
+- Addendum 1: refresh ahead with jitter (rule 8), bounded wait with a failure flag in the marker (rule 9),
+  `refreshSigningKeys()` for cron (rule 10; the owner asked for a command in any framework). Implemented
+  on the client PR #34 (559 unit tests, local CI green, e2e 46/46).
+- Skill review: wait capped at the refresh interval (a stuck marker expires then); docs corrected (a cold
+  start costs up to twice the wait, short HTTP timeouts recommended). A true parallel race cannot be
+  shown by sequential unit tests: stand load run added to TASK-020.
+
 ## Hardening backlog
 
 - [ ] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
-      entry. Starts with a Proposed ADR on the caching policy. Unblocked since 0.2.0. A backport to
-      0.1/0.2 depends on the support policy below.
-- [ ] Support policy for maintenance branches (decision, ADR): how long `0.1` (and later `0.2`) gets
-      security fixes. Needed before H1 decides on backports.
+      entry. In progress as M2: [EPIC-003](backlog/epics/EPIC-003-signing-key-cache-hardening.md),
+      ADR 0008 (Accepted 2026-12-24), TDD-002.
+- [x] Support policy for maintenance branches. Owner decision, 2026-12-24: the libraries have no users yet, so
+      `0.1` is not maintained and fixes are not backported. Revisit when the first consumer appears.
 - [ ] ADR 0007 option C: the authenticator cross-checks `sub` with the persisted Keycloak id, as
       defense in depth. Decide together with step 4, where local copies carry `keycloakId`.
 - [ ] Decision: should non-identifier mapped attributes (for example a first name) stay user-editable?
+- [ ] Low-level `KeycloakJwtVerificationService` derives the realm from the token's `iss`: unbounded realm names
+      (one discovery request and cache entry each). Older than ADR 0008; the acceptance path and the bundle
+      check the issuer allowlist first. Option: an optional allowlist of realms in the verifier. Found in the
+      TASK-015 review, 2026-12-24.
       Bootstrap makes every ensured attribute admin-editable only (since client 0.1.1 / bundle
       0.1.2). That is safe, but users can no longer edit their profile in the Account Console.
       Owner decides. Implement in step 2 if it changes.
+- [ ] Identity key and idempotency across services (owner, 2026-12-24; design when step 3b starts).
+  - A person must be exactly one Keycloak user, and every service must agree who that is. The
+    Keycloak user id is technical. The idempotency key is a business rule, for example "one
+    user per email".
+  - Questions for the design:
+    - Is the rule realm policy (`duplicateEmailsAllowed=false`, `loginWithEmailAllowed`,
+      `registrationEmailAsUsername`, `editUsernameAllowed`), bridge configuration, or both? For
+      example, a bundle option `identity_key: email | username | attribute:<name>`, with bootstrap
+      checking or enforcing the matching realm settings and refusing an unsafe combination, so
+      the developer chooses consciously.
+    - Custom attributes: check whether Keycloak can enforce uniqueness of an attribute at all.
+      If it cannot, the bridge must look the user up before it creates one.
+    - Today `external-user-id` is the service-local id prefixed with a callsign. It identifies the
+      user inside one service; it is not the cross-service identity.
+  - Consumers: step 3b (migration links or skips users by this key), step 4 (events are mapped to
+    local users by it), step 5 (several frameworks and services share one realm), and the
+    bundle's create/update paths (create-or-link instead of failing on a duplicate).
 - Trigger-based deferrals, picked up only when the trigger happens:
   - client `AttributeDto`: fold `withRequired()` / `withPermissions()` into a private `copy()` when
     a third such wither appears (TASK-002);
