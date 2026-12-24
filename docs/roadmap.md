@@ -15,6 +15,8 @@ Update the checkboxes and the review log as work lands.
   skill `product-lifecycle-5-roles`). Findings go into the review log at the bottom; a step is
   done only when its findings are fixed or consciously deferred here.
 - One step = one or more PRs per repository, each green in CI, each with a CHANGELOG entry.
+  Until GitHub Actions minutes are available again, "green in CI" means `scripts/ci-local.sh`
+  (PHP 8.4/8.5/8.6), plus client e2e against the stand for behavior that depends on Keycloak.
 - Library behavior changes bump the minor version (0.x) and ship an upgrade note.
 - The stand (`keycloak-cluster`) must stay runnable from a fresh clone with one command.
 
@@ -31,6 +33,7 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | # | Step | Repos | Depends on |
 |---|------|-------|------------|
 | 1 | Identifier attribute must not be required | client, bundle, stand | — |
+| H1 | Key cache hardening (proposed by the 2026-12-24 control audit; owner decides) | client, bundle | 1 |
 | 2 | Stand hardening, CI, Packagist, commit | stand, client, bundle | 1 |
 | 3a | Rewrite the legacy password hash provider | extension, client, bundle | 2 |
 | 3b | Bulk user migration command | bundle, client, stand | 3a |
@@ -54,24 +57,23 @@ attribute (realm admin, service accounts, all pre-migration users) gets VERIFY_P
 password grant fails with "Account is not fully set up". `ensure*` never reconciles `required`
 later, so the realm stays broken.
 
-**Implementation.**
-- [ ] Client: `EnsureUserIdentifierAttributeDto` gets `?AttributeRequiredDto $required = null`
-      (default: not required) and `bool $reconcileRequired = false`.
-- [ ] Client: `buildIdentifierAttribute()` uses the DTO value; when the attribute exists and
-      `reconcileRequired` is true, write `required` (incl. removing it) in the same
-      read-compare-write path as validators (no write when unchanged).
-- [ ] Bundle: identifier attribute config passes `required` (already parsed by
-      `UserEntityAttributeConfig::normalizeRequired`) into the DTO; default `null`.
-      Add `reconcile_required` option to the bootstrapper/config.
-- [ ] Tests — client unit: default payload has no `required`; explicit required is sent;
-      reconcile removes/sets; no write when equal.
-- [ ] Tests — client e2e: a user created *before* `ensureUserIdentifierAttribute()` can still
-      log in with a password afterwards (regression for this bug).
-- [ ] Tests — bundle: container/bootstrapper test for the default and the explicit option.
-- [ ] Release client 0.2.0 + bundle 0.2.0 (behavior change), CHANGELOG + upgrade note with
-      the one-off fix for already-broken realms (`reconcile_required: true` run, or kcadm snippet).
-- [ ] Stand: bump to 0.2.x, drop the manual profile edit; advanced-suite + admin login green
-      on a fresh volume.
+**Implementation.** Delivered 2026-12-24. The design changed from this first sketch: ADR 0003/0004
+replaced `?AttributeRequiredDto $required` + `bool $reconcileRequired` with one declared
+`AttributeRequirement`, and `optional()` / `required()` replace the separate reconcile flag.
+- [x] Client: `EnsureUserIdentifierAttributeDto` takes `?AttributeRequirement $requirement` (default:
+      undeclared, so a new attribute is optional) — TASK-002/003.
+- [x] Client: create and reconcile use the declared requirement. Removal goes through `optional()`.
+      `required` is reconciled in the same write as validators and permissions, with no write when
+      unchanged — TASK-004.
+- [x] Bundle: `required` config maps onto the requirement. No separate `reconcile_required` option:
+      `required: false` is the explicit repair — TASK-007.
+- [x] Tests — client unit (FF-1, FF-2): 503 tests.
+- [x] Tests — client e2e (FF-3): `IdentifierAttributeLockoutE2ETest`, 45/45 — TASK-005.
+- [x] Tests — bundle: mapping data provider and a single-call bootstrapper test — TASK-007.
+- [x] Releases client 0.2.0 and bundle 0.2.0, with CHANGELOG and "Upgrading from 0.1" (including a kcadm
+      recipe) — TASK-006/008.
+- [x] Stand on `^0.2`. The identifier check runs in the suite, and a fresh-volume run is green
+      (FF-4) — TASK-009.
 
 **Done when** a fresh stand runs bootstrap + suite and `admin` can still log in.
 
@@ -83,6 +85,9 @@ later, so the realm stays broken.
       account least-privilege `realm-management` roles (manage-users, view-users, query-users,
       manage-realm, view-realm, manage-clients, query-clients) instead of realm `admin`.
       Update `.env.example` (issuer/realms) and docs.
+      Carry over: `keycloak:identifier-attribute:check` must work there too. It uses the realm from
+      `KEYCLOAK_BRIDGE_USER_REALM` and `admin-cli`, and its service account needs view/manage of users
+      and the user profile.
 - [ ] Bootstrap entity list: the bundle ships `keycloak-bridge:bootstrap` that iterates all
       configured `user_entities`; remove the demo's hardcoded `KeycloakBootstrapCommand`.
 - [ ] Xdebug off by default (`XDEBUG_MODE=off` in compose, opt-in via env); drop the
@@ -91,13 +96,28 @@ later, so the realm stays broken.
       26.0.x in CI matrix as the oldest supported.
 - [ ] One command for a fresh clone: `make demo` (up → wait healthy → bootstrap → migrate →
       advanced-suite). `make test` for library suites inside the PHP image.
-- [ ] CI (`keycloak-cluster/.github/workflows/stand.yml`): compose up, bootstrap,
-      advanced-suite, `scripts/test-jwt-policy-demo.py`.
-- [ ] Client CI: add an e2e job against a Keycloak service container (disposable realm mode).
-- [ ] Packagist: register `apacheborys/keycloak-php-client` and
+- [ ] CI without Actions minutes (audit 2026-12-24): `make test` wraps `scripts/ci-local.sh`;
+      `make e2e` runs the client e2e against the stand (`--network container:…`, base URL
+      `localhost:8080`); `make demo` covers the stand suite and `scripts/test-jwt-policy-demo.py`.
+- [ ] Library workflows: switch `on: push` to `pull_request` + `workflow_dispatch`. Today every push
+      and tag starts a run that fails for lack of minutes, which leaves a red mark on every PR.
+- [ ] When minutes return: `stand.yml` (compose up, bootstrap, advanced-suite, JWT policy script)
+      and a client e2e job against a Keycloak service container. TDD-001 FF-1…FF-3 assumed this.
+- [ ] Packagist (do first in this step): register `apacheborys/keycloak-php-client` and
       `apacheborys/symfony-keycloak-bundle` (owner action), then drop the `vcs` repositories
-      from the stand's `composer.json`.
+      from the stand's `composer.json`. Audit: anonymous installs from GitHub VCS hit the API
+      limit (403) and need `no-api`, so every consumer pays for the missing Packagist entry.
 - [ ] README: quickstart first (≤ 15 lines), details moved to `docs/`.
+- [ ] Carry-overs from step 1 (audit 2026-12-24):
+  - client: move the duplicated e2e helpers `profileScopeId()` / `identifierMappers()` into
+    `E2ETestCase`. Deferred in TASK-011 to TASK-005, but never done;
+  - client: add the e2e network note (Keycloak container network, `localhost:8080`) to
+    `docs/e2e-testing.md`;
+  - client CHANGELOG: the admin-only edit applies to every attribute ensured through the service,
+    not only the identifier;
+  - stand: `JWT policy demo` failed once after a rebuild. Record pass/fail over repeated runs in
+    `make demo`, and fix it if it recurs;
+  - stand: Xdebug 3.6 alpha on PHP 8.6. Make 8.6 the default when a stable Xdebug supports it.
 - [ ] Branch + PR(s); merge after review.
 
 ## Step 3a — rewrite the legacy password hash provider
@@ -346,7 +366,68 @@ local user copies up to date.
 - Fresh-volume run green: suite, realm admin login 200, client e2e 45/45.
 - The stand's `composer.json` reads GitHub repositories with `no-api`.
 
+### 2026-12-24 — EPIC-001 closed (TASK-010)
+
+- Whole-epic 5-role review via the skill. All acceptance criteria are met: AC1 on the fresh volume;
+  AC2–AC4 by the client e2e tests; AC5 by both releases and the stand. ADR 0002–0006 are Accepted,
+  and TDD-001 is Implemented.
+- Sweeper: 7 merged branches of this epic were deleted from GitHub. The `0.1` maintenance branches stay.
+- Deferred to the control audit (next entry): FF cadences that assume GitHub Actions; a support
+  policy for `0.1`; the client e2e network note in `docs/e2e-testing.md`.
+
+### 2026-12-24 — control audit after step 1 (flashlight rule, 5 roles via the skill)
+
+Question: is everything step 1 found or deferred carried into a later step, the hardening backlog
+or a decision? Gaps found, each with where it went:
+
+| # | Role | Gap | Goes to |
+|---|------|-----|---------|
+| 1 | Builder | "Green in CI" and TDD-001 FF cadences assume GitHub Actions; minutes are exhausted | Working rules (ci-local + e2e) and step 2 CI items rewritten |
+| 2 | Maintainer | Library workflows run on every push and tag and fail without minutes: a red mark on every PR | Step 2 |
+| 3 | Builder | The stand identifier check depends on `master` + realm-admin service account; step 2 moves to `demo` + least privilege | Step 2, realm item |
+| 4 | Grower | Packagist missing: consumers need two VCS repos and hit the GitHub API limit | Step 2, moved first |
+| 5 | Sweeper | e2e helper duplication deferred in TASK-011 → TASK-005 was lost | Step 2 carry-overs |
+| 6 | Maintainer | Client e2e network note not in client docs | Step 2 carry-overs |
+| 7 | Grower | Client CHANGELOG says "identifier" for the admin-only edit, but it applies to all ensured attributes | Step 2 carry-overs |
+| 8 | Maintainer | JWT demo flakiness only "watched" | Step 2 carry-overs |
+| 9 | Maintainer | Xdebug default on PHP 8.6 waits for a stable release | Step 2 carry-overs (trigger) |
+| 10 | Maintainer | Key cache risks unblocked by 0.2.0, but not placed in the order of work | Order of work row H1 (proposed) |
+| 11 | Maintainer | No support policy for `0.1`; H1 backports depend on it | Hardening backlog, decision |
+| 12 | Maintainer | ADR 0007 option C only "a later epic" | Hardening backlog, decided with step 4 |
+| 13 | Grower | Admin-only edit of every bootstrapped attribute may be unwanted for profile fields | Hardening backlog, owner decision |
+| 14 | Sweeper | Trigger-based deferrals (`copy()`, stand HTTP helper) not listed anywhere durable | Hardening backlog, trigger list |
+| 15 | Sweeper | Old branches not created in this revival (`fix/jwt-issuer-audience-validation`, `feat/jwt-acceptance-policy`, `fix/jwt-policy-env-config`, `feat/jwt-policy-demo`, `6--improve-…`, `chore/ignore-phpstorm-settings` ×3) | Owner decides; not deleted |
+| 16 | Prototyper | Step 3a starts from the assumption that BouncyCastle ships with Keycloak | Step 3a: verify first (already written as "verify presence"); spike before design freeze |
+| 17 | Builder | Step 3a/4 will add Keycloak-version-dependent behavior; TDD-001 §8.1 showed behavior changes with permissions | ADR 0006 applies: each step's TDD lists the Keycloak semantics it proves by e2e |
+| 18 | Grower | No milestones: steps have no target versions | Milestones below |
+| 19 | Sweeper | A local uncommitted `.gitignore` change in the client (duplicate lines, not ours) | Owner |
+
+Milestones (target versions; flashlight: names and order only, no dates):
+
+| Milestone | Content | Releases |
+|---|---|---|
+| M1 ✓ | Step 1 + EPIC-002 | client 0.1.1/0.2.0, bundle 0.1.2/0.2.0 |
+| M2 | H1 key cache hardening (if the owner puts it first) | client 0.3.0 (TTL/config change), bundle 0.3.0 (default cache pool); patch for maintained branches per policy |
+| M3 | Step 2: stand hardening, Packagist, local CI | stand only + library docs; library patch releases if code changes |
+| M4 | Step 3a + 3b: new hash provider, bulk migration | extension 1.0 (new ids), client/bundle minor |
+| M5 | Step 4: events | extension minor, client/bundle minor |
+| M6 | Step 5: other frameworks | core + Laravel/Yii3 packages 0.1 |
+
 ## Hardening backlog
 
-- [ ] Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
-      entry. Starts with a Proposed ADR on the caching policy.
+- [ ] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
+      entry. Starts with a Proposed ADR on the caching policy. Unblocked since 0.2.0. A backport to
+      0.1/0.2 depends on the support policy below.
+- [ ] Support policy for maintenance branches (decision, ADR): how long `0.1` (and later `0.2`) gets
+      security fixes. Needed before H1 decides on backports.
+- [ ] ADR 0007 option C: the authenticator cross-checks `sub` with the persisted Keycloak id, as
+      defense in depth. Decide together with step 4, where local copies carry `keycloakId`.
+- [ ] Decision: should non-identifier mapped attributes (for example a first name) stay user-editable?
+      Bootstrap makes every ensured attribute admin-editable only (since client 0.1.1 / bundle
+      0.1.2). That is safe, but users can no longer edit their profile in the Account Console.
+      Owner decides. Implement in step 2 if it changes.
+- Trigger-based deferrals, picked up only when the trigger happens:
+  - client `AttributeDto`: fold `withRequired()` / `withPermissions()` into a private `copy()` when
+    a third such wither appears (TASK-002);
+  - stand: an HTTP helper is duplicated across flow services. Extract it when a fourth service
+    needs it (TASK-009).

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress — TASK-001…009 done (client 0.2.0, bundle 0.2.0 released; stand on 0.2); next TASK-010 (epic review and close) |
+| Status | Done 2026-12-24 — client 0.2.0, bundle 0.2.0, stand on 0.2 |
 | Roadmap | Step 1 |
 | Decisions | ADR [0002](../../architecture/adr/0002-realm-owns-undeclared-user-profile-configuration.md), [0003](../../architecture/adr/0003-identifier-attribute-optional-unless-declared.md), [0004](../../architecture/adr/0004-client-owns-user-profile-attribute-reconciliation.md), [0005](../../architecture/adr/0005-release-identifier-requirement-change-as-0-2-0.md), [0006](../../architecture/adr/0006-prove-keycloak-semantics-with-e2e.md) |
 | Design | [TDD-001](../../architecture/tdd/TDD-001-optional-identifier-attribute.md) |
@@ -48,8 +48,34 @@ other user-profile fields.
 | [TASK-007](../tasks/TASK-007-bundle-delegates-requirement.md) Bundle maps `required` and drops its own sync | bundle | Done | 006 |
 | [TASK-008](../tasks/TASK-008-release-bundle-0-2-0.md) Release bundle 0.2.0 | bundle | Done | 007 |
 | [TASK-009](../tasks/TASK-009-stand-on-0-2-and-no-lockout-check.md) Stand on 0.2 with a no-lock-out check | cluster | Done | 008 |
-| [TASK-010](../tasks/TASK-010-epic-review-and-close.md) 5-role review and close the epic | cluster | Todo | 009 |
+| [TASK-010](../tasks/TASK-010-epic-review-and-close.md) 5-role review and close the epic | cluster | Done | 009 |
 
 ## Review result
 
-Filled by TASK-010.
+TASK-010, 2026-12-24. The 5-role review ran through the skill.
+
+| Criterion | Evidence |
+|---|---|
+| AC1 | Fresh volume: `bootstrap-keycloak.sh` + suite green; realm admin password grant HTTP 200 (TASK-009) |
+| AC2 | Client e2e `testCreatingTheAttributeLeavesAUserWithoutAValueUsable` (TASK-005) |
+| AC3 | Client e2e `testDeclaringItOptionalHealsARealmThatAnOlderReleaseMadeRequired`; stand red→green on realms left by 0.1.0 and 0.1.1 (TASK-005, TASK-009) |
+| AC4 | Client e2e `testASecondEnsureWritesNothing` ×3 and unit FF-2 (TASK-004/005) |
+| AC5 | Client 0.2.0 and bundle 0.2.0 tagged with CHANGELOG and upgrade notes; stand `^0.2`, suite green (TASK-006/008/009) |
+
+Findings:
+- Builder: the 0.1 rule had a second symptom: admin-API create/update fails once only admins may
+  edit. Discovered in TASK-005 (TDD-001 §8.1). Both symptoms are covered and documented.
+- Builder: `optional()` could not remove a rule through the update merge. Fixed by an explicit
+  requirement on the update DTO (TDD-001 §4.2 amendment).
+- Sweeper: about 90 lines of duplicate reconciliation were removed from the bundle. 7 merged branches
+  were deleted.
+- Grower: the upgrade notes in both CHANGELOGs name the symptoms and the one-line repair
+  (`required: false` / `optional()`), with a kcadm recipe for realms where the app cannot run.
+- Maintainer (deferred to the control audit):
+  - FF-1/FF-2 "triggered (CI)" and FF-3 "CI after step 2" assume GitHub Actions; today they run
+    through `scripts/ci-local.sh` and by hand;
+  - there is no support policy for the `0.1` branches;
+  - the client e2e needs the Keycloak container network. This is recorded in TASK-006 and belongs in
+    the client's `docs/e2e-testing.md`.
+- Prototyper: no throwaway code is left. The red proof of the stand check is documented in TASK-009.
+

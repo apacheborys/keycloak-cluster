@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Todo |
+| Status | Done 2026-12-24 — see EPIC-001 "Review result" |
 | Epic | EPIC-001 |
 | Repo | keycloak-cluster |
 | Depends on | TASK-009 |

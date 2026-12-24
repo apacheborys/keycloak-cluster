@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Approved 2026-12-24 (TASK-001); implementation after the client 0.1.1 patch release |
+| Status | Implemented 2026-12-24 — client 0.2.0, bundle 0.2.0, stand on 0.2 (EPIC-001 closed) |
 | Epic | [EPIC-001](../../backlog/epics/EPIC-001-identifier-attribute-must-not-lock-out-users.md) |
 | Decisions | [0002](../adr/0002-realm-owns-undeclared-user-profile-configuration.md), [0003](../adr/0003-identifier-attribute-optional-unless-declared.md), [0004](../adr/0004-client-owns-user-profile-attribute-reconciliation.md), [0005](../adr/0005-release-identifier-requirement-change-as-0-2-0.md), [0006](../adr/0006-prove-keycloak-semantics-with-e2e.md) |
 | Repos | `keycloak-php-client`, `symfony-keycloak-bundle`, `keycloak-cluster` |
@@ -159,6 +159,10 @@ to the client).
 | FF-2 | ADR 0004: ensure makes 1 read, ≤ 1 write, 0 writes when equal | atomic | triggered (CI) | client unit, counts `TestKeycloakHttpClient::getCalls()` |
 | FF-3 | ADR 0003/0006: existing users keep logging in after ensure | holistic | triggered (pre-release, CI after step 2) | client e2e |
 | FF-4 | ADR 0003: bootstrap on a fresh stand does not lock out `admin` | holistic | triggered (stand suite) | `keycloak:bootstrap` + check in suite |
+
+As run (2026-12-24): GitHub Actions minutes are exhausted. FF-1/FF-2 run through
+`scripts/ci-local.sh` before every push. FF-3 runs by hand against the stand before each release.
+FF-4 is `keycloak:identifier-attribute:check` in `advanced-suite`. CI returns in roadmap step 2.
 
 ## 7. Rollout
 
