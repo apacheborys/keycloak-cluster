@@ -54,6 +54,7 @@ Architecture" anti-pattern: one place per decision).
 | [0004](adr/0004-client-owns-user-profile-attribute-reconciliation.md) | The client library is the single owner of attribute reconciliation | Accepted |
 | [0005](adr/0005-release-identifier-requirement-change-as-0-2-0.md) | Release the change as 0.2.0 with an explicit upgrade path | Accepted |
 | [0006](adr/0006-prove-keycloak-semantics-with-e2e.md) | Prove Keycloak-dependent behavior with e2e tests against a real Keycloak | Accepted |
+| [0007](adr/0007-identifier-attribute-admin-editable-only.md) | The identifier attribute is editable only by administrators | Accepted |
 
 ### Technical design docs
 

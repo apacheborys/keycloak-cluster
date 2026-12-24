@@ -17,6 +17,9 @@
 - FF-4: after `keycloak:bootstrap`, verify the realm admin password grant returns 200 — add it
   as a step of `keycloak:bootstrap` output or a dedicated suite step, failing the suite otherwise.
 - Remove the manual workaround (no more hand-edited user profile).
+- Add a stand check that a user cannot change their own identifier attribute through the
+  Account API and that `/api/protected/me` resolves their own local user (ADR 0007, carried
+  over from TASK-011, which used a throwaway script).
 
 ## Acceptance criteria
 
