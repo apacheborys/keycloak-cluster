@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress — TASK-001…005 done (client PR pending review); next TASK-006 |
+| Status | In progress — TASK-001…005 done; TASK-006 in review (client#33); next TASK-007 |
 | Roadmap | Step 1 |
 | Decisions | ADR [0002](../../architecture/adr/0002-realm-owns-undeclared-user-profile-configuration.md), [0003](../../architecture/adr/0003-identifier-attribute-optional-unless-declared.md), [0004](../../architecture/adr/0004-client-owns-user-profile-attribute-reconciliation.md), [0005](../../architecture/adr/0005-release-identifier-requirement-change-as-0-2-0.md), [0006](../../architecture/adr/0006-prove-keycloak-semantics-with-e2e.md) |
 | Design | [TDD-001](../../architecture/tdd/TDD-001-optional-identifier-attribute.md) |

@@ -45,6 +45,8 @@ Tracked in [EPIC-001](backlog/epics/EPIC-001-identifier-attribute-must-not-lock-
 design in [TDD-001](architecture/tdd/TDD-001-optional-identifier-attribute.md); decisions
 ADR 0002–0006 ([index](architecture/README.md)). The checklist below is the summary; the epic
 and its tasks are authoritative.
+It ran after [EPIC-002](backlog/epics/EPIC-002-identifier-attribute-must-be-tamper-proof.md)
+(identifier attribute editable only by administrators, ADR 0007), which shipped first.
 
 **Problem.** `KeycloakUserIdentifierAttributeService::buildIdentifierAttribute()` hardcodes
 `required: {roles: [admin, user]}` for `external-user-id`. Every existing user without the
@@ -281,11 +283,6 @@ local user copies up to date.
   Keycloak outage, a default cache pool in the bundle, wider key/algorithm support. Scheduled after
   the EPIC-001 0.2.0 release; urgent parts may go to 0.1.x patches.
 
-## Hardening backlog
-
-- [ ] Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
-      entry. Starts with a Proposed ADR on the caching policy.
-
 ### 2026-12-24 — TASK-005 done; client PR #32
 
 - TASK-005: `IdentifierAttributeLockoutE2ETest` (5 tests), full e2e 45/45, local CI green on
@@ -296,3 +293,27 @@ local user copies up to date.
   creates/updates (`error-user-attribute-required`), i.e. failing user sync. FF-3 checks both;
   TASK-006 release notes must name both symptoms.
 - TASK-002…005 opened as client PR #32, stacked on #30.
+
+### 2026-12-24 — PRs merged; SEC-001 disclosed (EPIC-002 done)
+
+- Owner approved all open PRs; merged (owner is the PR author, so the ruleset's admin bypass was
+  used on the owner's instruction): client #32 → #30, #31; bundle #12, #13; stand #10 → #9.
+- EPIC-002 ([epic](backlog/epics/EPIC-002-identifier-attribute-must-be-tamper-proof.md),
+  [ADR 0007](architecture/adr/0007-identifier-attribute-admin-editable-only.md)): the identifier
+  attribute was created user-editable (`permissions.edit: [admin, user]`), so a Keycloak user could
+  rewrite it through the Account API and be resolved by the application as another local user.
+  Fixed in client 0.1.1 / bundle 0.1.2 and on `main`; advisories GHSA-9w52-vfcx-64q8 (client) and
+  GHSA-f9cc-wgh4-rmfq (bundle) published. Upgrade, then run bootstrap once.
+- Deferred: the stand impersonation check becomes a stand command in TASK-009 (was a throwaway
+  script); ADR 0007 option C (cross-check `sub`) waits for a later epic.
+
+### 2026-12-24 — TASK-006: client 0.2.0 prepared
+
+- keycloak-php-client#33: CHANGELOG (BC breaks since 0.1.0 found by API diff; "Upgrading from 0.1" with
+  both symptoms and a `kcadm` recipe verified on Keycloak 26.0.5), README links. Local CI 8.4/8.5/8.6
+  green, e2e 45/45. Tag `0.2.0` and the GitHub release wait for the owner.
+
+## Hardening backlog
+
+- [ ] Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
+      entry. Starts with a Proposed ADR on the caching policy.
