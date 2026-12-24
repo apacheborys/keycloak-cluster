@@ -261,3 +261,14 @@ local user copies up to date.
   `optional()` / `required(rule)` written exactly. 492 unit, e2e 40/40. Review (Sweeper): the
   client's attribute docs still listed `edit: admin, user` after the edit-permission fix — fixed
   in the same commit.
+
+### 2026-12-24 — CI runs locally; TASK-004 done
+
+- GitHub Actions minutes are exhausted for the year: `scripts/ci-local.sh` mirrors the libraries'
+  `ci.yml` on PHP 8.4/8.5/8.6 in Docker; library branches are pushed only when a PR is opened.
+  (A tag run had also failed on codeload HTTP 429 — infra, the same commit was green.)
+- TASK-004: declared requirement reconciled with validators and edit permission in ≤ 1 write
+  (FF-2), 503 unit, e2e 40/40. Builder found that the update merge keeps the realm's rule for a
+  `null` rule, so `optional()` could not remove it: TDD-001 §4.2 amended with an explicit
+  `AttributeRequirement` on `UpdateUserProfileAttributeDto` (backward compatible). Maintainer:
+  TASK-005 e2e must prove the removal on a real Keycloak — added to its criteria.

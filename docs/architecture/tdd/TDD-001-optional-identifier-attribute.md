@@ -100,6 +100,16 @@ reconcileAttribute(realm, dto, existing):
 `reconcileValidators()` becomes `reconcileAttribute()`; the validator part is moved without
 behavior change.
 
+**Amendment 2026-12-24 (found in TASK-004).** The update path merges the passed attribute with the
+stored one, and a `null` rule means "keep the realm's rule" there (client docs, "What an update
+replaces"). `withRequired(null)` alone therefore cannot make an attribute optional. Mechanism added,
+backward compatible: `UpdateUserProfileAttributeDto` takes `?AttributeRequirement $requirement`
+(default `null` = old behavior) and `UserProfileDto::withUpdatedAttribute()` applies it after the
+merge — `optional()` removes the rule, `required()` replaces it keeping unknown fields.
+`reconcileAttribute()` passes the declared requirement. Change detection compares roles and scopes
+only (unknown fields are kept by the merge, so they never call for a write). ADR 0004's decision is
+unchanged; flagged to the owner.
+
 ### 4.3 Bundle
 
 `UserEntityAttributeConfig::buildEnsureAttributeDto()` maps the existing `required` config:

@@ -23,6 +23,10 @@ New `tests/E2E/IdentifierAttributeLockoutE2ETest.php` in the disposable-realm su
 
 ## Acceptance criteria
 
+- Added by the TASK-004 review: on a real Keycloak, ensure with `optional()` removes an existing
+  `required` rule (the explicit-requirement update of TDD-001 §4.2 amendment), and a user who
+  lacked the value can log in afterwards.
+
 - Tests skip (not fail) without `KEYCLOAK_E2E_*`, like the rest of the suite.
 - Green against the stand: `docker compose exec -T -e KEYCLOAK_E2E_BASE_URL=http://localhost:8080 -e KEYCLOAK_E2E_ADMIN_USERNAME=admin -e KEYCLOAK_E2E_ADMIN_PASSWORD=admin -e KEYCLOAK_E2E_REPORT=/tmp/e2e.json -w /app/keycloak-php-client symfony vendor/bin/phpunit --testsuite e2e`.
 - Case 1 is committed first and fails on the 0.1.0 code (proves it reproduces the bug), before

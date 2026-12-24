@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Todo |
+| Status | Done 2026-12-24 — client branch `feat/identifier-requirement`; TDD-001 §4.2 amended (explicit requirement on update) |
 | Epic | EPIC-001 |
 | Repo | keycloak-php-client |
 | Depends on | TASK-003 |
