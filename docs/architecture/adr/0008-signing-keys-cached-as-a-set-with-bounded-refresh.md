@@ -55,8 +55,10 @@ We will cache the JWKS **as one entry per realm**, and verification will follow 
    across PHP processes; races between processes can only add a few fetches per interval.
 3. **Stale on error.** If a refresh fails (network, 5xx, malformed answer), the last good set is
    used for a bounded grace period after it expires (default 1 h, configurable, 0 disables it). The
-   failure is logged at warning level, once per refresh attempt and not once per request, because
-   attempts are limited by rule 2's interval. After the grace period, verification fails closed.
+   failure is logged at warning level. Every refresh attempt, failed or not and whatever triggered
+   it (expiry or an unknown `kid`), starts rule 2's interval. So during an outage the client retries,
+   and logs, at most once per interval per realm, not once per request. After the grace period,
+   verification fails closed.
 4. **Discovery.** The discovery document gets its own TTL (default 1 h). It is refetched early when
    the JWKS URI it gave returns 404.
 5. **Key selection.** The key must match the `kid`, have `kty` RSA, and have `use` `sig` when `use` is
