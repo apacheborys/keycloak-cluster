@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted (2026-12-24)
 
 ## Context
 
@@ -107,5 +107,5 @@ The change ships as client 0.3.0 and bundle 0.3.0 (ADR 0005: behavior and config
 
 - Author: Claude
 - Created: 2026-12-24
-- Approved by / date: —
-- Related: ADR 0005 (versioning), 0006 (e2e); EPIC-003; roadmap H1 / milestone M2
+- Approved by / date: Borys (owner), 2026-12-24
+- Related: ADR 0005 (versioning), 0006 (e2e); EPIC-003; TDD-002; roadmap H1 / milestone M2

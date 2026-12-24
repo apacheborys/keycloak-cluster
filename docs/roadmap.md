@@ -298,7 +298,8 @@ local user copies up to date.
 ### 2026-12-24 — key cache hardening (recorded, not started)
 
 - Owner's request: review how the client caches Keycloak signing keys and discovery. Findings and a
-  fix plan are recorded (owner has the details). Item added below to "Hardening backlog": whole-set
+  fix plan were first kept local; disclosed 2026-12-24 by the owner's decision (no users yet), the
+  public record is ADR 0008 §Context. Item added below to "Hardening backlog": whole-set
   key cache with shorter, configurable TTLs, bounded refresh for unknown keys, stale grace on
   Keycloak outage, a default cache pool in the bundle, wider key/algorithm support. Scheduled after
   the EPIC-001 0.2.0 release; urgent parts may go to 0.1.x patches.
@@ -407,17 +408,27 @@ Milestones (target versions; flashlight: names and order only, no dates):
 | Milestone | Content | Releases |
 |---|---|---|
 | M1 ✓ | Step 1 + EPIC-002 | client 0.1.1/0.2.0, bundle 0.1.2/0.2.0 |
-| M2 | H1 key cache hardening (if the owner puts it first) | client 0.3.0 (TTL/config change), bundle 0.3.0 (default cache pool); patch for maintained branches per policy |
+| M2 | H1 key cache hardening (owner: next, 2026-12-24) | client 0.3.0 (TTL/config change), bundle 0.3.0 (default cache pool); no backports (0.1 not maintained) |
 | M3 | Step 2: stand hardening, Packagist, local CI | stand only + library docs; library patch releases if code changes |
 | M4 | Step 3a + 3b: new hash provider, bulk migration | extension 1.0 (new ids), client/bundle minor |
 | M5 | Step 4: events | extension minor, client/bundle minor |
 | M6 | Step 5: other frameworks | core + Laravel/Yii3 packages 0.1 |
 
+### 2026-12-24 — ADR 0008 accepted; TDD-002 and EPIC-003 tasks (TASK-014 done)
+
+- Owner approved ADR 0008 and EPIC-003 and lifted the embargo on the key-cache findings.
+- TDD-002 written. It found one more weakness not in the ADR's context: a JWKS that contains any
+  key without `use`/`alg`/`n`/`e` (for example an EC key) fails to parse as a whole. It is covered by
+  rule 5 (unusable keys are skipped). Also from TDD-002: an unsupported `alg` is rejected before any
+  lookup, so it never costs a network call.
+- E2E for rotation runs only in provisioned mode: rotating keys needs an administrator, while the
+  library under test still uses only the API client's credentials (ADR 0006).
+
 ## Hardening backlog
 
 - [ ] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
       entry. In progress as M2: [EPIC-003](backlog/epics/EPIC-003-signing-key-cache-hardening.md),
-      ADR 0008 (Proposed).
+      ADR 0008 (Accepted 2026-12-24), TDD-002.
 - [x] Support policy for maintenance branches. Owner decision, 2026-12-24: the libraries have no users yet, so
       `0.1` is not maintained and fixes are not backported. Revisit when the first consumer appears.
 - [ ] ADR 0007 option C: the authenticator cross-checks `sub` with the persisted Keycloak id, as

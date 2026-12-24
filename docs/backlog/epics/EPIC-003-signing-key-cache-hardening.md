@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Status | Draft — waits for ADR 0008 approval |
+| Status | In progress — approved by the owner 2026-12-24 |
 | Roadmap | H1 / milestone M2 |
-| Decision | [ADR 0008](../../architecture/adr/0008-signing-keys-cached-as-a-set-with-bounded-refresh.md) (Proposed) |
-| Design | TDD-002, written after ADR 0008 is accepted |
+| Decision | [ADR 0008](../../architecture/adr/0008-signing-keys-cached-as-a-set-with-bounded-refresh.md) (Accepted) |
+| Design | [TDD-002](../../architecture/tdd/TDD-002-signing-key-cache.md) |
 | Repos | keycloak-php-client → symfony-keycloak-bundle → keycloak-cluster |
 
 ## Goal
@@ -44,14 +44,14 @@ Out (flashlight):
 6. The bundle verifies through `cache.app` by default; the options are documented (bundle tests and docs).
 7. Client 0.3.0 and bundle 0.3.0 are released with CHANGELOG notes; the stand suite is green on them.
 
-## Tasks (to be detailed after ADR 0008 is accepted)
+## Tasks
 
 | Task | Repo | Status | Depends on |
 |------|------|--------|------------|
-| TASK-014 Approve ADR 0008; write TDD-002 | cluster | Todo | — |
-| TASK-015 `JwksCache`: set entry, TTL, refresh interval, stale grace (red tests first) | client | Todo | 014 |
-| TASK-016 Key selection by `kid` + `kty` + `use` + `alg`, key from `n`/`e` | client | Todo | 014 |
-| TASK-017 Discovery TTL and early refresh on JWKS 404 | client | Todo | 015 |
-| TASK-018 e2e: key rotation and removal; release client 0.3.0 | client | Todo | 015–017 |
-| TASK-019 Bundle: default pool, options; release bundle 0.3.0 | bundle | Todo | 018 |
-| TASK-020 Stand on 0.3; epic review and close | cluster | Todo | 019 |
+| [TASK-014](../tasks/TASK-014-approve-adr-0008-and-tdd-002.md) Approve ADR 0008; write TDD-002 | cluster | Done | — |
+| [TASK-015](../tasks/TASK-015-jwks-set-cache.md) Signing-key cache: set entry, TTL, refresh interval, stale grace (red tests first) | client | Todo | 014 |
+| [TASK-016](../tasks/TASK-016-key-selection.md) Key selection by `kid` + `kty` + `use` + `alg`, key from `n`/`e` | client | Todo | 014 |
+| [TASK-017](../tasks/TASK-017-discovery-ttl.md) Discovery TTL and early refresh on JWKS 404 | client | Todo | 015 |
+| [TASK-018](../tasks/TASK-018-e2e-rotation-and-client-0-3-0.md) e2e: key rotation and removal; release client 0.3.0 | client | Todo | 015–017 |
+| [TASK-019](../tasks/TASK-019-bundle-default-pool-and-0-3-0.md) Bundle: default pool, options; release bundle 0.3.0 | bundle | Todo | 018 |
+| [TASK-020](../tasks/TASK-020-stand-on-0-3-and-epic-close.md) Stand on 0.3; epic review and close | cluster | Todo | 019 |
