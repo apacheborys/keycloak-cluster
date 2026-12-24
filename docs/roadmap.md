@@ -272,3 +272,27 @@ local user copies up to date.
   `null` rule, so `optional()` could not remove it: TDD-001 §4.2 amended with an explicit
   `AttributeRequirement` on `UpdateUserProfileAttributeDto` (backward compatible). Maintainer:
   TASK-005 e2e must prove the removal on a real Keycloak — added to its criteria.
+
+### 2026-12-24 — key cache hardening (recorded, not started)
+
+- Owner's request: review how the client caches Keycloak signing keys and discovery. Findings and a
+  fix plan are recorded (owner has the details). Item added below to "Hardening backlog": whole-set
+  key cache with shorter, configurable TTLs, bounded refresh for unknown keys, stale grace on
+  Keycloak outage, a default cache pool in the bundle, wider key/algorithm support. Scheduled after
+  the EPIC-001 0.2.0 release; urgent parts may go to 0.1.x patches.
+
+## Hardening backlog
+
+- [ ] Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
+      entry. Starts with a Proposed ADR on the caching policy.
+
+### 2026-12-24 — TASK-005 done; client PR #32
+
+- TASK-005: `IdentifierAttributeLockoutE2ETest` (5 tests), full e2e 45/45, local CI green on
+  8.4/8.5/8.6. Red proven against the pre-TASK-003 service (case 1 was not committed first —
+  deviation recorded in TASK-005).
+- Finding (TDD-001 §8.1): on Keycloak 26.0.5 a missing required value blocks the login only while
+  users may edit the attribute; since 0.1.1 (admin-only edit) the 0.1 rule shows as rejected admin
+  creates/updates (`error-user-attribute-required`), i.e. failing user sync. FF-3 checks both;
+  TASK-006 release notes must name both symptoms.
+- TASK-002…005 opened as client PR #32, stacked on #30.

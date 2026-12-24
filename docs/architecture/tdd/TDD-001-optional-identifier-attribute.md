@@ -177,6 +177,19 @@ Rollback: consumers stay on `^0.1`; nothing is migrated in Keycloak by the new v
 | `toArray()` equality differs from Keycloak's normalization (key order, empty arrays) → endless PUTs | FF-2 plus an e2e assertion that a second ensure performs no write |
 | Removing bundle sync changes behavior for `required: false` users | Mapping table 4.3 keeps semantics; covered by bundle unit tests |
 
+### 8.1 Keycloak behavior, verified 2026-12-24 (TASK-005)
+
+Keycloak 26.0.5, attribute `required: {roles: [admin, user]}`, user without a value:
+
+| Attribute `edit` | User login (password grant / browser) | Admin API create or update of that user |
+|---|---|---|
+| `[admin, user]` (client ≤ 0.1.0) | blocked: "Account is not fully set up" / forced VERIFY_PROFILE form | rejected: `error-user-attribute-required` |
+| `[admin]` (client ≥ 0.1.1) | allowed (the user cannot fill it in, so Keycloak does not ask) | rejected: `error-user-attribute-required` |
+
+So after 0.1.1 the symptom of the 0.1 rule is no longer the login lock-out but the application's
+user sync (and any admin edit) failing for users without a value. FF-3 checks both: login and an
+admin update. The release notes of 0.2.0 must describe both symptoms.
+
 ## 9. Open questions
 
 - None blocking. ADR approvals are tracked in TASK-001.
