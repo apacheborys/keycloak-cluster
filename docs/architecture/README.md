@@ -1,0 +1,70 @@
+# Architecture documentation
+
+Single system of record for decisions and designs that span the bridge repositories
+(`keycloak-php-client`, `symfony-keycloak-bundle`, the Java extension and this stand).
+Library repositories link here instead of copying decisions (FoSA ch. 19, "Email-Driven
+Architecture" anti-pattern: one place per decision).
+
+## Layout
+
+| Path | What | Granularity |
+|------|------|-------------|
+| `adr/` | Architecture Decision Records | one decision per file, numbered, never deleted |
+| `tdd/` | Technical Design Docs | one per epic that changes code; the "how" behind ADRs |
+| `glossary.md` | Ubiquitous language | only terms used by the documents we touch |
+| `../backlog/` | Epics and tasks | delivery tracking, linked to ADRs/TDDs |
+| `../roadmap.md` | Order of work | links every step to its epic |
+
+## Rules
+
+- **Flashlight rule.** We describe and document only what the current work touches.
+  No speculative ADRs or designs for later roadmap steps; they get their documents when
+  work on them starts. Existing implicit decisions are written down retroactively only
+  when we change or depend on them.
+- **ADR format** (FoSA ch. 19): Title, Status, Context, Decision, Consequences, plus
+  Compliance and Notes. Add Alternatives when more than one option was seriously considered;
+  compare options as a MECE list and keep the trade-off table to the bottom line
+  (Hard Parts ch. 15). Decisions are stated in active voice: "We will …". The *why* matters
+  more than the *how*; the how goes to the TDD.
+- **ADR status**: `Proposed` → `Accepted` → (`Superseded by NNNN`). `RFC, deadline <date>`
+  when comments are wanted. Proposed ADRs are approved by the project owner (Borys); an ADR
+  that changes a published library contract, has security impact or touches several repos is
+  never self-approved by the implementer.
+- **Compliance** names the fitness function that keeps the decision true (Building
+  Evolutionary Architectures ch. 2): its scope (atomic/holistic), cadence (triggered/continual)
+  and where it runs. "Manual" is allowed but must say who checks and when.
+- **Versioning** of libraries follows semantic versioning (Mastering API Architecture ch. 1).
+  On `0.x`, a behavior change bumps the minor version; Composer's `^0.y` does not pull a new
+  minor, so upgrading stays an active decision of the consumer and ships with an upgrade note.
+- **Testing** follows the test pyramid; behavior that depends on Keycloak semantics is proven
+  against a real Keycloak, because stubs are point-in-time snapshots that drift
+  (Mastering API Architecture ch. 2, integration-testing guideline).
+- Every epic ends with the 5-role review (`product-lifecycle-5-roles`); findings go to the
+  epic and to the roadmap review log.
+
+## Index
+
+### ADRs
+
+| # | Title | Status |
+|---|-------|--------|
+| [0001](adr/0001-record-architecture-decisions.md) | Record architecture decisions, flashlight rule | Accepted |
+| [0002](adr/0002-realm-owns-undeclared-user-profile-configuration.md) | Realm owns user-profile configuration the application does not declare | Accepted (retroactive) |
+| [0003](adr/0003-identifier-attribute-optional-unless-declared.md) | Identifier attribute is optional unless the application declares otherwise | Accepted |
+| [0004](adr/0004-client-owns-user-profile-attribute-reconciliation.md) | The client library is the single owner of attribute reconciliation | Accepted |
+| [0005](adr/0005-release-identifier-requirement-change-as-0-2-0.md) | Release the change as 0.2.0 with an explicit upgrade path | Accepted |
+| [0006](adr/0006-prove-keycloak-semantics-with-e2e.md) | Prove Keycloak-dependent behavior with e2e tests against a real Keycloak | Accepted |
+
+### Technical design docs
+
+| # | Title | Epic | Status |
+|---|-------|------|--------|
+| [TDD-001](tdd/TDD-001-optional-identifier-attribute.md) | Optional identifier attribute and single reconciliation path | [EPIC-001](../backlog/epics/EPIC-001-identifier-attribute-must-not-lock-out-users.md) | Approved |
+
+## Sources
+
+- FoSA — Richards, Ford, *Fundamentals of Software Architecture*, ch. 19 "Architecture Decisions".
+- Hard Parts — Ford et al., *Software Architecture: The Hard Parts*, ch. 15 "Build Your Own Trade-Off Analysis".
+- BEA — Ford et al., *Building Evolutionary Architectures* (2nd ed.), ch. 2 "Fitness Functions".
+- MAA — Gough, Bryant, Auburn, *Mastering API Architecture*, ch. 1 (versioning), ch. 2 (testing).
+- LDDD — Khononov, *Learning Domain-Driven Design*, ch. 2 "Discovering Domain Knowledge" (ubiquitous language).
