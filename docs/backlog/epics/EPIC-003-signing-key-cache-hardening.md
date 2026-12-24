@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress — approved by the owner 2026-12-24 |
+| Status | Ready to close — all tasks done; closing waits for the owner to accept the load-run conclusion |
 | Roadmap | H1 / milestone M2 |
 | Decision | [ADR 0008](../../architecture/adr/0008-signing-keys-cached-as-a-set-with-bounded-refresh.md) (Accepted) |
 | Design | [TDD-002](../../architecture/tdd/TDD-002-signing-key-cache.md) |
@@ -53,5 +53,14 @@ Out (flashlight):
 | [TASK-016](../tasks/TASK-016-key-selection.md) Key selection by `kid` + `kty` + `use` + `alg`, key from `n`/`e` | client | Done | 014 |
 | [TASK-017](../tasks/TASK-017-discovery-ttl.md) Discovery TTL and early refresh on JWKS 404 | client | Done | 015 |
 | [TASK-018](../tasks/TASK-018-e2e-rotation-and-client-0-3-0.md) e2e: key rotation and removal; release client 0.3.0 | client | Done | 015–017 |
-| [TASK-019](../tasks/TASK-019-bundle-default-pool-and-0-3-0.md) Bundle: default pool, options, refresh command, cache warmer; release bundle 0.3.0 | bundle | In review | 018 |
-| [TASK-020](../tasks/TASK-020-stand-on-0-3-and-epic-close.md) Stand on 0.3; epic review and close | cluster | Todo | 019 |
+| [TASK-019](../tasks/TASK-019-bundle-default-pool-and-0-3-0.md) Bundle: default pool, options, refresh command, cache warmer; release bundle 0.3.0 | bundle | Done | 018 |
+| [TASK-020](../tasks/TASK-020-stand-on-0-3-and-epic-close.md) Stand on 0.3; epic review and close | cluster | Done | 019 |
+
+## Evidence
+
+| AC | Evidence |
+|---|---|
+| 1, 2, 4, 5 | Client unit tests (`SigningKeyCacheTest`, `JwksDtoTest`, verification tests), 559 tests, client 0.3.0 |
+| 3 | Client e2e `SigningKeyRotationE2ETest` (mutation-checked) |
+| 6 | Bundle container tests (`SigningKeyCacheContainerTest`), `docs/configuration.md#signing_keys`, bundle 0.3.0 |
+| 7 | Client 0.3.0 and bundle 0.3.0 released with CHANGELOG notes. The stand on them: advanced suite and client e2e green on fresh volumes, and the load run of [TASK-020](../tasks/TASK-020-stand-on-0-3-and-epic-close.md) |

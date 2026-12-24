@@ -1010,9 +1010,18 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     http_client_service?: scalar|Param|null, // Default: null
  *     request_factory_service?: scalar|Param|null, // Default: null
  *     stream_factory_service?: scalar|Param|null, // Default: null
- *     cache_pool?: scalar|Param|null, // Default: null
+ *     cache_pool?: scalar|Param|null, // Default: "cache.app"
  *     logger_service?: scalar|Param|null, // Default: null
  *     realm_list_ttl?: int|Param, // Default: 3600
+ *     signing_keys?: array{ // Signing-key cache for JWT verification (ADR 0008). Seconds unless noted.
+ *         ttl?: int|Param, // Default: 600
+ *         refresh_interval?: int|Param, // Default: 30
+ *         stale_grace?: int|Param, // Default: 3600
+ *         discovery_ttl?: int|Param, // Default: 3600
+ *         refresh_ahead_ratio?: float|Param, // Default: 0.2
+ *         cold_start_wait_ms?: int|Param, // Default: 1000
+ *         warm_up?: bool|Param, // Fetch the keys during cache:warmup / cache:clear (never fails the warm-up). // Default: true
+ *     },
  *     security?: array{
  *         allowed_issuers?: list<string|Param>,
  *         allowed_audiences?: list<string|Param>,
@@ -1441,6 +1450,17 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         doctrine?: DoctrineConfig,
  *         doctrine_migrations?: DoctrineMigrationsConfig,
  *     },
+ *     "when@loadrun"?: array{
+ *         imports?: ImportsConfig,
+ *         parameters?: ParametersConfig,
+ *         services?: ServicesConfig,
+ *         framework?: FrameworkConfig,
+ *         security?: SecurityConfig,
+ *         keycloak_bridge?: KeycloakBridgeConfig,
+ *         monolog?: MonologConfig,
+ *         doctrine?: DoctrineConfig,
+ *         doctrine_migrations?: DoctrineMigrationsConfig,
+ *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -1546,6 +1566,7 @@ namespace Symfony\Component\Routing\Loader\Configurator;
  * }
  * @psalm-type RoutesConfig = array{
  *     "when@dev"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
+ *     "when@loadrun"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
  *     "when@prod"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
  *     "when@test"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
  *     ...<string, RouteConfig|ImportConfig|AliasConfig>

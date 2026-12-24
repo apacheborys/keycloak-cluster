@@ -34,3 +34,13 @@ keycloak_bridge:
       attributes_map:
         - { property: 'id', required: false }
       mapper: 'App\\Keycloak\\Mapper\\FixtureUserMapper'
+
+# Load run (scripts/load-run-signing-keys.sh, ADR 0008 Addendum 1): short lifetimes, so a few minutes span
+# several TTLs; no warm-up, so the run starts cold.
+when@loadrun:
+  keycloak_bridge:
+    signing_keys:
+      ttl: 60
+      refresh_interval: 5
+      discovery_ttl: 60
+      warm_up: false
