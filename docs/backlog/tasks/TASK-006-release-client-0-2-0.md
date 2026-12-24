@@ -20,6 +20,9 @@
 
 ## Acceptance criteria
 
+- CHANGELOG "Upgrading from 0.1" names both symptoms of the 0.1 rule (TDD-001 §8.1): login
+  blocked (≤ 0.1.0 permissions) and admin create/update failing with `error-user-attribute-required`.
+
 - Full `composer check` green; e2e run against the stand green, output in the PR.
 - Tag `0.2.0` exists on `main`; release notes match the CHANGELOG.
 

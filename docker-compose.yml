@@ -128,6 +128,8 @@ services:
     build:
       context: .
       dockerfile: symfony.Dockerfile
+      args:
+        PHP_VERSION: ${SYMFONY_PHP_VERSION:-8.4}
     restart: unless-stopped
     depends_on:
       - postgres

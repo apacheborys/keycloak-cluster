@@ -100,6 +100,16 @@ reconcileAttribute(realm, dto, existing):
 `reconcileValidators()` becomes `reconcileAttribute()`; the validator part is moved without
 behavior change.
 
+**Amendment 2026-12-24 (found in TASK-004).** The update path merges the passed attribute with the
+stored one, and a `null` rule means "keep the realm's rule" there (client docs, "What an update
+replaces"). `withRequired(null)` alone therefore cannot make an attribute optional. Mechanism added,
+backward compatible: `UpdateUserProfileAttributeDto` takes `?AttributeRequirement $requirement`
+(default `null` = old behavior) and `UserProfileDto::withUpdatedAttribute()` applies it after the
+merge — `optional()` removes the rule, `required()` replaces it keeping unknown fields.
+`reconcileAttribute()` passes the declared requirement. Change detection compares roles and scopes
+only (unknown fields are kept by the merge, so they never call for a write). ADR 0004's decision is
+unchanged; flagged to the owner.
+
 ### 4.3 Bundle
 
 `UserEntityAttributeConfig::buildEnsureAttributeDto()` maps the existing `required` config:
@@ -166,6 +176,19 @@ Rollback: consumers stay on `^0.1`; nothing is migrated in Keycloak by the new v
 | Consumers relied on the hidden required default | Upgrade note: declare `required` explicitly to keep it |
 | `toArray()` equality differs from Keycloak's normalization (key order, empty arrays) → endless PUTs | FF-2 plus an e2e assertion that a second ensure performs no write |
 | Removing bundle sync changes behavior for `required: false` users | Mapping table 4.3 keeps semantics; covered by bundle unit tests |
+
+### 8.1 Keycloak behavior, verified 2026-12-24 (TASK-005)
+
+Keycloak 26.0.5, attribute `required: {roles: [admin, user]}`, user without a value:
+
+| Attribute `edit` | User login (password grant / browser) | Admin API create or update of that user |
+|---|---|---|
+| `[admin, user]` (client ≤ 0.1.0) | blocked: "Account is not fully set up" / forced VERIFY_PROFILE form | rejected: `error-user-attribute-required` |
+| `[admin]` (client ≥ 0.1.1) | allowed (the user cannot fill it in, so Keycloak does not ask) | rejected: `error-user-attribute-required` |
+
+So after 0.1.1 the symptom of the 0.1 rule is no longer the login lock-out but the application's
+user sync (and any admin edit) failing for users without a value. FF-3 checks both: login and an
+admin update. The release notes of 0.2.0 must describe both symptoms.
 
 ## 9. Open questions
 

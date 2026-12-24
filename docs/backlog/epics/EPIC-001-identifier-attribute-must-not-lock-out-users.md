@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Todo — ADRs accepted; starts after the client 0.1.1 patch release (released 2026-12-24) |
+| Status | In progress — TASK-001…005 done (client PR pending review); next TASK-006 |
 | Roadmap | Step 1 |
 | Decisions | ADR [0002](../../architecture/adr/0002-realm-owns-undeclared-user-profile-configuration.md), [0003](../../architecture/adr/0003-identifier-attribute-optional-unless-declared.md), [0004](../../architecture/adr/0004-client-owns-user-profile-attribute-reconciliation.md), [0005](../../architecture/adr/0005-release-identifier-requirement-change-as-0-2-0.md), [0006](../../architecture/adr/0006-prove-keycloak-semantics-with-e2e.md) |
 | Design | [TDD-001](../../architecture/tdd/TDD-001-optional-identifier-attribute.md) |
@@ -40,10 +40,10 @@ other user-profile fields.
 | Task | Repo | Status | Depends on |
 |------|------|--------|------------|
 | [TASK-001](../tasks/TASK-001-approve-adrs.md) Approve ADR 0002–0006 | cluster | Done | — |
-| [TASK-002](../tasks/TASK-002-attribute-requirement-value-object.md) Add `AttributeRequirement` value object | client | Todo | 001 |
-| [TASK-003](../tasks/TASK-003-create-identifier-attribute-optional.md) Create identifier attribute from the declared requirement | client | Todo | 002 |
-| [TASK-004](../tasks/TASK-004-reconcile-requirement-single-pass.md) Reconcile requirement and validators in one pass | client | Todo | 003 |
-| [TASK-005](../tasks/TASK-005-e2e-no-lockout-regression.md) E2E regression: no lock-out, upgrade path heals | client | Todo | 001 (case 1, red first), 004 |
+| [TASK-002](../tasks/TASK-002-attribute-requirement-value-object.md) Add `AttributeRequirement` value object | client | Done | 001 |
+| [TASK-003](../tasks/TASK-003-create-identifier-attribute-optional.md) Create identifier attribute from the declared requirement | client | Done | 002 |
+| [TASK-004](../tasks/TASK-004-reconcile-requirement-single-pass.md) Reconcile requirement and validators in one pass | client | Done | 003 |
+| [TASK-005](../tasks/TASK-005-e2e-no-lockout-regression.md) E2E regression: no lock-out, upgrade path heals | client | Done | 001 (case 1, red first), 004 |
 | [TASK-006](../tasks/TASK-006-release-client-0-2-0.md) Release client 0.2.0 | client | Todo | 005 |
 | [TASK-007](../tasks/TASK-007-bundle-delegates-requirement.md) Bundle maps `required` and drops its own sync | bundle | Todo | 006 |
 | [TASK-008](../tasks/TASK-008-release-bundle-0-2-0.md) Release bundle 0.2.0 | bundle | Todo | 007 |
