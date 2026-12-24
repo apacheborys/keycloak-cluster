@@ -33,7 +33,7 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | # | Step | Repos | Depends on |
 |---|------|-------|------------|
 | 1 | Identifier attribute must not be required | client, bundle, stand | — |
-| H1 | Key cache hardening (proposed by the 2026-12-24 control audit; owner decides) | client, bundle | 1 |
+| H1 | Key cache hardening (owner: next milestone, 2026-12-24) — [EPIC-003](backlog/epics/EPIC-003-signing-key-cache-hardening.md) | client, bundle | 1 |
 | 2 | Stand hardening, CI, Packagist, commit | stand, client, bundle | 1 |
 | 3a | Rewrite the legacy password hash provider | extension, client, bundle | 2 |
 | 3b | Bulk user migration command | bundle, client, stand | 3a |
@@ -416,16 +416,33 @@ Milestones (target versions; flashlight: names and order only, no dates):
 ## Hardening backlog
 
 - [ ] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
-      entry. Starts with a Proposed ADR on the caching policy. Unblocked since 0.2.0. A backport to
-      0.1/0.2 depends on the support policy below.
-- [ ] Support policy for maintenance branches (decision, ADR): how long `0.1` (and later `0.2`) gets
-      security fixes. Needed before H1 decides on backports.
+      entry. In progress as M2: [EPIC-003](backlog/epics/EPIC-003-signing-key-cache-hardening.md),
+      ADR 0008 (Proposed).
+- [x] Support policy for maintenance branches. Owner decision, 2026-12-24: the libraries have no users yet, so
+      `0.1` is not maintained and fixes are not backported. Revisit when the first consumer appears.
 - [ ] ADR 0007 option C: the authenticator cross-checks `sub` with the persisted Keycloak id, as
       defense in depth. Decide together with step 4, where local copies carry `keycloakId`.
 - [ ] Decision: should non-identifier mapped attributes (for example a first name) stay user-editable?
       Bootstrap makes every ensured attribute admin-editable only (since client 0.1.1 / bundle
       0.1.2). That is safe, but users can no longer edit their profile in the Account Console.
       Owner decides. Implement in step 2 if it changes.
+- [ ] Identity key and idempotency across services (owner, 2026-12-24; design when step 3b starts).
+  - A person must be exactly one Keycloak user, and every service must agree who that is. The
+    Keycloak user id is technical. The idempotency key is a business rule, for example "one
+    user per email".
+  - Questions for the design:
+    - Is the rule realm policy (`duplicateEmailsAllowed=false`, `loginWithEmailAllowed`,
+      `registrationEmailAsUsername`, `editUsernameAllowed`), bridge configuration, or both? For
+      example, a bundle option `identity_key: email | username | attribute:<name>`, with bootstrap
+      checking or enforcing the matching realm settings and refusing an unsafe combination, so
+      the developer chooses consciously.
+    - Custom attributes: check whether Keycloak can enforce uniqueness of an attribute at all.
+      If it cannot, the bridge must look the user up before it creates one.
+    - Today `external-user-id` is the service-local id prefixed with a callsign. It identifies the
+      user inside one service; it is not the cross-service identity.
+  - Consumers: step 3b (migration links or skips users by this key), step 4 (events are mapped to
+    local users by it), step 5 (several frameworks and services share one realm), and the
+    bundle's create/update paths (create-or-link instead of failing on a duplicate).
 - Trigger-based deferrals, picked up only when the trigger happens:
   - client `AttributeDto`: fold `withRequired()` / `withPermissions()` into a private `copy()` when
     a third such wither appears (TASK-002);
