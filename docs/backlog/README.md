@@ -1,0 +1,50 @@
+# Backlog
+
+Delivery tracking for the roadmap. One epic per roadmap step that is being worked on
+(flashlight rule: later steps get their epic when work starts).
+
+## Layout
+
+- `epics/EPIC-NNN-<slug>.md` — goal, scope, acceptance criteria, task table, review result.
+- `tasks/TASK-NNN-<slug>.md` — one deliverable, usually one PR in one repo.
+
+## Statuses
+
+`Todo` → `In progress` → `In review` → `Done`; `Blocked (<reason>)`; `Dropped (<reason>)`.
+Update the status line in the task file and in the epic's task table together.
+
+## Task template
+
+```markdown
+# TASK-NNN. <Imperative title>
+
+| | |
+|---|---|
+| Status | Todo |
+| Epic | EPIC-NNN |
+| Repo | <repo> |
+| Depends on | TASK-… |
+| Implements | ADR …, TDD-… §… |
+| Size | S (≤ 2h) / M (≤ 1 day) / L (> 1 day: split it) |
+
+## What
+## Acceptance criteria
+## Tests
+## Notes
+```
+
+## Definition of Done (every task)
+
+- Acceptance criteria met; tests from the TDD test plan written and green.
+- In the touched repo: `phpunit`, `phpstan`, `phpcs`, `rector --dry-run` green
+  (run in the PHP image, see `CLAUDE.md`).
+- Docs touched by the change updated (flashlight rule); no other docs rewritten.
+- PR description links the task, ADRs and TDD section; ends with the attribution line.
+- Status updated here and in the epic.
+
+## Definition of Done (every epic)
+
+- All tasks Done or Dropped with a reason.
+- Referenced ADRs Accepted; TDD status set to Implemented.
+- 5-role review run; findings fixed or recorded as deferred in the epic and the roadmap review log.
+- Roadmap checkboxes for the step ticked.

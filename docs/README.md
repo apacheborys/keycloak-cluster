@@ -7,6 +7,12 @@ This directory contains implementation-oriented documentation for the local stac
 
 The goal is to show realistic integration patterns, not only isolated API calls.
 
+## Project work
+
+- [Roadmap](./roadmap.md) — order of work and review log
+- [Architecture](./architecture/README.md) — ADRs, technical design docs, glossary
+- [Backlog](./backlog/README.md) — epics, tasks, Definition of Done
+
 ## Documentation map
 
 - [Use Case 1: Migrating Existing Symfony Users to Keycloak](./use-cases/01-migrating-existing-users-to-keycloak.md)
