@@ -444,6 +444,14 @@ Milestones (target versions; flashlight: names and order only, no dates):
   start costs up to twice the wait, short HTTP timeouts recommended). A true parallel race cannot be
   shown by sequential unit tests: stand load run added to TASK-020.
 
+### 2026-12-24 — client 0.3.0 released; bundle TASK-019 in review (PR #16)
+
+- Owner approved Addendum 1; client PR #34 merged, tag and release 0.3.0; stand docs PR #16 merged.
+- Bundle: `cache_pool` defaults to `cache.app`, `signing_keys` options, `keycloak:signing-keys:refresh`, and a cache
+  warmer on `cache:warmup` / `cache:clear` (owner's idea). Checked on the stand before release.
+- Skill review: build-log warning when the pool is APCu (CLI and FPM do not share it), verified in a real
+  build. Details in TASK-019.
+
 ## Hardening backlog
 
 - [ ] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log

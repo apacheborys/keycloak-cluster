@@ -49,9 +49,9 @@ Out (flashlight):
 | Task | Repo | Status | Depends on |
 |------|------|--------|------------|
 | [TASK-014](../tasks/TASK-014-approve-adr-0008-and-tdd-002.md) Approve ADR 0008; write TDD-002 | cluster | Done | — |
-| [TASK-015](../tasks/TASK-015-jwks-set-cache.md) Signing-key cache: set entry, TTL, refresh interval, stale grace (red tests first) | client | Todo | 014 |
-| [TASK-016](../tasks/TASK-016-key-selection.md) Key selection by `kid` + `kty` + `use` + `alg`, key from `n`/`e` | client | Todo | 014 |
-| [TASK-017](../tasks/TASK-017-discovery-ttl.md) Discovery TTL and early refresh on JWKS 404 | client | Todo | 015 |
-| [TASK-018](../tasks/TASK-018-e2e-rotation-and-client-0-3-0.md) e2e: key rotation and removal; release client 0.3.0 | client | Todo | 015–017 |
-| [TASK-019](../tasks/TASK-019-bundle-default-pool-and-0-3-0.md) Bundle: default pool, options; release bundle 0.3.0 | bundle | Todo | 018 |
+| [TASK-015](../tasks/TASK-015-jwks-set-cache.md) Signing-key cache: set entry, TTL, refresh interval, stale grace (red tests first) | client | Done | 014 |
+| [TASK-016](../tasks/TASK-016-key-selection.md) Key selection by `kid` + `kty` + `use` + `alg`, key from `n`/`e` | client | Done | 014 |
+| [TASK-017](../tasks/TASK-017-discovery-ttl.md) Discovery TTL and early refresh on JWKS 404 | client | Done | 015 |
+| [TASK-018](../tasks/TASK-018-e2e-rotation-and-client-0-3-0.md) e2e: key rotation and removal; release client 0.3.0 | client | Done | 015–017 |
+| [TASK-019](../tasks/TASK-019-bundle-default-pool-and-0-3-0.md) Bundle: default pool, options, refresh command, cache warmer; release bundle 0.3.0 | bundle | In review | 018 |
 | [TASK-020](../tasks/TASK-020-stand-on-0-3-and-epic-close.md) Stand on 0.3; epic review and close | cluster | Todo | 019 |
