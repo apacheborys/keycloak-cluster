@@ -72,3 +72,23 @@ with DTO-mapping assertions.
 - Maintainer: the bundle against a real Keycloak is checked in TASK-009 (stand on 0.2, FF-4). No
   bundle e2e exists.
 - Prototyper: n/a.
+
+### Review via the `product-lifecycle-5-roles` skill (2026-12-24)
+
+The section above was written inline. The owner asked whether the skill was used, so the review was
+run again through it.
+
+- Builder: the client reconciles `permissions.edit` (admin-only) for **every** attribute that
+  bootstrap ensures, not only the identifier. This was already true in bundle 0.1.2 and was not
+  documented. Fixed in bundle#14: `docs/configuration.md` now says so. It goes into the TASK-008
+  CHANGELOG.
+- Builder: a missing attribute with `create_if_missing: false` still fails, now with the client's
+  `LogicException` instead of the bundle's own.
+- Sweeper: removed `testTracksExplicitRequiredDisableSeparatelyFromOmittedRequired`, which the
+  mapping data provider duplicated. 91 tests, local CI green on 8.4, 8.5 and 8.6.
+- Maintainer: the `no-api` rewrite in `ci-local.sh` matches only `"type": "vcs",` written before `url`
+  (true in both libraries). Any other form falls back to the old behavior. Accepted.
+- Grower: the 0.2.0 release on GitHub matches the CHANGELOG. The client CHANGELOG says "identifier
+  attribute" for the permission change. Because of the bundle's use of the client, it applies to all
+  bootstrapped attributes; the bundle 0.2.0 CHANGELOG states this (TASK-008).
+- Prototyper: no throwaway code is left. The stand impersonation script is carried into TASK-009.

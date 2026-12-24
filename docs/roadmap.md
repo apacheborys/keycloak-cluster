@@ -322,6 +322,9 @@ local user copies up to date.
   go into the bundle 0.2.0 CHANGELOG (TASK-008). Real-Keycloak check of the bundle: TASK-009.
 - `ci-local.sh`: anonymous GitHub API calls hit 403 and Composer will not clone without a token, so
   the throwaway copy marks VCS repositories `no-api` (git over https, no credentials).
+- The 5-role review for this batch was first written inline. At the owner's request it was rerun
+  through the skill. Findings: admin-only edit applies to every bootstrapped attribute (documented in
+  bundle#14, goes into the TASK-008 CHANGELOG); a duplicated test was removed. Details in TASK-007.
 
 ## Hardening backlog
 

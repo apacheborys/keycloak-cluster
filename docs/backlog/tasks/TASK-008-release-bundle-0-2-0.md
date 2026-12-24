@@ -21,6 +21,10 @@
 
 ## Acceptance criteria
 
+- CHANGELOG names the BC breaks (`KeycloakBootstrapper` constructor, `getRequired()` → `getRequirement()`),
+  the new default (an attribute created without `required` is optional, `required: false` repairs a realm),
+  and that every bootstrapped attribute is admin-editable only (since 0.1.2).
+
 - `composer check` green with client 0.2.0 from the tag (not a path repo).
 - Tag and release exist; notes match the CHANGELOG.
 
