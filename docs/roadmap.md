@@ -307,6 +307,12 @@ local user copies up to date.
 - Deferred: the stand impersonation check becomes a stand command in TASK-009 (was a throwaway
   script); ADR 0007 option C (cross-check `sub`) waits for a later epic.
 
+### 2026-12-24 — TASK-006: client 0.2.0 prepared
+
+- keycloak-php-client#33: CHANGELOG (BC breaks since 0.1.0 found by API diff; "Upgrading from 0.1" with
+  both symptoms and a `kcadm` recipe verified on Keycloak 26.0.5), README links. Local CI 8.4/8.5/8.6
+  green, e2e 45/45. Tag `0.2.0` and the GitHub release wait for the owner.
+
 ## Hardening backlog
 
 - [ ] Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
