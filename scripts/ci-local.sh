@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Runs a library's CI workflow locally, in Docker, for every PHP version of the matrix.
+# Use it instead of GitHub Actions minutes.
+#
+#   ./scripts/ci-local.sh ../keycloak-php-client
+#   PHP_VERSIONS="8.6" ./scripts/ci-local.sh ../symfony-keycloak-bundle
+#
+# Checks the working tree as it is (committed, staged, unstaged and untracked files, minus what
+# .gitignore excludes), like a checkout of the commit you are about to push. Each version runs in a
+# throwaway container; the host repository and its vendor/ are not touched. Steps mirror
+# .github/workflows/ci.yml of the libraries: composer install, consumer install (when
+# .github/consumer exists), phpcs, phpstan, rector (dry-run), phpunit with deprecations.
+set -euo pipefail
+
+repo="${1:?usage: $0 <path-to-library> }"
+repo="$(cd "$repo" && pwd)"
+versions="${PHP_VERSIONS:-8.4 8.5 8.6}"
+
+image_for() {
+    local version="$1" image="keycloak-ci-php:$1"
+    if ! docker image inspect "$image" >/dev/null 2>&1; then
+        echo "Building $image ..." >&2
+        docker build -q -t "$image" - >/dev/null <<EOF
+FROM php:${version}-cli
+RUN apt-get update \\
+ && apt-get install -y --no-install-recommends git unzip libzip-dev libonig-dev libicu-dev \\
+ && docker-php-ext-install mbstring intl zip \\
+ && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \\
+ && rm -rf /var/lib/apt/lists/*
+EOF
+    fi
+    echo "$image"
+}
+
+# Files a fresh checkout plus the local changes would contain.
+working_tree_tar() {
+    (cd "$repo" && git ls-files -z --cached --others --exclude-standard \
+        | xargs -0 sh -c 'for f; do [ -e "$f" ] && printf "%s\0" "$f"; done' sh \
+        | COPYFILE_DISABLE=1 tar --no-mac-metadata --no-xattrs --null -T - -cf -)
+}
+
+steps='
+set -e
+mkdir /w && tar -xf - -C /w && cd /w
+step() { printf "\n--- %s\n" "$1"; }
+step "composer install";  composer install --no-interaction --prefer-dist --no-progress -q
+if [ -f .github/consumer/composer.json ]; then
+  step "install as a dependency"
+  composer install --working-dir=.github/consumer --no-interaction --no-scripts --no-plugins --prefer-dist --no-progress -q
+fi
+step "phpcs";   composer phpcs
+step "phpstan"; composer phpstan -- --no-progress
+step "rector";  composer rector
+step "phpunit"; vendor/bin/phpunit --display-phpunit-deprecations
+'
+
+declare -a results=()
+status=0
+for version in $versions; do
+    image="$(image_for "$version")"
+    echo "=== PHP $version: $(basename "$repo")"
+    if working_tree_tar | docker run --rm -i -e XDEBUG_MODE=off -e COMPOSER_HOME=/composer \
+        -v keycloak-ci-composer-cache:/composer "$image" sh -c "$steps"; then
+        results+=("PHP $version: OK")
+    else
+        results+=("PHP $version: FAILED")
+        status=1
+    fi
+done
+
+printf '\n=== %s\n' "$(basename "$repo")"
+printf '%s\n' "${results[@]}"
+exit "$status"
