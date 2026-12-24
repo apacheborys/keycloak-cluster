@@ -43,6 +43,11 @@ steps='
 set -e
 mkdir /w && tar -xf - -C /w && cd /w
 step() { printf "\n--- %s\n" "$1"; }
+# Anonymous GitHub API calls are rate-limited (403), and without a token Composer will not fall back
+# to cloning. In this throwaway copy, read VCS repositories with git over https ("no-api").
+for f in composer.json .github/consumer/composer.json; do
+  [ -f "$f" ] && sed -i "s/\"type\": *\"vcs\",/\"type\": \"vcs\", \"no-api\": true,/" "$f"
+done
 step "composer install";  composer install --no-interaction --prefer-dist --no-progress -q
 if [ -f .github/consumer/composer.json ]; then
   step "install as a dependency"
