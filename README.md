@@ -66,6 +66,7 @@ Keycloak mutations. Use `--single` to try your own claim/policy values or
 - Requirements: Docker + Docker Compose.
 - Copy `.env.example` to `.env` and adjust credentials if needed.
 - Start: `docker compose up -d`.
+- PHP version of the `symfony` container: `SYMFONY_PHP_VERSION` (8.4 by default; 8.5 and 8.6 work), e.g. `SYMFONY_PHP_VERSION=8.6 docker compose up -d --build symfony`. On 8.6 Xdebug is a pre-release (3.6 alpha): no stable Xdebug supports 8.6 yet.
 - Prepare Keycloak once per fresh database (idempotent): `./scripts/bootstrap-keycloak.sh`
   - sets `sslRequired=none`, creates/updates the confidential client from `KEYCLOAK_BRIDGE_CLIENT_ID` / `KEYCLOAK_BRIDGE_CLIENT_SECRET` (service account + direct access grants) and grants its service account the realm `admin` role.
 - Stop: `docker compose down`.
