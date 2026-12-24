@@ -247,3 +247,17 @@ local user copies up to date.
 - TASK-002 (`AttributeRequirement`, `AttributeDto::withRequired()`): 487 unit tests, phpstan,
   phpcs, rector green. Review: Sweeper — `withRequired()` / `withPermissions()` repeat the full
   constructor; deferred: fold into `copy()` when a third such wither appears.
+
+### 2026-12-24 — PHP 8.6; TASK-003 done
+
+- PHP 8.6 (8.6.1): client 0.1.2 and bundle 0.1.3 released (CI matrix 8.4/8.5/8.6, no code
+  changes); `main` PRs client #31, bundle #13. Stand: `SYMFONY_PHP_VERSION` build arg (stand #10).
+  Maintainer: no stable Xdebug supports 8.6 (3.5.3 stops at 8.5), so the stand uses 3.6.0alpha1
+  only on 8.6 and keeps 8.4 as default; switch the default when a stable Xdebug ships. PECL is
+  gone from 8.6 images, Xdebug now comes from PIE for every version. `symfony/flex` 2.10.0 emits a
+  deprecation on 8.6 (vendor). One JWT demo run failed right after a container rebuild, 4 reruns
+  green: watch for flakiness.
+- TASK-003: undeclared requirement creates an optional attribute (FF-1 in the create test),
+  `optional()` / `required(rule)` written exactly. 492 unit, e2e 40/40. Review (Sweeper): the
+  client's attribute docs still listed `edit: admin, user` after the edit-permission fix — fixed
+  in the same commit.
