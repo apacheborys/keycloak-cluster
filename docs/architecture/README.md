@@ -60,7 +60,7 @@ Architecture" anti-pattern: one place per decision).
 
 | # | Title | Epic | Status |
 |---|-------|------|--------|
-| [TDD-001](tdd/TDD-001-optional-identifier-attribute.md) | Optional identifier attribute and single reconciliation path | [EPIC-001](../backlog/epics/EPIC-001-identifier-attribute-must-not-lock-out-users.md) | Approved |
+| [TDD-001](tdd/TDD-001-optional-identifier-attribute.md) | Optional identifier attribute and single reconciliation path | [EPIC-001](../backlog/epics/EPIC-001-identifier-attribute-must-not-lock-out-users.md) | Implemented |
 
 ## Sources
 
