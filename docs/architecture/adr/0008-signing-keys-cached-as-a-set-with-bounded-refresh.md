@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-24). Addendum 1 (rules 8–10): Proposed.
+Accepted (2026-12-24), including Addendum 1 (rules 8–10).
 
 ## Context
 
@@ -103,7 +103,7 @@ The change ships as client 0.3.0 and bundle 0.3.0 (ADR 0005: behavior and config
   verifies.
 - Holistic, triggered (stand suite): the JWT flows stay green with the bundle's default pool.
 
-## Addendum 1 (Proposed, 2026-12-24): stampede protection and scheduled refresh
+## Addendum 1 (Accepted, 2026-12-24): stampede protection and scheduled refresh
 
 ### Context
 
@@ -169,5 +169,5 @@ Bottom line: B. A stays possible later if load tests on the stand show that B is
 
 - Author: Claude
 - Created: 2026-12-24
-- Approved by / date: Borys (owner), 2026-12-24 (rules 1–7); Addendum 1: —
+- Approved by / date: Borys (owner), 2026-12-24 (rules 1–7); Addendum 1: Borys (owner), 2026-12-24
 - Related: ADR 0005 (versioning), 0006 (e2e); EPIC-003; TDD-002; roadmap H1 / milestone M2

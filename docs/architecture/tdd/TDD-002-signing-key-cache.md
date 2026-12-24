@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted 2026-12-24 — implementation in progress |
 | Epic | [EPIC-003](../../backlog/epics/EPIC-003-signing-key-cache-hardening.md) |
-| Decisions | [0008](../adr/0008-signing-keys-cached-as-a-set-with-bounded-refresh.md) incl. Addendum 1 (rules 8–10), [0005](../adr/0005-release-identifier-requirement-change-as-0-2-0.md) (versioning), [0006](../adr/0006-prove-keycloak-semantics-with-e2e.md) (e2e) |
+| Decisions | [0008](../adr/0008-signing-keys-cached-as-a-set-with-bounded-refresh.md) incl. Addendum 1 (rules 8–10, accepted), [0005](../adr/0005-release-identifier-requirement-change-as-0-2-0.md) (versioning), [0006](../adr/0006-prove-keycloak-semantics-with-e2e.md) (e2e) |
 | Repos | `keycloak-php-client`, `symfony-keycloak-bundle`, `keycloak-cluster` |
 | Author / date | Claude, 2026-12-24 |
 

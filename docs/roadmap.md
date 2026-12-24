@@ -432,7 +432,7 @@ Milestones (target versions; flashlight: names and order only, no dates):
   discovery TTL. Fixed red-first. The low-level verifier's unbounded realm names were deferred to the
   hardening backlog. Pool added to the quick start. Details in TASK-015.
 
-### 2026-12-24 — ADR 0008 Addendum 1 (Proposed): stampede protection, scheduled refresh
+### 2026-12-24 — ADR 0008 Addendum 1 (accepted by the owner): stampede protection, scheduled refresh
 
 - Owner's question: does the cache prevent an avalanche of requests from many nodes at once? Partly. Found:
   no atomic claim in PSR-6, synchronized expiry for processes sharing a pool, and 401s for valid tokens
