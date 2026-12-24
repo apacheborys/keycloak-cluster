@@ -238,3 +238,12 @@ local user copies up to date.
 - Builder: client `main` has diverged from the 0.1.0 tag (user-profile DTO namespace moves); bundle
   0.1.1 does not run against it. Recorded in TASK-007; patch releases for `^0.1` consumers must be
   built from the 0.1.0 tag, not from `main`.
+
+### 2026-12-24 — client 0.1.1 / bundle 0.1.2 released; TASK-002 done
+
+- Owner authorised commits, pushes and merges. Released client 0.1.1 (branch `0.1`, from tag 0.1.0)
+  and bundle 0.1.2 (requires client ^0.1.1). PRs to `main` (client #30, bundle #12, stand #9) wait
+  for an approving review: the `main` rulesets require one, and it is not bypassed.
+- TASK-002 (`AttributeRequirement`, `AttributeDto::withRequired()`): 487 unit tests, phpstan,
+  phpcs, rector green. Review: Sweeper — `withRequired()` / `withPermissions()` repeat the full
+  constructor; deferred: fold into `copy()` when a third such wither appears.
