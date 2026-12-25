@@ -78,6 +78,7 @@ mkdir /w && tar -xf - -C /w && cd /w
 step() { printf "\n--- %s\n" "$1"; }
 # Anonymous GitHub API calls are rate-limited (403), and without a token Composer will not fall back
 # to cloning. In this throwaway copy, read VCS repositories with git over https ("no-api").
+cp composer.json /tmp/composer.json.orig
 for f in composer.json .github/consumer/composer.json; do
   [ -f "$f" ] && sed -i "s/\"type\": *\"vcs\",/\"type\": \"vcs\", \"no-api\": true,/" "$f"
 done
@@ -89,6 +90,11 @@ step "composer install";  composer install --no-interaction --prefer-dist --no-p
 if [ -f .github/consumer/composer.json ]; then
   step "install as a dependency"
   composer install --working-dir=.github/consumer --no-interaction --no-scripts --no-plugins --prefer-dist --no-progress -q
+fi
+# Dependency hygiene (TASK-045) checks the composer.json as committed, without the no-api edit.
+if composer run-script --list 2>/dev/null | grep -q "deps:check"; then
+  cp /tmp/composer.json.orig composer.json
+  step "dependencies"; composer deps:check
 fi
 # Code style: PHP CS Fixer + PHP_CodeSniffer (cs:check, TASK-042); older branches only have phpcs.
 if composer run-script --list 2>/dev/null | grep -q "cs:check"; then

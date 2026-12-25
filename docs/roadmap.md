@@ -847,6 +847,16 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-25 — TASK-045: dependency hygiene
+
+- EPIC-007 item 6 is in review as client #47 and bundle #30. `composer deps:check` (validate, normalize, audit,
+  composer-dependency-analyser) is in `check`, CI and ci-local. The audit is clean.
+- Client: the unused `php-http/discovery` is dropped; `ext-openssl` and `ext-ctype` are declared; the stale Flex
+  bundle-class is gone. Bundle: five dependencies it uses are declared.
+- The stand apps used `php-http/discovery` without requiring it, and now require it. Applications like them break,
+  so the next client release is 0.6.0, not a patch.
+- Deferred: widen the bundle's client constraint `^0.5` when client 0.6.0 is released.
+
 ### 2026-12-25 — TASK-044: mutation testing
 
 - EPIC-007 item 5 is in review as client #45 and bundle #29. Infection runs on the security-critical code with a

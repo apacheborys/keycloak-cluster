@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dcdfe5b4bcde3a943cf637bcb70c164f",
+    "content-hash": "1e21a28b4a92b3e2915894f75c021555",
     "packages": [
         {
             "name": "apacheborys/keycloak-php-client",
