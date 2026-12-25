@@ -9,7 +9,7 @@
 # .gitignore excludes), like a checkout of the commit you are about to push. Each version runs in a
 # throwaway container; the host repository and its vendor/ are not touched. Steps mirror
 # .github/workflows/ci.yml of the libraries: composer install, consumer install (when
-# .github/consumer exists), phpcs, phpstan, rector (dry-run), phpunit with deprecations.
+# .github/consumer exists), code style, phpstan, rector (dry-run), phpunit with deprecations.
 # If ci.yml has a `symfony: ['7.4', '8.2']` matrix, every PHP version runs once per Symfony line, with every
 # symfony/* constraint of composer.json pinned to it (SYMFONY_VERSIONS="8.2" to pick lines).
 #
@@ -88,7 +88,12 @@ if [ -f .github/consumer/composer.json ]; then
   step "install as a dependency"
   composer install --working-dir=.github/consumer --no-interaction --no-scripts --no-plugins --prefer-dist --no-progress -q
 fi
-step "phpcs";   composer phpcs
+# Code style: PHP CS Fixer + PHP_CodeSniffer (cs:check, TASK-042); older branches only have phpcs.
+if composer run-script --list 2>/dev/null | grep -q "cs:check"; then
+  step "code style"; composer cs:check
+else
+  step "phpcs";      composer phpcs
+fi
 step "phpstan"; composer phpstan -- --no-progress
 step "rector";  composer rector
 step "phpunit"; vendor/bin/phpunit --display-phpunit-deprecations
