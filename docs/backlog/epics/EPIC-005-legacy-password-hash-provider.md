@@ -54,11 +54,11 @@ Out (flashlight):
 | Task | Repo | Status | Depends on |
 |------|------|--------|------------|
 | [TASK-033](../tasks/TASK-033-approve-adr-0011-and-tdd-003.md) Approve ADR 0011 and TDD-003 | cluster | Done | — |
-| TASK-034 Test vectors from real PHP and Symfony; Maven branch in `ci-local.sh` | extension, cluster | In progress | 033 |
+| [TASK-034](../tasks/TASK-034-vectors-and-maven-ci.md) Test vectors from real PHP and Symfony; Maven branch in `ci-local.sh` | extension, cluster | In review | 033 |
 | TASK-035 Extension rewrite: verifiers, limits, aliases (red vectors first) | extension | Todo | 034 |
 | TASK-036 Stand on a locally built jar: suite cases per id and alias, re-hash check; release extension 0.1.0 | cluster, extension | Todo | 035 |
 | TASK-037 Client: new `HashAlgorithm` cases, `PasswordDto` parameters, base64 salt; release 0.4.0 | client | Todo | 033 |
 | TASK-038 Bundle: `PasswordHashExporter` from the Symfony hasher map; release 0.5.0 | bundle | Todo | 037 |
 | TASK-039 Stand on client 0.4 and bundle 0.5 and the downloaded jar; extension README, migration guide; epic review | cluster, extension | Todo | 036, 038 |
 
-Task files for 034–039 are written when each task starts (flashlight rule).
+Task files for 035–039 are written when each task starts (flashlight rule).

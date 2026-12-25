@@ -52,7 +52,7 @@ suite: ## Advanced suite (bootstrap, identifier, keys, JWT policy, flows)
 jwt-policy: ## JWT issuer/audience policy checks in isolation (Python unittest)
 	python3 scripts/test-jwt-policy-demo.py
 
-test: ## Library CI locally on PHP 8.4/8.5/8.6 (REPO=<name> for one library)
+test: ## Library CI locally: PHP 8.4/8.5/8.6, or Maven per Keycloak version for the extension (REPO=<name> for one)
 	@for repo in $(or $(REPO),$(LIBRARIES)); do ./scripts/ci-local.sh "../$$repo" || exit 1; done
 
 demo-sf8: .env up wait bootstrap up-sf8 suite-sf8 ## The same demo on the Symfony 8 app (./symfony8, port 8008 or SYMFONY8_PORT; ADR 0010)
