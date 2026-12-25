@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review 2026-12-25 |
+| Status | Done 2026-12-25 — stand PR #20 merged |
 | Epic | EPIC-004 |
 | Repo | keycloak-cluster |
 | Depends on | TASK-023, ADR 0009 |

@@ -67,7 +67,8 @@ New value object `ValueObject\SigningKeyCachePolicy` (final readonly), validated
   - `getOpenIdConfiguration(string $realm, bool $allowToUseCache = true)` keeps its signature;
     its TTL comes from the policy;
   - new `refreshSigningKeys(string $realm): JwksDto` (rule 10): refetches discovery and the key set,
-    stores both, starts the refresh interval; throws on failure and leaves the last good set in place.
+    stores both, starts the refresh interval; throws on failure and leaves the last good set in place
+    (0.3.1, ADR 0008 Addendum 2: a failure does not hold the interval).
 - `OidcInteractionHttpClientInterface::getJwk()` is **removed** (the uncached layer has no use for it).
 - `JwkDto`: `use` and `alg` become `?string` (RFC 7517 makes them optional); `toArray()` omits
   them when null.
@@ -132,7 +133,9 @@ return entry within grace ? entry : null                 // stale on error (AC4)
   `SigningKeysUnavailableException`; `getOpenIdConfiguration` rethrows the last fetch failure, or throws
   `SigningKeysUnavailableException` when it did not fetch.
 - `refreshSigningKeys(realm)`: fetch discovery (bypass), write the key-set marker, fetch and store the set.
-  The first failure propagates and marks the marker failed; stored entries are untouched.
+  The first failure propagates; stored entries are untouched. The marker it writes then says
+  `failed: true` (waiting processes stop) with `at = now − refreshInterval`, so the next lookup may claim
+  at once (0.3.1, ADR 0008 Addendum 2).
 
 ### 4.4 Key selection (rule 5)
 
@@ -201,7 +204,8 @@ Unit (counting HTTP fake + mutable clock + in-memory pool), red first:
 - wait: the loser picks up the set a "concurrent" winner stores while it waits (injected sleeper);
   stops at once when the marker says failed; stops after `coldStartWaitMs`;
 - `refreshSigningKeys`: request path then sees a fresh set with 0 fetches; failure throws, keeps the
-  last good set, and marks the marker failed;
+  last good set, and marks the marker failed without holding the interval: after a failed warm-up the
+  first request within the interval fetches and verifies, without waiting (0.3.1);
 - policy validation ranges.
 
 E2E (client, provisioned mode only, because rotating keys needs an administrator; the library is
