@@ -42,6 +42,9 @@ migrate: ## Run the Symfony database migrations
 	docker compose exec -T symfony php bin/console doctrine:migrations:migrate --no-interaction
 
 suite: ## Advanced suite (bootstrap, identifier, keys, JWT policy, flows)
+	@# cache.app lives in symfony/var, shared by every compose project of this checkout: a token or keys cached
+	@# from another project's Keycloak would be rejected here (401).
+	docker compose exec -T symfony php bin/console cache:pool:clear cache.app --quiet
 	docker compose exec -T symfony composer run keycloak:advanced-suite
 
 jwt-policy: ## JWT issuer/audience policy checks in isolation (Python unittest)

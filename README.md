@@ -80,7 +80,7 @@ Keycloak mutations. Use `--single` to try your own claim/policy values or
 - Stop: `docker compose down`.
 - What the advanced suite checks (`make suite`, or after the bootstrap script):
   - `docker compose exec symfony sh -lc 'php bin/console doctrine:migrations:migrate --no-interaction && composer run keycloak:advanced-suite'`
-  - the suite starts with `keycloak:bootstrap`, which ensures the `external-user-id` user-profile attribute and the `external_user_id` JWT claim mapper exist.
+  - the suite starts with the bundle's `keycloak:bootstrap`, which ensures the user-profile attributes and JWT claim mappers of every configured user entity (`external-user-id` / `external_user_id` and the custom mapper's).
   - it then runs `keycloak:identifier-check` (`keycloak:identifier-attribute:check`), which fails the suite if the identifier attribute:
     - is editable by users or still has a `required` rule;
     - prevents a user without a value from logging in or being updated through the admin API (the realm admin and pre-migration users are such users);

@@ -91,7 +91,8 @@ In progress as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-c
       `KEYCLOAK_BRIDGE_USER_REALM` and `admin-cli`, and its service account needs view/manage of users
       and the user profile.
 - [ ] Bootstrap entity list: the bundle ships `keycloak-bridge:bootstrap` that iterates all
-      configured `user_entities`; remove the demo's hardcoded `KeycloakBootstrapCommand`.
+      configured `user_entities`; remove the demo's hardcoded `KeycloakBootstrapCommand`. TASK-026: named
+      `keycloak:bootstrap`, like the bundle's `keycloak:signing-keys:refresh`.
 - [x] Xdebug off by default (`XDEBUG_MODE=off` in compose, opt-in via env); drop the
       per-script `XDEBUG_MODE=off` prefixes.
 - [ ] Keycloak image: latest 26.x (check current release at implementation time); keep
@@ -522,6 +523,18 @@ Milestones (target versions; flashlight: names and order only, no dates):
   owner approval; the stand moves to `^0.3.1` after the release.
 - Owner approved: client PR #36 and stand PR #21 merged, client 0.3.1 tagged and released. The stand requires
   `^0.3.1`; the failed-warm-up scenario passes, `make demo` green, `make e2e` 46/46. TASK-031 done.
+
+### 2026-12-25 — TASK-026: bundle `keycloak:bootstrap`
+
+- Bundle: `keycloak:bootstrap [--entity=...]` bootstraps every configured user entity (identifier attribute and
+  mapper, then the other synced attributes, each once); a failing entity is reported, the others run, exit code
+  non-zero. `KeycloakBootstrapper::bootstrap()` / `userEntityClasses()`. The demo's own command is removed.
+- Name: `keycloak:bootstrap` instead of the roadmap's `keycloak-bridge:bootstrap`, consistent with
+  `keycloak:signing-keys:refresh` and the stand's composer scripts. An application command of the same name
+  would be shadowed, so the bundle release is a minor one (proposed 0.4.0).
+- Stand trap found: compose projects of one checkout share `symfony/var`, so `cache.app` carried the main
+  stand's service-account token into an empty-volume project (401 on bootstrap). `make suite` now clears
+  `cache.app` first.
 
 ## Hardening backlog
 

@@ -46,7 +46,7 @@ provider (step 3a).
 | [TASK-023](../tasks/TASK-023-bootstrap-keeps-client-flows.md) Bootstrap sets client flows only on create | cluster | Done | — |
 | [TASK-024](../tasks/TASK-024-library-workflows-manual-only.md) Library workflows: manual runs only while there are no minutes | client, bundle, extension | Done | — |
 | [TASK-025](../tasks/TASK-025-demo-realm-least-privilege.md) `demo` realm and least-privilege service account (ADR 0009) | cluster | Done | 023 |
-| TASK-026 Bundle `keycloak-bridge:bootstrap` for all user entities | bundle, cluster | Todo | 025 |
+| [TASK-026](../tasks/TASK-026-bundle-bootstrap-command.md) Bundle `keycloak:bootstrap` for all user entities | bundle, cluster | In review | 025 |
 | TASK-027 Keycloak latest 26.x; 26.0.x as the oldest in the client e2e | cluster, client | Todo | 022 |
 | TASK-028 Packagist; drop the `vcs` repositories | cluster | Dropped from EPIC-004 (owner, 2026-12-25: publish when the libraries are ready) | — |
 | TASK-029 README quickstart first | cluster, client, bundle | Todo | 022 |
