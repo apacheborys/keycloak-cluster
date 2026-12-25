@@ -112,12 +112,16 @@ the first differing byte.
 |---|---|---|
 | `php-argon2` (`argon`, `argon2i`, `argon2id`) | PHC `$argon2{i,id}$[v=19$]m=<KiB>,t=<n>,p=<n>$<salt>$<hash>`, unpadded base64 | 1. Parse with the own parser. A missing `v` means `0x10`. `argon2d` is rejected. 2. Check the limits. 3. Run BouncyCastle `Argon2BytesGenerator` with the parsed type, version, memory, iterations, parallelism and salt; the output length is the decoded hash length. 4. Compare. Accepted lengths: salt 8–64 bytes, hash 16–64 bytes |
 | `php-bcrypt` (`bcrypt`) | `$2a$` / `$2b$` / `$2y$` + 2-digit cost + 53 characters | 1. Check the limits (cost 4 to max). 2. If `additionalParameters.prehash = symfony-sha512` and the password is longer than 72 bytes or contains a NUL byte, replace the password with `base64(sha512(password))`, as Symfony's `NativePasswordHasher` and `SodiumPasswordHasher` do. 3. Otherwise cut the password to 72 bytes, as PHP does. 4. Call BouncyCastle `OpenBSDBCrypt.checkPassword(hash, bytes)`. The `bcrypt` alias never pre-hashes, so TYPO3 hashes no longer verify (ADR 0011 rule 4) |
-| `symfony-message-digest` | `value` is a base64 or hex digest; `salt` is optional | Parameters: `algorithm` ∈ {md5, sha1, sha256, sha384, sha512}, default sha512; `iterations` ≥ 1, default 5000; `encoding` ∈ {base64, hex}, default base64. Let `salted = password` if the salt is empty, otherwise `password + "{" + salt + "}"`. Compute `d = H(salted)`, then repeat `d = H(d ‖ salted)` `iterations − 1` times. Compare `d` with the decoded value. A salt containing `{` or `}` is rejected, as Symfony rejects it |
-| `symfony-pbkdf2` | `value` is base64 or hex; `salt` may be empty | Parameters: `algorithm` ∈ {sha1, sha256, sha384, sha512}, default sha512; `iterations` default 1000; `keyLength` in bytes, 1–512, default 40; `encoding` default base64. Use BouncyCastle `PKCS5S2ParametersGenerator` with the matching `HMac`, not JCA `PBEKeySpec`, which rejects an empty salt. Compare the derived key with the decoded value |
+| `symfony-message-digest` | `value` is a base64 or hex digest; `salt` is optional | Parameters: `hashAlgorithm` ∈ {md5, sha1, sha256, sha384, sha512}, default sha512; `iterations` ≥ 1, default 5000; `encoding` ∈ {base64, hex}, default base64. Let `salted = password` if the salt is empty, otherwise `password + "{" + salt + "}"`. Compute `d = H(salted)`, then repeat `d = H(d ‖ salted)` `iterations − 1` times. Compare `d` with the decoded value. A salt containing `{` or `}` is rejected, as Symfony rejects it |
+| `symfony-pbkdf2` | `value` is base64 or hex; `salt` may be empty | Parameters: `hashAlgorithm` ∈ {sha1, sha256, sha384, sha512}, default sha512; `iterations` default 1000; `keyLength` in bytes, 1–512, default 40; `encoding` default base64. Use BouncyCastle `PKCS5S2ParametersGenerator` with the matching `HMac`, not JCA `PBEKeySpec`, which rejects an empty salt. Compare the derived key with the decoded value |
 | `md5` | 32 hexadecimal characters | Decode the hex value to 16 bytes and compare them with `MD5(password)` |
 
-- Parameters come from `credentialData.additionalParameters`. A value is the first element of its list. An unknown
-  parameter name means `false`, so that a typo cannot silently fall back to a default.
+- Parameters come from `credentialData.additionalParameters`: `hashAlgorithm`, `iterations`, `keyLength`,
+  `encoding`, `prehash`. `hashAlgorithm` is named after Symfony's `hash_algorithm` option, so that it cannot be
+  confused with the credential's own `algorithm`. A value is the first element of its list. An unknown parameter
+  name, or a parameter the id does not use, means `false`, so that a typo cannot silently fall back to a default.
+- BouncyCastle throws on malformed bcrypt strings and accepts `$2x$`. The verifier checks the format itself and
+  turns every exception into `false` (TASK-034).
 - The defaults equal Symfony's constructor defaults, so a bundle that leaves out a default value still verifies.
 - `hashIterations` in `credentialData` is informational and is not used for verification. The client fills it with
   the cost, the time cost or the iterations.
@@ -292,10 +296,20 @@ Old credentials keep working throughout, because the old ids are aliases.
 
 ## 9. Open questions
 
-Assumptions to check first in TASK-034, before code depends on them:
-- the shape of the hasher map in `security.password_hasher_factory` on Symfony 7.4 and 8.2;
-- BouncyCastle `OpenBSDBCrypt` with `$2y$` and with passwords longer than 72 bytes, on 1.78.1 and 1.86;
-- the first-login re-hash on Keycloak 26.0.x (checked only on 26.8.4).
+Assumptions checked in TASK-034 (2026-12-25):
+- The hasher map in `security.password_hasher_factory` has the same shape on Symfony 7.4 and 8.2. Per user class
+  it holds one of three things:
+  - a `Reference` to a custom service;
+  - `{class, arguments}` for pbkdf2 (`[hash_algorithm, encode_as_base64, iterations, key_length]`), native, sodium
+    and plaintext;
+  - the raw configuration for `auto`, message digests (`algorithm: sha512`, …) and `migrate_from`.
+- BouncyCastle `OpenBSDBCrypt` 1.78.1 and 1.86 behave the same:
+  - they accept `$2a$`, `$2b$` and `$2y$`;
+  - they cut passwords to 72 bytes themselves;
+  - all PHP and Symfony bcrypt vectors pass once the pre-hash rule is applied;
+  - they throw on a malformed string or a cost under 4, and accept `$2x$`;
+  - they compute a cost-16 hash in full, so the limit check must come first.
+- Keycloak 26.0.5 re-hashes an `md5` credential to `argon2` at the first login, as 26.8.4 does.
 
 Owner decisions:
 
