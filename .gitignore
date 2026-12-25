@@ -1,4 +1,5 @@
-.env
+# Stand credentials (Docker Compose). symfony/.env holds non-secret Symfony defaults and is committed.
+/.env
 .vscode/
 
 # JetBrains IDE settings
