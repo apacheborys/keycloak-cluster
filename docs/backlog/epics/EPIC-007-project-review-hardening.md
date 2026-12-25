@@ -36,7 +36,7 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
    only. Align the dev tool versions too: the bundle has PHPUnit `^11` and
    PHP_CodeSniffer `^3.10`, the client `^13.5` and `^4.0`.
 4. **Coverage floor** ([TASK-043](../tasks/TASK-043-coverage-floor.md), done) in CI with pcov (measure first, then set a floor that only goes up).
-5. **Mutation testing** (Infection) on the code that guards security and correctness, with an MSI floor: JWT
+5. **Mutation testing** ([TASK-044](../tasks/TASK-044-mutation-testing.md), in review) (Infection) on the code that guards security and correctness, with an MSI floor: JWT
    verification and acceptance, the signing-key cache, credential building, `PasswordHashExporter`.
 6. **Dependency hygiene:** `composer audit`, `composer-dependency-analyser` (unused or missing dependencies),
    `composer normalize`.

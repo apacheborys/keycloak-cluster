@@ -847,6 +847,16 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-25 — TASK-044: mutation testing
+
+- EPIC-007 item 5 is in review as client #45 and bundle #29. Infection runs on the security-critical code with a
+  floor that only goes up. Covered-code MSI: client 77 % → 96 % (floor 95), bundle 74 % → 93 % (floor 92).
+- Found: the client rejected `acr` "0" (SSO-cookie sessions), so `verifyJwt()` refused those users. Fixed, and
+  waiting for a client patch release, which is the owner's call. Rejected claims now say which claim failed.
+- Dead code removed, guards pinned (wrong-realm and wrong-user mappers, `temporary: false`, exact e-mail lookup),
+  and the exporter tied to Symfony's own hasher defaults.
+- Deferred to item 9: the bundle's duplicate role normalisation, and debug logs written just before an exception.
+
 ### 2026-12-25 — TASK-043: line-coverage floor
 
 - EPIC-007 item 4 is in review as client #44 and bundle #28:
