@@ -97,7 +97,7 @@ keycloak_bridge:
 For this stand, set the following in the root `.env`, then recreate Symfony:
 
 ```dotenv
-KEYCLOAK_BRIDGE_TOKEN_ISSUER=http://localhost:8080/realms/master
+KEYCLOAK_BRIDGE_TOKEN_ISSUER=http://localhost:8080/realms/demo
 KEYCLOAK_BRIDGE_AUDIENCE=orders-api
 ```
 
@@ -123,7 +123,7 @@ The underlying client call is:
 ```php
 $accepted = $keycloak->verifyJwt(
     jwt: $rawJwt,
-    allowedIssuers: ['http://localhost:8080/realms/master'],
+    allowedIssuers: ['http://localhost:8080/realms/demo'],
     allowedAudiences: ['orders-api'],
 );
 ```
@@ -165,7 +165,7 @@ cat /tmp/access-token.jwt | docker compose exec -T symfony \
 # Try a different receiving API policy without changing the running firewall:
 cat /tmp/access-token.jwt | docker compose exec -T symfony \
   php bin/console keycloak:jwt-policy:demo --token-file=- \
-  --allow-issuer=http://localhost:8080/realms/master --allow-audience=orders-api
+  --allow-issuer=http://localhost:8080/realms/demo --allow-audience=orders-api
 ```
 
 Real-token mode uses the configured Keycloak discovery/JWKS and real application

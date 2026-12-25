@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Blocked (ADR 0009 is Proposed; waits for the owner) |
+| Status | In progress — ADR 0009 accepted 2026-12-25 |
 | Epic | EPIC-004 |
 | Repo | keycloak-cluster |
 | Depends on | TASK-023, ADR 0009 |

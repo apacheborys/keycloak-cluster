@@ -71,7 +71,9 @@ Keycloak mutations. Use `--single` to try your own claim/policy values or
 - Start only: `docker compose up -d` (or `make up`).
 - PHP version of the `symfony` container: `SYMFONY_PHP_VERSION` (8.4 by default; 8.5 and 8.6 work), e.g. `SYMFONY_PHP_VERSION=8.6 docker compose up -d --build symfony`. On 8.6 Xdebug is a pre-release (3.6 alpha): no stable Xdebug supports 8.6 yet.
 - Prepare Keycloak once per fresh database (idempotent): `./scripts/bootstrap-keycloak.sh`
-  - sets `sslRequired=none`, creates the confidential client from `KEYCLOAK_BRIDGE_CLIENT_ID` / `KEYCLOAK_BRIDGE_CLIENT_SECRET` (service account + direct access grants) and grants its service account the realm `admin` role.
+  - creates the realm `demo` (`KEYCLOAK_BRIDGE_CLIENT_REALM`) if it is missing and sets `sslRequired=none` there and in `master`;
+  - creates the confidential client from `KEYCLOAK_BRIDGE_CLIENT_ID` / `KEYCLOAK_BRIDGE_CLIENT_SECRET` (service account + direct access grants) in that realm;
+  - gives its service account exactly the `realm-management` roles the bridge needs (see [Permissions the bridge needs](#permissions-the-bridge-needs)), never `admin` or `realm-admin`. It fails if one of them remains. On a stand bootstrapped before ADR 0009 it removes `admin` from the old service account in `master` and keeps the old client.
   - on an existing client it resets only the secret, `enabled` and the service account; flows (standard flow, direct access grants) set by hand are kept.
 - Client e2e against the running stand: `make e2e` (`./scripts/e2e-local.sh`). It installs a copy of the client's working tree in a container, so the checkout's `vendor/` and lock file are not used.
 - Library CI locally (instead of GitHub Actions): `make test` (both libraries) or `make test REPO=keycloak-php-client`; directly: `./scripts/ci-local.sh ../keycloak-php-client` or `../symfony-keycloak-bundle` runs the library's `ci.yml` steps on PHP 8.4, 8.5 and 8.6 in Docker (`PHP_VERSIONS="8.6"` to pick versions). It checks the working tree, including uncommitted files, without touching the host `vendor/`.
@@ -148,7 +150,7 @@ cluster monitor at the same time.
 - Starting with plain `start`; hostname strict modes are disabled for local convenience. Hostname is set via `KC_HOSTNAME_URL` / `KC_HOSTNAME_ADMIN_URL` for the reverse proxy on :8080.
 - Nginx uses `least_conn` balancing.
 - Nginx waits until both Keycloak nodes open port 8080 (simple `nc` wait) to avoid early 502s.
-- If you see “HTTPS required” from Keycloak when using HTTP, set Realm Settings → Require SSL to `none` (or run `kcadm.sh update realms/master -s sslRequired=none` inside a Keycloak container).
+- If you see “HTTPS required” from Keycloak when using HTTP, set Realm Settings → Require SSL to `none` (or run `kcadm.sh update realms/demo -s sslRequired=none` inside a Keycloak container; bootstrap does it for `master` and the demo realm).
 
 ## Symfony service
 - Image built from `symfony.Dockerfile` (PHP 8.4 CLI with Composer, Symfony CLI, pdo_pgsql).
@@ -297,3 +299,10 @@ Keycloak infrastructure failure mapping:
 - Default: `1`
 - Set `1` to expose infrastructure and upstream failures as `429` / `502` / `503`.
 - Set `0` to force those failures to return `401` while still logging safe diagnostics.
+
+## Permissions the bridge needs
+
+Users, the bridge's client and the trusted issuer live in the `demo` realm, never in `master` (ADR 0009). The
+client's service account holds only these roles of the realm's `realm-management` client:
+
+<!-- role table: TASK-025 -->

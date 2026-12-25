@@ -1,17 +1,17 @@
-# EPIC-004. Stand hardening, local CI, Packagist
+# EPIC-004. Stand hardening and local CI
 
 | | |
 |---|---|
 | Status | In progress — scope from roadmap step 2; owner go-ahead 2026-12-25 |
 | Roadmap | Step 2 / milestone M3 |
-| Decision | [ADR 0009](../../architecture/adr/0009-demo-realm-and-least-privilege-service-account.md) (Proposed): demo realm and least-privilege service account |
+| Decision | [ADR 0009](../../architecture/adr/0009-demo-realm-and-least-privilege-service-account.md) (Accepted): demo realm and least-privilege service account |
 | Repos | keycloak-cluster; keycloak-php-client, symfony-keycloak-bundle (small changes) |
 
 ## Goal
 
 A fresh clone reaches a green demo and green library checks with one command each, without GitHub Actions
 minutes. The stand shows a production-like setup: users outside `master`, a least-privilege service account,
-installs from Packagist.
+
 
 Business value: the stand is the first thing an adopter runs. If it is slow, noisy, needs manual steps or
 shows an admin-level service account, the migration story is not credible.
@@ -32,7 +32,8 @@ provider (step 3a).
    the advanced suite stays green (ADR 0009).
 5. The bundle bootstraps every configured user entity; the demo's own bootstrap command is gone.
 6. The stand runs the latest Keycloak 26.x; 26.0.x stays the oldest version the client e2e is run against.
-7. The stand installs the libraries from Packagist (owner registers them).
+7. ~~The stand installs the libraries from Packagist.~~ Moved out of the epic: the owner publishes on Packagist
+   when the libraries are ready (2026-12-25).
 8. Library pushes no longer start workflows that fail for lack of minutes.
 9. The READMEs start with a quickstart of at most 15 lines; the step 1 carry-overs are done.
 
@@ -43,11 +44,11 @@ provider (step 3a).
 | [TASK-021](../tasks/TASK-021-xdebug-off-by-default.md) Xdebug off by default | cluster | Done | — |
 | [TASK-022](../tasks/TASK-022-make-demo-test-e2e.md) `make demo`, `make test`, `make e2e` | cluster | Done | 021 |
 | [TASK-023](../tasks/TASK-023-bootstrap-keeps-client-flows.md) Bootstrap sets client flows only on create | cluster | Done | — |
-| [TASK-024](../tasks/TASK-024-library-workflows-manual-only.md) Library workflows: manual runs only while there are no minutes | client, bundle, extension | In review | — |
-| [TASK-025](../tasks/TASK-025-demo-realm-least-privilege.md) `demo` realm and least-privilege service account (ADR 0009) | cluster | Blocked (ADR 0009 Proposed) | 023 |
+| [TASK-024](../tasks/TASK-024-library-workflows-manual-only.md) Library workflows: manual runs only while there are no minutes | client, bundle, extension | Done | — |
+| [TASK-025](../tasks/TASK-025-demo-realm-least-privilege.md) `demo` realm and least-privilege service account (ADR 0009) | cluster | In progress | 023 |
 | TASK-026 Bundle `keycloak-bridge:bootstrap` for all user entities | bundle, cluster | Todo | 025 |
 | TASK-027 Keycloak latest 26.x; 26.0.x as the oldest in the client e2e | cluster, client | Todo | 022 |
-| TASK-028 Packagist; drop the `vcs` repositories | cluster | Blocked (owner registers the packages) | — |
+| TASK-028 Packagist; drop the `vcs` repositories | cluster | Dropped from EPIC-004 (owner, 2026-12-25: publish when the libraries are ready) | — |
 | TASK-029 README quickstart first | cluster, client, bundle | Todo | 022 |
 | TASK-030 Step 1 carry-overs | client, cluster | Todo | — |
 

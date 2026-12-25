@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — client PR #35, bundle PR #17, extension PR #1 |
+| Status | Done 2026-12-25 — client PR #35, bundle PR #17, extension PR #1 merged |
 | Epic | EPIC-004 |
 | Repo | keycloak-php-client, symfony-keycloak-bundle, keycloak-legacy-password-hash-provider-extension |
 | Depends on | — |

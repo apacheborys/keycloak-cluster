@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Idempotently prepares a fresh Keycloak database for the demo flows:
-#   - realm sslRequired=none (plain HTTP on localhost)
+# Idempotently prepares Keycloak for the demo flows (ADR 0009):
+#   - the realm from KEYCLOAK_BRIDGE_CLIENT_REALM (default "demo"), created if missing; sslRequired=none
+#     there and in master (plain HTTP on localhost)
 #   - confidential client used by the Symfony bridge (service account + direct access grants)
-#   - realm "admin" role for the client's service account (user/role/user-profile management)
+#   - least privilege: the service account holds exactly the realm-management roles in SERVICE_ACCOUNT_ROLES,
+#     never "admin" or "realm-admin"; a stand bootstrapped before ADR 0009 loses the old grant in master
 #
 # Reads KEYCLOAK_BRIDGE_* and KC_BOOTSTRAP_ADMIN_* from .env. Run from the repository root:
 #   ./scripts/bootstrap-keycloak.sh
@@ -25,10 +27,15 @@ KEYCLOAK_BRIDGE_CLIENT_REALM=${KEYCLOAK_BRIDGE_CLIENT_REALM:-$(env_value KEYCLOA
 KEYCLOAK_BRIDGE_CLIENT_ID=${KEYCLOAK_BRIDGE_CLIENT_ID:-$(env_value KEYCLOAK_BRIDGE_CLIENT_ID)}
 KEYCLOAK_BRIDGE_CLIENT_SECRET=${KEYCLOAK_BRIDGE_CLIENT_SECRET:-$(env_value KEYCLOAK_BRIDGE_CLIENT_SECRET)}
 
-REALM=${KEYCLOAK_BRIDGE_CLIENT_REALM:-master}
+REALM=${KEYCLOAK_BRIDGE_CLIENT_REALM:-demo}
 CLIENT_ID=${KEYCLOAK_BRIDGE_CLIENT_ID:?KEYCLOAK_BRIDGE_CLIENT_ID is required}
 CLIENT_SECRET=${KEYCLOAK_BRIDGE_CLIENT_SECRET:?KEYCLOAK_BRIDGE_CLIENT_SECRET is required}
 SERVICE=${KEYCLOAK_SERVICE:-keycloak-1}
+SERVICE_ACCOUNT="service-account-$CLIENT_ID"
+
+# What the bridge needs from the admin API of its realm (ADR 0009). Each "manage" role also grants the matching
+# "view"/"query" rights. Overridable only to prove the list is minimal (TASK-025).
+read -r -a SERVICE_ACCOUNT_ROLES <<<"${BOOTSTRAP_SERVICE_ACCOUNT_ROLES:-manage-users manage-clients manage-realm}"
 
 if [ "$CLIENT_ID" = "your-client-id" ] || [ "$CLIENT_SECRET" = "your-client-secret" ]; then
   echo "error: set KEYCLOAK_BRIDGE_CLIENT_ID / KEYCLOAK_BRIDGE_CLIENT_SECRET in .env" >&2
@@ -50,8 +57,14 @@ for _ in $(seq 1 60); do
 done
 [ "${ready:-0}" = 1 ] || { echo "error: Keycloak admin login failed" >&2; exit 1; }
 
-echo "Realm $REALM: sslRequired=none"
-kcadm update "realms/$REALM" -s sslRequired=none
+if ! kcadm get "realms/$REALM" --fields realm >/dev/null 2>&1; then
+  echo "Creating realm $REALM"
+  kcadm create realms -s "realm=$REALM" -s enabled=true >/dev/null
+fi
+for realm in master "$REALM"; do
+  echo "Realm $realm: sslRequired=none"
+  kcadm update "realms/$realm" -s sslRequired=none
+done
 
 existing=$(kcadm get clients -r "$REALM" -q clientId="$CLIENT_ID" --fields id --format csv --noquotes | head -n1 | tr -d '\r')
 
@@ -77,7 +90,42 @@ else
   kcadm update "clients/$existing" -r "$REALM" "${reconciled_fields[@]}"
 fi
 
-echo "Granting realm role 'admin' to service-account-$CLIENT_ID"
-kcadm add-roles -r "$REALM" --uusername "service-account-$CLIENT_ID" --rolename admin
+# Reconcile the service account's realm-management roles to exactly the list above.
+assigned=$(kcadm get-roles -r "$REALM" --uusername "$SERVICE_ACCOUNT" --cclientid realm-management \
+  --fields name --format csv --noquotes | tr -d '\r')
+for role in $assigned; do
+  if [[ " ${SERVICE_ACCOUNT_ROLES[*]} " != *" $role "* ]]; then
+    echo "Removing realm-management role '$role' from $SERVICE_ACCOUNT"
+    kcadm remove-roles -r "$REALM" --uusername "$SERVICE_ACCOUNT" --cclientid realm-management --rolename "$role"
+  fi
+done
+echo "Granting realm-management roles to $SERVICE_ACCOUNT: ${SERVICE_ACCOUNT_ROLES[*]}"
+role_args=()
+for role in "${SERVICE_ACCOUNT_ROLES[@]}"; do role_args+=(--rolename "$role"); done
+kcadm add-roles -r "$REALM" --uusername "$SERVICE_ACCOUNT" --cclientid realm-management "${role_args[@]}"
+
+# A realm "admin" role (master has one) must not be held.
+if kcadm get-roles -r "$REALM" --uusername "$SERVICE_ACCOUNT" --fields name --format csv --noquotes | tr -d '\r' | grep -qx admin; then
+  echo "Removing realm role 'admin' from $SERVICE_ACCOUNT in $REALM"
+  kcadm remove-roles -r "$REALM" --uusername "$SERVICE_ACCOUNT" --rolename admin
+fi
+
+# Stands bootstrapped before ADR 0009 kept the client in master with server-wide "admin". The old client stays
+# (it may hold an operator's settings); its grant does not.
+if [ "$REALM" != master ] \
+  && kcadm get-roles -r master --uusername "$SERVICE_ACCOUNT" --fields name --format csv --noquotes 2>/dev/null \
+     | tr -d '\r' | grep -qx admin; then
+  echo "Removing server-wide role 'admin' from the old $SERVICE_ACCOUNT in master (ADR 0009)."
+  echo "  The old client $CLIENT_ID in master is kept; delete it in the admin console if nothing uses it."
+  kcadm remove-roles -r master --uusername "$SERVICE_ACCOUNT" --rolename admin
+fi
+
+# Compliance check (ADR 0009): no broad role, directly or through a composite.
+effective=$(kcadm get-roles -r "$REALM" --uusername "$SERVICE_ACCOUNT" --effective --fields name --format csv --noquotes | tr -d '\r'
+  kcadm get-roles -r "$REALM" --uusername "$SERVICE_ACCOUNT" --cclientid realm-management --effective --fields name --format csv --noquotes | tr -d '\r')
+if grep -qxE 'admin|realm-admin' <<<"$effective"; then
+  echo "error: $SERVICE_ACCOUNT still holds admin or realm-admin" >&2
+  exit 1
+fi
 
 echo "Keycloak bootstrap done."

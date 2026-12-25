@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (2026-12-25)
+Accepted (2026-12-25)
 
 ## Context
 
@@ -77,6 +77,6 @@ then affects one realm, within the listed permissions, not the whole server.
 
 - Author: Claude (for the owner)
 - Created: 2026-12-25
-- Approved by / date: —
+- Approved by / date: owner, 2026-12-25
 - Related: roadmap step 2, EPIC-004, TASK-025, TASK-026, ADR 0007 (the identifier stays admin-editable only)
 - Last modified: 2026-12-25
