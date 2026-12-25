@@ -856,6 +856,8 @@ Still open for the owner, unchanged:
 - Dead code removed, guards pinned (wrong-realm and wrong-user mappers, `temporary: false`, exact e-mail lookup),
   and the exporter tied to Symfony's own hasher defaults.
 - Deferred to item 9: the bundle's duplicate role normalisation, and debug logs written just before an exception.
+- Merged by the owner; client 0.5.2 released with the `acr` fix. Stand apps on client ^0.5.2: suite, suite-sf8 and
+  legacy-hash green. Next: item 6 (dependency hygiene).
 
 ### 2026-12-25 — TASK-043: line-coverage floor
 
