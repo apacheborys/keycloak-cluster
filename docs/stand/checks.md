@@ -2,8 +2,10 @@
 
 ## What `make demo` checks
 
-After bootstrap and the migrations, `make demo` runs the advanced suite (`make suite`) and the JWT policy
-checks (`make jwt-policy`). To run the suite alone: `make suite`, or
+After bootstrap and the migrations, `make demo` runs three sets of checks:
+- the advanced suite (`make suite`);
+- the JWT policy checks (`make jwt-policy`);
+- the legacy password hash checks (`make legacy-hash`, below). To run the suite alone: `make suite`, or
 `docker compose exec symfony sh -lc 'php bin/console doctrine:migrations:migrate --no-interaction && composer run keycloak:advanced-suite'`.
 
 - The suite starts with the bundle's `keycloak:bootstrap`, which ensures the user-profile attributes and JWT claim mappers of every configured user entity (`external-user-id` / `external_user_id` and the custom mapper's).
@@ -12,6 +14,21 @@ checks (`make jwt-policy`). To run the suite alone: `make suite`, or
   - prevents a user without a value from logging in or being updated through the admin API (the realm admin and pre-migration users are such users);
   - lets a user rewrite it through the Account API and be resolved as another local user by `/api/protected/me`.
 - The stand declares the identifier `required: false` (`config/packages/keycloak_bridge.yaml`), so bootstrap also repairs a realm that an older client release made required.
+
+## Legacy password hashes (`make legacy-hash`)
+
+`scripts/test-legacy-hash.py` checks the legacy-hash provider in the stand's Keycloak (ADR 0011):
+
+- **The admin console** (Server info → Provider info → password-hashing) lists every id and alias, each with a
+  version and `self-test: OK`.
+- **For each case in `scripts/legacy-hash-cases.json`**, the script creates a user in the `demo` realm with the
+  imported credential and logs in with the password grant. The cases are every positive vector of the extension,
+  plus a sample of rejections; the hashes were made by real PHP and Symfony.
+  - **A hash that verifies:** Keycloak must have re-hashed it into its own `argon2`, and the user must log in again.
+  - **A rejected hash** (wrong password, unknown parameter, over a limit): the answer is `invalid_grant`, and the
+    stored credential stays as it was.
+
+The users are named `legacy-hash-check-*` and are deleted afterwards.
 
 ## Keycloak functional checks
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — extension PR #4, stand PR (this branch) |
+| Status | Done 2026-12-25 — extension PR #4, stand PR #30 merged |
 | Epic | EPIC-005 |
 | Repo | extension |
 | Depends on | TASK-034 |

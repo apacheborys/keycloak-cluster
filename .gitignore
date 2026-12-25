@@ -1,5 +1,8 @@
 # Stand credentials (Docker Compose). symfony/.env holds non-secret Symfony defaults and is committed.
 /.env
+# The legacy-hash provider is downloaded (make extension) or built locally (make extension-local).
+/extensions/*.jar
+/extensions/.local-build
 .vscode/
 
 # JetBrains IDE settings

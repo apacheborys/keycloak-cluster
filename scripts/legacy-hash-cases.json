@@ -1,0 +1,1020 @@
+{
+  "source": "Copied from the extension's src/test/resources/vectors.json (hashes made by real PHP 8.4 and Symfony 8.2): every positive vector plus a sample of rejections. Refresh: scripts/refresh-legacy-hash-cases.sh.",
+  "cases": [
+    {
+      "name": "php-argon2 argon2id low cost",
+      "id": "php-argon2",
+      "credentialData": {
+        "algorithm": "php-argon2",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=1024,t=1,p=1$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-argon2 argon2id low cost / wrong password",
+      "id": "php-argon2",
+      "credentialData": {
+        "algorithm": "php-argon2",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=1024,t=1,p=1$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4"
+      },
+      "password": "correct horse battery stapler",
+      "expected": false
+    },
+    {
+      "name": "php-argon2 argon2id low cost / alias argon",
+      "id": "argon",
+      "credentialData": {
+        "algorithm": "argon",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=1024,t=1,p=1$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-argon2 argon2id low cost / alias argon2i",
+      "id": "argon2i",
+      "credentialData": {
+        "algorithm": "argon2i",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=1024,t=1,p=1$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-argon2 argon2id low cost / alias argon2id",
+      "id": "argon2id",
+      "credentialData": {
+        "algorithm": "argon2id",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=1024,t=1,p=1$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-argon2 argon2i low cost",
+      "id": "php-argon2",
+      "credentialData": {
+        "algorithm": "php-argon2",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "$argon2i$v=19$m=1024,t=1,p=1$WFVqeWFFYndKZURNb28zRw$RqGdQX7k9+QkLrV+aQAYBJOhbYNSvrnE5c53zhZX124"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-argon2 unicode password",
+      "id": "php-argon2",
+      "credentialData": {
+        "algorithm": "php-argon2",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=1024,t=1,p=1$VWluajNtckl6S3F1a1NXRw$VIHn7v5fWErUkNmEXN2+s6+W4fC5l1OeWkV8jklSo1k"
+      },
+      "password": "пароль-ü-🔑-密码",
+      "expected": true
+    },
+    {
+      "name": "php-argon2 PHP defaults (m=65536,t=4,p=1)",
+      "id": "php-argon2",
+      "credentialData": {
+        "algorithm": "php-argon2",
+        "hashIterations": 4
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=65536,t=4,p=1$clFydGlZT2NsRVcuWnN6Yw$NIIB1WYielaRpKf//KL7AvM9A2ID6Vv25V0QV80DvhM"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-argon2 threads=2",
+      "id": "php-argon2",
+      "credentialData": {
+        "algorithm": "php-argon2",
+        "hashIterations": 2
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=1024,t=2,p=2$R1d6OFVyRjhHb2JWeUkzVQ$ySpmMja4fvS9CZhJFQnWoyHv5osIzhkW2SmIYpfoUQY"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-argon2 Symfony sodium hasher",
+      "id": "php-argon2",
+      "credentialData": {
+        "algorithm": "php-argon2",
+        "hashIterations": 3
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=16384,t=3,p=1$zTGa4roMW/VFOldkkgd/jQ$U/R8b4jaoWD5tJQwm8S+g09owW2seY83pvyJAqpC4m4"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-argon2 Symfony native argon2id hasher",
+      "id": "php-argon2",
+      "credentialData": {
+        "algorithm": "php-argon2",
+        "hashIterations": 3
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=1024,t=3,p=1$TEtBRXZTS3pqYWswQ0ZWVA$6gkch/lvX4SI1r0Gfz89t39iMkDGqIxxYp8Ld0bKxII"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-argon2 client 0.1-0.3 shape (alias argon, empty salt)",
+      "id": "argon",
+      "credentialData": {
+        "algorithm": "argon",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=1024,t=1,p=1$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4",
+        "salt": ""
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-argon2 argon2d is rejected",
+      "id": "php-argon2",
+      "credentialData": {
+        "algorithm": "php-argon2",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "$argon2d$v=19$m=1024,t=1,p=1$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4"
+      },
+      "password": "correct horse battery staple",
+      "expected": false
+    },
+    {
+      "name": "php-argon2 unknown parameter",
+      "id": "php-argon2",
+      "credentialData": {
+        "algorithm": "php-argon2",
+        "hashIterations": 1,
+        "additionalParameters": {
+          "pepper": [
+            "x"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=1024,t=1,p=1$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4"
+      },
+      "password": "correct horse battery staple",
+      "expected": false
+    },
+    {
+      "name": "php-argon2 memory over limit (262145 KiB)",
+      "id": "php-argon2",
+      "credentialData": {
+        "algorithm": "php-argon2",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=262145,t=1,p=1$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4"
+      },
+      "password": "correct horse battery staple",
+      "expected": false
+    },
+    {
+      "name": "php-argon2 time over limit (11)",
+      "id": "php-argon2",
+      "credentialData": {
+        "algorithm": "php-argon2",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=1024,t=11,p=1$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4"
+      },
+      "password": "correct horse battery staple",
+      "expected": false
+    },
+    {
+      "name": "php-argon2 parallelism over limit (5)",
+      "id": "php-argon2",
+      "credentialData": {
+        "algorithm": "php-argon2",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "$argon2id$v=19$m=1024,t=1,p=5$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4"
+      },
+      "password": "correct horse battery staple",
+      "expected": false
+    },
+    {
+      "name": "php-bcrypt $2y$ cost 4",
+      "id": "php-bcrypt",
+      "credentialData": {
+        "algorithm": "php-bcrypt",
+        "hashIterations": 4
+      },
+      "secretData": {
+        "value": "$2y$04$MBoTsna5DQOpC6EFVO70ueTbGaV3x.UG/KHZRBCk7.V4e21YyW4MO"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-bcrypt $2y$ cost 4 / wrong password",
+      "id": "php-bcrypt",
+      "credentialData": {
+        "algorithm": "php-bcrypt",
+        "hashIterations": 4
+      },
+      "secretData": {
+        "value": "$2y$04$MBoTsna5DQOpC6EFVO70ueTbGaV3x.UG/KHZRBCk7.V4e21YyW4MO"
+      },
+      "password": "correct horse battery stapler",
+      "expected": false
+    },
+    {
+      "name": "php-bcrypt $2y$ cost 4 / alias bcrypt",
+      "id": "bcrypt",
+      "credentialData": {
+        "algorithm": "bcrypt",
+        "hashIterations": 4
+      },
+      "secretData": {
+        "value": "$2y$04$MBoTsna5DQOpC6EFVO70ueTbGaV3x.UG/KHZRBCk7.V4e21YyW4MO"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-bcrypt $2a$ (prefix rewritten)",
+      "id": "php-bcrypt",
+      "credentialData": {
+        "algorithm": "php-bcrypt",
+        "hashIterations": 4
+      },
+      "secretData": {
+        "value": "$2a$04$MBoTsna5DQOpC6EFVO70ueTbGaV3x.UG/KHZRBCk7.V4e21YyW4MO"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-bcrypt $2b$ (prefix rewritten)",
+      "id": "php-bcrypt",
+      "credentialData": {
+        "algorithm": "php-bcrypt",
+        "hashIterations": 4
+      },
+      "secretData": {
+        "value": "$2b$04$MBoTsna5DQOpC6EFVO70ueTbGaV3x.UG/KHZRBCk7.V4e21YyW4MO"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-bcrypt PHP default cost",
+      "id": "php-bcrypt",
+      "credentialData": {
+        "algorithm": "php-bcrypt",
+        "hashIterations": 12
+      },
+      "secretData": {
+        "value": "$2y$12$X9Enu2CFcYC5pTcXovaEB.r7pY.BWcY9..GWMVyKxHOgB3IqlkQ4a"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-bcrypt unicode password",
+      "id": "php-bcrypt",
+      "credentialData": {
+        "algorithm": "php-bcrypt",
+        "hashIterations": 4
+      },
+      "secretData": {
+        "value": "$2y$04$0hUby8ilp8HkTdUaTZtb5escjFHHzZy5w.n8UZ8EqF07F8qay94aS"
+      },
+      "password": "пароль-ü-🔑-密码",
+      "expected": true
+    },
+    {
+      "name": "php-bcrypt exactly 72 bytes",
+      "id": "php-bcrypt",
+      "credentialData": {
+        "algorithm": "php-bcrypt",
+        "hashIterations": 4
+      },
+      "secretData": {
+        "value": "$2y$04$9W9T.cVHuo.D4GDmhcJEGu6VWL2EBxSCf1UuHW6k3JfBo1/vrFqjC"
+      },
+      "password": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+      "expected": true
+    },
+    {
+      "name": "php-bcrypt over 72 bytes, plain PHP truncates",
+      "id": "php-bcrypt",
+      "credentialData": {
+        "algorithm": "php-bcrypt",
+        "hashIterations": 4
+      },
+      "secretData": {
+        "value": "$2y$04$N7H3cTvpCTQC.BeHKMD6Au8PP9oXuAt3V5it15uX16l8ZxguKUSpG"
+      },
+      "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-tail-ignored-by-php",
+      "expected": true
+    },
+    {
+      "name": "php-bcrypt over 72 bytes, plain PHP: the first 72 bytes match too",
+      "id": "php-bcrypt",
+      "credentialData": {
+        "algorithm": "php-bcrypt",
+        "hashIterations": 4
+      },
+      "secretData": {
+        "value": "$2y$04$N7H3cTvpCTQC.BeHKMD6Au8PP9oXuAt3V5it15uX16l8ZxguKUSpG"
+      },
+      "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expected": true
+    },
+    {
+      "name": "php-bcrypt over 72 bytes, Symfony pre-hash",
+      "id": "php-bcrypt",
+      "credentialData": {
+        "algorithm": "php-bcrypt",
+        "hashIterations": 4,
+        "additionalParameters": {
+          "prehash": [
+            "symfony-sha512"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "$2y$04$kg9PyNJ3MW44qtI4AKAyCuUiT2gNRdRiHV8LhIlGe0hj2FmPb/pmq"
+      },
+      "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-tail-ignored-by-php",
+      "expected": true
+    },
+    {
+      "name": "php-bcrypt NUL byte, Symfony pre-hash",
+      "id": "php-bcrypt",
+      "credentialData": {
+        "algorithm": "php-bcrypt",
+        "hashIterations": 4,
+        "additionalParameters": {
+          "prehash": [
+            "symfony-sha512"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "$2y$04$FlEzrPHKfvzFmLIQ8DoqpOYCkaKjSpnh5niLwKMRQt1hO8ZrnsPvu"
+      },
+      "password": "nul\u0000byte",
+      "expected": true
+    },
+    {
+      "name": "php-bcrypt short password with the prehash parameter (not pre-hashed)",
+      "id": "php-bcrypt",
+      "credentialData": {
+        "algorithm": "php-bcrypt",
+        "hashIterations": 4,
+        "additionalParameters": {
+          "prehash": [
+            "symfony-sha512"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "$2y$04$li.Xw.bb6mSC7Jfue48/oOtDwHtY.T8Z/ox5WSiJ60BLYfnCXzq6y"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-bcrypt client 0.1-0.3 shape (alias bcrypt, empty salt)",
+      "id": "bcrypt",
+      "credentialData": {
+        "algorithm": "bcrypt",
+        "hashIterations": 4
+      },
+      "secretData": {
+        "value": "$2y$04$MBoTsna5DQOpC6EFVO70ueTbGaV3x.UG/KHZRBCk7.V4e21YyW4MO",
+        "salt": ""
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "php-bcrypt cost over limit (16)",
+      "id": "php-bcrypt",
+      "credentialData": {
+        "algorithm": "php-bcrypt",
+        "hashIterations": 4
+      },
+      "secretData": {
+        "value": "$2y$16$MBoTsna5DQOpC6EFVO70ueTbGaV3x.UG/KHZRBCk7.V4e21YyW4MO"
+      },
+      "password": "correct horse battery staple",
+      "expected": false
+    },
+    {
+      "name": "php-bcrypt unknown parameter",
+      "id": "php-bcrypt",
+      "credentialData": {
+        "algorithm": "php-bcrypt",
+        "hashIterations": 4,
+        "additionalParameters": {
+          "cost": [
+            "4"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "$2y$04$MBoTsna5DQOpC6EFVO70ueTbGaV3x.UG/KHZRBCk7.V4e21YyW4MO"
+      },
+      "password": "correct horse battery staple",
+      "expected": false
+    },
+    {
+      "name": "symfony-message-digest sha512 base64 5000 salted (Symfony defaults)",
+      "id": "symfony-message-digest",
+      "credentialData": {
+        "algorithm": "symfony-message-digest",
+        "hashIterations": 5000,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha512"
+          ],
+          "encoding": [
+            "base64"
+          ],
+          "iterations": [
+            "5000"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "uMpd6NlMNM9isgxSIPKpL6qHAK2sXLRt2uCoq/klxxQP0j2eqcp10hfHqeQUHZ2qtcZ+4rS2YtJ5NPHSDvPQIA==",
+        "salt": "cDNwcDNyLVM0bHQ="
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "symfony-message-digest sha512 base64 5000 salted (Symfony defaults) / wrong password",
+      "id": "symfony-message-digest",
+      "credentialData": {
+        "algorithm": "symfony-message-digest",
+        "hashIterations": 5000,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha512"
+          ],
+          "encoding": [
+            "base64"
+          ],
+          "iterations": [
+            "5000"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "uMpd6NlMNM9isgxSIPKpL6qHAK2sXLRt2uCoq/klxxQP0j2eqcp10hfHqeQUHZ2qtcZ+4rS2YtJ5NPHSDvPQIA==",
+        "salt": "cDNwcDNyLVM0bHQ="
+      },
+      "password": "correct horse battery stapler",
+      "expected": false
+    },
+    {
+      "name": "symfony-message-digest defaults omitted",
+      "id": "symfony-message-digest",
+      "credentialData": {
+        "algorithm": "symfony-message-digest",
+        "hashIterations": 5000
+      },
+      "secretData": {
+        "value": "uMpd6NlMNM9isgxSIPKpL6qHAK2sXLRt2uCoq/klxxQP0j2eqcp10hfHqeQUHZ2qtcZ+4rS2YtJ5NPHSDvPQIA==",
+        "salt": "cDNwcDNyLVM0bHQ="
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "symfony-message-digest sha512 hex 1 unsalted",
+      "id": "symfony-message-digest",
+      "credentialData": {
+        "algorithm": "symfony-message-digest",
+        "hashIterations": 1,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha512"
+          ],
+          "encoding": [
+            "hex"
+          ],
+          "iterations": [
+            "1"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "be5ef7679d88ab9a9045f6267e55f5e5784b4b8cd764b5cd855a5244f91c626953cd46c43d7668873fd6efbd3b221249315580031963472a078781fe046e62ae"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "symfony-message-digest md5 base64 1 salted",
+      "id": "symfony-message-digest",
+      "credentialData": {
+        "algorithm": "symfony-message-digest",
+        "hashIterations": 1,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "md5"
+          ],
+          "encoding": [
+            "base64"
+          ],
+          "iterations": [
+            "1"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "rduSyqpSQQQ74xoBFJDpcQ==",
+        "salt": "cDNwcDNyLVM0bHQ="
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "symfony-message-digest sha1 hex 10 salted",
+      "id": "symfony-message-digest",
+      "credentialData": {
+        "algorithm": "symfony-message-digest",
+        "hashIterations": 10,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha1"
+          ],
+          "encoding": [
+            "hex"
+          ],
+          "iterations": [
+            "10"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "e627798dcd39e8a29fc4684f6b96b022801cc044",
+        "salt": "cDNwcDNyLVM0bHQ="
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "symfony-message-digest sha256 base64 5000 unicode salt and password",
+      "id": "symfony-message-digest",
+      "credentialData": {
+        "algorithm": "symfony-message-digest",
+        "hashIterations": 5000,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha256"
+          ],
+          "encoding": [
+            "base64"
+          ],
+          "iterations": [
+            "5000"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "xmeBoEG7stB9lJxs0E9bmJgs7AJ91e1TVD2/wX+0ycM=",
+        "salt": "0YHQvtC70Ywtw7w="
+      },
+      "password": "пароль-ü-🔑-密码",
+      "expected": true
+    },
+    {
+      "name": "symfony-message-digest sha384 base64 2 salted",
+      "id": "symfony-message-digest",
+      "credentialData": {
+        "algorithm": "symfony-message-digest",
+        "hashIterations": 2,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha384"
+          ],
+          "encoding": [
+            "base64"
+          ],
+          "iterations": [
+            "2"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "jveIeQx3UEgxHI+7+Nrt+u0MkLiLBfLJVLr+lL7S/ugTc4AzJ6KzVR4Cb6RPxnXQ",
+        "salt": "cDNwcDNyLVM0bHQ="
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "symfony-message-digest salt with a brace is rejected",
+      "id": "symfony-message-digest",
+      "credentialData": {
+        "algorithm": "symfony-message-digest",
+        "hashIterations": 1,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha512"
+          ],
+          "encoding": [
+            "base64"
+          ],
+          "iterations": [
+            "1"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "CsNxNQOOO/kUD2ak3t+bl3toCCnnZ6YBnvq3NmOImd015AA89pE44xM90/VcWuFKMRryyxJdkC1ZkRnZTDTLNQ==",
+        "salt": "YXti"
+      },
+      "password": "correct horse battery staple",
+      "expected": false
+    },
+    {
+      "name": "symfony-message-digest iterations over limit (1000001)",
+      "id": "symfony-message-digest",
+      "credentialData": {
+        "algorithm": "symfony-message-digest",
+        "hashIterations": 5000,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha512"
+          ],
+          "encoding": [
+            "base64"
+          ],
+          "iterations": [
+            "1000001"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "uMpd6NlMNM9isgxSIPKpL6qHAK2sXLRt2uCoq/klxxQP0j2eqcp10hfHqeQUHZ2qtcZ+4rS2YtJ5NPHSDvPQIA==",
+        "salt": "cDNwcDNyLVM0bHQ="
+      },
+      "password": "correct horse battery staple",
+      "expected": false
+    },
+    {
+      "name": "symfony-message-digest unknown parameter",
+      "id": "symfony-message-digest",
+      "credentialData": {
+        "algorithm": "symfony-message-digest",
+        "hashIterations": 5000,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha512"
+          ],
+          "encoding": [
+            "base64"
+          ],
+          "iterations": [
+            "5000"
+          ],
+          "algorithm": [
+            "sha512"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "uMpd6NlMNM9isgxSIPKpL6qHAK2sXLRt2uCoq/klxxQP0j2eqcp10hfHqeQUHZ2qtcZ+4rS2YtJ5NPHSDvPQIA==",
+        "salt": "cDNwcDNyLVM0bHQ="
+      },
+      "password": "correct horse battery staple",
+      "expected": false
+    },
+    {
+      "name": "symfony-pbkdf2 sha512 base64 1000 40 salted (Symfony defaults)",
+      "id": "symfony-pbkdf2",
+      "credentialData": {
+        "algorithm": "symfony-pbkdf2",
+        "hashIterations": 1000,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha512"
+          ],
+          "encoding": [
+            "base64"
+          ],
+          "iterations": [
+            "1000"
+          ],
+          "keyLength": [
+            "40"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "bFnJ+XiAA3zFzePxbmJEy6eT6JIHBzOsYO9zIAuMwlKTxHn+x4NQmQ==",
+        "salt": "cDNwcDNyLVM0bHQ="
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "symfony-pbkdf2 sha512 base64 1000 40 salted (Symfony defaults) / wrong password",
+      "id": "symfony-pbkdf2",
+      "credentialData": {
+        "algorithm": "symfony-pbkdf2",
+        "hashIterations": 1000,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha512"
+          ],
+          "encoding": [
+            "base64"
+          ],
+          "iterations": [
+            "1000"
+          ],
+          "keyLength": [
+            "40"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "bFnJ+XiAA3zFzePxbmJEy6eT6JIHBzOsYO9zIAuMwlKTxHn+x4NQmQ==",
+        "salt": "cDNwcDNyLVM0bHQ="
+      },
+      "password": "correct horse battery stapler",
+      "expected": false
+    },
+    {
+      "name": "symfony-pbkdf2 defaults omitted",
+      "id": "symfony-pbkdf2",
+      "credentialData": {
+        "algorithm": "symfony-pbkdf2",
+        "hashIterations": 1000
+      },
+      "secretData": {
+        "value": "bFnJ+XiAA3zFzePxbmJEy6eT6JIHBzOsYO9zIAuMwlKTxHn+x4NQmQ==",
+        "salt": "cDNwcDNyLVM0bHQ="
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "symfony-pbkdf2 sha256 hex 1000 20 salted",
+      "id": "symfony-pbkdf2",
+      "credentialData": {
+        "algorithm": "symfony-pbkdf2",
+        "hashIterations": 1000,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha256"
+          ],
+          "encoding": [
+            "hex"
+          ],
+          "iterations": [
+            "1000"
+          ],
+          "keyLength": [
+            "20"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "f41eaf5fd89bfd3e5c7d6b096ebacffa8bfcabfe",
+        "salt": "cDNwcDNyLVM0bHQ="
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "symfony-pbkdf2 sha512 base64 1000 64 empty salt",
+      "id": "symfony-pbkdf2",
+      "credentialData": {
+        "algorithm": "symfony-pbkdf2",
+        "hashIterations": 1000,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha512"
+          ],
+          "encoding": [
+            "base64"
+          ],
+          "iterations": [
+            "1000"
+          ],
+          "keyLength": [
+            "64"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "/wAnBjbfHmw7CS+mV8YmLUmK0lnuWbDST76/668LQ2AZGm7WuYP2xEvIW2QMwpPuNWRgjzWlC92BeYOEoVc4gQ=="
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "symfony-pbkdf2 sha1 base64 100 40 salted",
+      "id": "symfony-pbkdf2",
+      "credentialData": {
+        "algorithm": "symfony-pbkdf2",
+        "hashIterations": 100,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha1"
+          ],
+          "encoding": [
+            "base64"
+          ],
+          "iterations": [
+            "100"
+          ],
+          "keyLength": [
+            "40"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "KufnIf7TSFoPH2X7JofDoZQs5/+T6UiqhJcoe3cNogA1zLgMegG25g==",
+        "salt": "cDNwcDNyLVM0bHQ="
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "symfony-pbkdf2 sha384 base64 10 unicode",
+      "id": "symfony-pbkdf2",
+      "credentialData": {
+        "algorithm": "symfony-pbkdf2",
+        "hashIterations": 10,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha384"
+          ],
+          "encoding": [
+            "base64"
+          ],
+          "iterations": [
+            "10"
+          ],
+          "keyLength": [
+            "48"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "DhvQIXn7sXCsz59uVhJ95NdxZPeAt5Q8RzoAU1T1MAarL6Hyq0JQl89GpgKHo/uA",
+        "salt": "0YHQvtC70Ywtw7w="
+      },
+      "password": "пароль-ü-🔑-密码",
+      "expected": true
+    },
+    {
+      "name": "symfony-pbkdf2 iterations over limit (1000001)",
+      "id": "symfony-pbkdf2",
+      "credentialData": {
+        "algorithm": "symfony-pbkdf2",
+        "hashIterations": 1000,
+        "additionalParameters": {
+          "hashAlgorithm": [
+            "sha512"
+          ],
+          "encoding": [
+            "base64"
+          ],
+          "iterations": [
+            "1000001"
+          ],
+          "keyLength": [
+            "40"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "bFnJ+XiAA3zFzePxbmJEy6eT6JIHBzOsYO9zIAuMwlKTxHn+x4NQmQ==",
+        "salt": "cDNwcDNyLVM0bHQ="
+      },
+      "password": "correct horse battery staple",
+      "expected": false
+    },
+    {
+      "name": "md5 lower case",
+      "id": "md5",
+      "credentialData": {
+        "algorithm": "md5",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "9cc2ae8a1ba7a93da39b46fc1019c481"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "md5 lower case / wrong password",
+      "id": "md5",
+      "credentialData": {
+        "algorithm": "md5",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "9cc2ae8a1ba7a93da39b46fc1019c481"
+      },
+      "password": "correct horse battery stapler",
+      "expected": false
+    },
+    {
+      "name": "md5 upper case",
+      "id": "md5",
+      "credentialData": {
+        "algorithm": "md5",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "9CC2AE8A1BA7A93DA39B46FC1019C481"
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "md5 unicode password",
+      "id": "md5",
+      "credentialData": {
+        "algorithm": "md5",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "54987e4efe29fee218241528c835b628"
+      },
+      "password": "пароль-ü-🔑-密码",
+      "expected": true
+    },
+    {
+      "name": "md5 client 0.1-0.3 shape (empty salt)",
+      "id": "md5",
+      "credentialData": {
+        "algorithm": "md5",
+        "hashIterations": 1
+      },
+      "secretData": {
+        "value": "9cc2ae8a1ba7a93da39b46fc1019c481",
+        "salt": ""
+      },
+      "password": "correct horse battery staple",
+      "expected": true
+    },
+    {
+      "name": "md5 unknown parameter",
+      "id": "md5",
+      "credentialData": {
+        "algorithm": "md5",
+        "hashIterations": 1,
+        "additionalParameters": {
+          "salted": [
+            "true"
+          ]
+        }
+      },
+      "secretData": {
+        "value": "9cc2ae8a1ba7a93da39b46fc1019c481"
+      },
+      "password": "correct horse battery staple",
+      "expected": false
+    }
+  ]
+}

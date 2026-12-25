@@ -15,6 +15,8 @@ make demo   # build, start, bootstrap Keycloak, migrate, run all flows; idempote
 ```
 
 - Keycloak admin console: http://localhost:8080 (`admin` / `admin`); users live in the realm `demo`.
+- Legacy password hash provider: admin console → Server info → Provider info → `password-hashing` shows its
+  version and `self-test: OK`.
 - Symfony app: http://localhost:8000; its [JWT endpoints](docs/stand/checks.md#jwt-debug-endpoints-symfony-http).
 - `make demo-sf8` runs the same flows in a second app on Symfony 8 (http://localhost:8008).
 - `make e2e` runs the client's end-to-end tests against the stand (needs `../keycloak-php-client`).

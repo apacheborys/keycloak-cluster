@@ -58,7 +58,7 @@ Architecture" anti-pattern: one place per decision).
 | [0008](adr/0008-signing-keys-cached-as-a-set-with-bounded-refresh.md) | Signing keys are cached as a set, with a short TTL and bounded refresh | Accepted (Addenda 1–2) |
 | [0009](adr/0009-demo-realm-and-least-privilege-service-account.md) | Demo users live in a `demo` realm; the bridge's service account has least privilege | Accepted |
 | [0010](adr/0010-symfony-8-app-on-the-stand.md) | The stand proves each supported Symfony line with its own app | Accepted |
-| [0011](adr/0011-verify-only-legacy-hash-providers.md) | Legacy passwords are verified by own verify-only providers with canonical ids | Accepted |
+| [0011](adr/0011-verify-only-legacy-hash-providers.md) | Legacy passwords are verified by own verify-only providers with canonical ids | Accepted (Addendum 1) |
 
 ### Technical design docs
 
