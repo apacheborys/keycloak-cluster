@@ -1,32 +1,63 @@
-# EPIC-007. Hardening from the project review of 2026-12-25
+# EPIC-007. Quality baseline across all repositories
 
 | | |
 |---|---|
-| Status | Proposed — the owner chooses whether it goes before, after or alongside M5 |
-| Roadmap | Hardening backlog H2 |
-| Repos | bundle, client, extension, keycloak-cluster |
+| Status | Proposed — the owner's focus after M4 (2026-12-25): cleaning and the quality of the code and of the solution |
+| Roadmap | Milestone M5 |
+| Repos | keycloak-php-client, symfony-keycloak-bundle, keycloak-legacy-hash, keycloak-cluster |
 
 ## Goal
 
-Close the gaps the five-role review of the whole project found, before the libraries get their first real users.
-Each item is small. Together they decide whether an operator can trust the stack in production.
+Every repository holds the same, stricter bar, enforced by the tools rather than by review. New bridges (Laravel,
+Yii3) and the webhook extension then start from that bar instead of copying today's uneven setup.
 
-## Items
+## Facts (2026-12-25)
 
-| # | Role | Finding | Proposed fix | Repo | Release |
-|---|------|---------|--------------|------|---------|
-| 1 | Builder | `base_url` accepts `http://`. The client secret, tokens and now imported password hashes would cross the network in clear text | Reject `http://` except for `localhost` and `127.0.0.1`, unless `allow_insecure_http: true` is set (the stand sets it); upgrade note | bundle | minor |
-| 2 | Maintainer | The bundle verifies access tokens offline. A user disabled or logged out in Keycloak keeps a valid token until it expires, and the docs do not say so | Document it in `docs/security.md`: keep the access-token lifespan short (default 5 min), and know where revocation matters. Token introspection for chosen routes is a later option, recorded as a decision | bundle docs | — |
-| 3 | Maintainer | Keycloak's FIPS distribution ships BC-FIPS, not `bcprov`. Argon2 and bcrypt verification cannot load there | README: FIPS is not supported. The self-test already shows `FAILED` on a `LinkageError`; check that its message names the missing class | extension | patch if code changes |
-| 4 | Maintainer | Releases are built on the owner's machine (no Actions), and nobody can rebuild the jar and compare its checksum | Reproducible Maven build (`project.build.outputTimestamp`, fixed order); README: how to rebuild and compare with the release `.sha256`. **In review: extension PR #7; two clean builds gave identical bytes** | extension | patch |
-| 5 | Maintainer | No dependency audit in local CI | Add `composer audit` to the library CI (and so to `ci-local.sh`); a Maven dependency check for the extension, if it stays cheap | client, bundle, cluster | — |
-| 6 | Maintainer | Only 26.0.5 and 26.8.4 are tested; a new Keycloak minor or a BouncyCastle change could break the provider silently | Write the supported range in the extension README. Trigger: on each new Keycloak minor, run `KEYCLOAK_VERSIONS=<new>` and the stand's `make legacy-hash` before declaring support | extension, cluster | — |
-| 7 | Builder | `symfony/src` and `symfony8/src` are copies by design (ADR 0010), and nothing stops them from drifting | `scripts/check-app-drift.sh` in `make demo`: the sources are identical, apart from an explicit allowlist | cluster | — |
-| 8 | Grower | A newcomer has to find three repositories and match their versions | A stack page in the stand README: which package does what, plus a compatibility matrix (extension × client × bundle × Keycloak × Symfony) | cluster | — |
-| 10 | Maintainer | Owner question of 2026-12-25: the Java repository had only `-Xlint:all -Werror`, with no code style, static analysis or coverage gate, unlike the PHP libraries | In `./mvnw verify`: Spotless (google-java-format, AOSP), SpotBugs with Find Security Bugs, a JaCoCo floor of 90 % lines and 80 % branches, maven-enforcer. **In review: extension PR #7** | extension | patch |
-| 9 | Sweeper | The milestone table was stale: M3 not ticked, and M4 named "3a + 3b, extension 1.0" | Fixed in this review (roadmap) | cluster | — |
+| | client | bundle | extension | stand |
+|---|---|---|---|---|
+| Static analysis | PHPStan level 9 on `src` only; `missingType.iterableValue` ignored globally; 3 inline ignores | PHPStan level 9; 2 inline ignores | SpotBugs + FindSecBugs (PR #7) | — |
+| Style | php-cs-fixer + phpcs PSR-12 on `src` | phpcs PSR-12 on `src` and `tests` | Spotless (PR #7) | — |
+| Refactoring rules | Rector: PHP sets only, `src` | Rector: PHP 8.4 set, `src` and `tests` | — | — |
+| Coverage gate | none | none | JaCoCo 90/80 (PR #7) | — |
+| Mutation testing | none | none | none | — |
+| Dependencies | no `composer audit`, no unused/missing-dependency check | same | enforcer (PR #7) | — |
+| Scripts | — | — | — | Python, shell and Dockerfiles not linted |
+
+## Tasks (to split into TASK files when the epic starts)
+
+1. **One PHP baseline for both libraries**, shared and aligned:
+   - PHPStan at `max` with `phpstan-strict-rules` and `phpstan-deprecation-rules`, on `src` and `tests`;
+   - remove the global ignore; each remaining inline ignore gets a reason.
+2. **Rector quality sets** (`deadCode`, `codeQuality`, `typeDeclaration`, `earlyReturn`, `privatization`; the
+   Symfony set for the bundle) on `src` and `tests`, applied once, then enforced with `--dry-run`.
+3. **One style tool per library**, the same rules in both, `tests` included. Today the client runs php-cs-fixer and
+   phpcs, and the bundle runs phpcs only.
+4. **Coverage floor** in CI with pcov (measure first, then set a floor that only goes up).
+5. **Mutation testing** (Infection) on the code that guards security and correctness, with an MSI floor: JWT
+   verification and acceptance, the signing-key cache, credential building, `PasswordHashExporter`.
+6. **Dependency hygiene:** `composer audit`, `composer-dependency-analyser` (unused or missing dependencies),
+   `composer normalize`.
+7. **Stand:** `ruff` for the Python scripts, `shellcheck` for `scripts/*.sh`, `hadolint` for the Dockerfile, a
+   drift check between `symfony/src` and `symfony8/src`. All of it in `make test REPO=keycloak-cluster`, or in a new
+   `make lint`.
+8. **Extension: Java gates and a reproducible build.** In review as extension PR #7.
+9. **Sweeper pass over each repository**, with the tools above as guide:
+   - dead code, duplicated helpers, over-wide public API;
+   - stale docs;
+   - the stand's duplicated HTTP helper (trigger reached?);
+   - the old branches (owner).
+10. **Cheap documentation** of the review's safeguard gaps (no code), so that operators know the rules the services
+    must follow by discipline:
+    - TLS for `base_url`;
+    - offline JWTs stay valid until they expire;
+    - FIPS is not supported;
+    - the password-change rule during coexistence;
+    - the supported Keycloak range;
+    - a stack page with a compatibility matrix.
 
 ## Acceptance criteria
 
-- Items 1–8 are done or dropped with a reason recorded here and in the roadmap.
-- Item 1 has an upgrade note, and the stand runs with the new option.
+- All repositories pass the new gates in local CI, with each exception written down with its reason.
+- The gates are part of the Definition of Done (`docs/backlog/README.md`).
+- Library releases that change only tooling or internals are patch releases; any public API change is a minor
+  release with an upgrade note.

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | Proposed — scope from the project review of 2026-12-25; tasks and ADRs are written when the work starts |
-| Roadmap | Step 3b / milestone M5 |
+| Status | Deferred by the owner (2026-12-25): services follow these rules by discipline for now, and the libraries add the safeguards step by step. The findings stay documented here and in EPIC-007 item 10 |
+| Roadmap | Step 3b, after M7 |
 | Decision | to write: identity key and idempotency (roadmap backlog), coexistence rule for password changes |
 | Repos | bundle → client → keycloak-cluster |
 

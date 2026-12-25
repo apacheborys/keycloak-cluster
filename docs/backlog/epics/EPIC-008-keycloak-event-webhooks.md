@@ -1,0 +1,38 @@
+# EPIC-008. Keycloak user changes reach the services as webhooks, without slowing Keycloak
+
+| | |
+|---|---|
+| Status | Proposed — waits for ADR 0012 |
+| Roadmap | Step 4 / milestone M6 |
+| Decision | [ADR 0012](../../architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (Proposed) |
+| Repos | new `keycloak-event-webhook` (Java), keycloak-php-client, symfony-keycloak-bundle, keycloak-cluster |
+
+## Goal
+
+Services keep their local user copies up to date from Keycloak events. A slow or dead service never slows down
+Keycloak or a login.
+
+## Scope
+
+In:
+- A spike to settle the three open questions of ADR 0012.
+- A TDD.
+- The Java extension, in a new repository: outbox entity and changelog, the listener, a cluster-aware dispatcher,
+  retention, signing. It has the quality gates of EPIC-007 from the first commit.
+- Client: a `WebhookSignatureVerifier` with a replay window, and typed event DTOs.
+- Bundle: a webhook route, then verify, dedupe by event id, and dispatch Symfony events (or Messenger messages).
+- Stand: bootstrap configures the listener for the demo realm. `keycloak:events:flow` changes a user in Keycloak
+  and asserts the local copy changes. The fitness function runs with the endpoint down and with it slow: login
+  latency stays at the baseline, and delivery resumes when the endpoint is back.
+
+Out:
+- Polling as the primary path. It may stay as a recovery option, decided in the TDD.
+- Laravel and Yii3 receivers (EPIC-009, which builds on the client part).
+
+## Acceptance criteria (draft)
+
+1. With the endpoint down or answering after 30 s, login latency is within the no-listener baseline plus 10 %.
+2. No event is lost across a Keycloak restart. Delivery is at-least-once, and duplicates carry the same event id.
+3. On two Keycloak nodes, each event is sent by one node, apart from documented retry duplicates.
+4. Payloads carry no credentials or representations.
+5. The outbox table stays within its configured bound, and dropping rows logs an ERROR.
