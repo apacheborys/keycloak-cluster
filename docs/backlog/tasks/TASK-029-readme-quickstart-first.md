@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress |
+| Status | Done 2026-12-25 — client PR #38, bundle PR #21, stand PR #25 |
 | Epic | EPIC-004 |
 | Repo | keycloak-cluster, keycloak-php-client, symfony-keycloak-bundle |
 | Depends on | TASK-022 |
