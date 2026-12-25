@@ -835,6 +835,18 @@ Still open for the owner, unchanged:
 - Local CI is green on 9 lanes, and the e2e passes 47/47. No release: nothing public changed. Merged by the owner;
   next: item 3 (style rules and tool versions).
 
+### 2026-12-25 — TASK-042: one code style, the same tool versions
+
+- EPIC-007 item 3 is in review as client #43 and bundle #27:
+  - PHP CS Fixer applies PER-CS 2.0 in both libraries, and PHP_CodeSniffer keeps the line limit, PSR-1 and a ban on
+    debug functions;
+  - `composer cs:check` and `composer cs:fix`; `scripts/ci-local.sh` follows;
+  - the bundle moves to PHPUnit `^13.5` and PHP_CodeSniffer `^4.0`, as the client has.
+- Found on the way: the bundle's password-export error called the user class a "hasher". It is fixed, and the fix
+  ships in bundle 0.5.2.
+- Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
+  and `make legacy-hash` green). Next: item 4 (coverage floor).
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
