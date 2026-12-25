@@ -58,7 +58,7 @@ Architecture" anti-pattern: one place per decision).
 | [0008](adr/0008-signing-keys-cached-as-a-set-with-bounded-refresh.md) | Signing keys are cached as a set, with a short TTL and bounded refresh | Accepted (Addenda 1–2) |
 | [0009](adr/0009-demo-realm-and-least-privilege-service-account.md) | Demo users live in a `demo` realm; the bridge's service account has least privilege | Accepted |
 | [0010](adr/0010-symfony-8-app-on-the-stand.md) | The stand proves each supported Symfony line with its own app | Accepted |
-| [0011](adr/0011-verify-only-legacy-hash-providers.md) | Legacy passwords are verified by own verify-only providers with canonical ids | Proposed |
+| [0011](adr/0011-verify-only-legacy-hash-providers.md) | Legacy passwords are verified by own verify-only providers with canonical ids | Accepted |
 
 ### Technical design docs
 
@@ -66,7 +66,7 @@ Architecture" anti-pattern: one place per decision).
 |---|-------|------|--------|
 | [TDD-001](tdd/TDD-001-optional-identifier-attribute.md) | Optional identifier attribute and single reconciliation path | [EPIC-001](../backlog/epics/EPIC-001-identifier-attribute-must-not-lock-out-users.md) | Implemented |
 | [TDD-002](tdd/TDD-002-signing-key-cache.md) | Signing-key cache: one set per realm, bounded refresh, stale on error | [EPIC-003](../backlog/epics/EPIC-003-signing-key-cache-hardening.md) | Accepted |
-| [TDD-003](tdd/TDD-003-legacy-hash-provider.md) | Legacy hash provider: verify-only providers, client and bundle export | [EPIC-005](../backlog/epics/EPIC-005-legacy-password-hash-provider.md) | Draft |
+| [TDD-003](tdd/TDD-003-legacy-hash-provider.md) | Legacy hash provider: verify-only providers, client and bundle export | [EPIC-005](../backlog/epics/EPIC-005-legacy-password-hash-provider.md) | Accepted |
 
 ## Sources
 

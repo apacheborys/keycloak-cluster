@@ -125,14 +125,14 @@ Done as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-ci.md), 
 ## Step 3a — rewrite the legacy password hash provider
 
 In progress as M4: [EPIC-005](backlog/epics/EPIC-005-legacy-password-hash-provider.md) (2026-12-25).
-[ADR 0011](architecture/adr/0011-verify-only-legacy-hash-providers.md) is Proposed; the design is
+[ADR 0011](architecture/adr/0011-verify-only-legacy-hash-providers.md) is Accepted (owner, 2026-12-25); the design is
 [TDD-003](architecture/tdd/TDD-003-legacy-hash-provider.md). TDD-003 replaces the design below where they
 differ. Corrections from the facts checked on 2026-12-25:
 - Symfony's message-digest and PBKDF2 hashers still exist in Symfony 7.4 and 8, not only in Symfony ≤ 4.
 - PBKDF2 runs on BouncyCastle's `PKCS5S2ParametersGenerator`, because JCA's `PBEKeySpec` rejects an empty salt.
 - Keycloak 26.8 re-hashes a legacy credential at the first login even without a password policy.
 - `secretData.salt` is base64, so the client must encode it.
-- TYPO3's pre-hash is dropped (ADR 0011 rule 4, for the owner to confirm).
+- TYPO3's pre-hash is dropped (ADR 0011 rule 4, confirmed by the owner).
 
 **Current state.** Fork of inventage (TYPO3 bcrypt pre-hash + Spring Security crypto +
 shaded BouncyCastle). Issues: id `argon2` is shadowed by Keycloak's built-in provider
@@ -601,11 +601,8 @@ Milestones (target versions; flashlight: names and order only, no dates):
   - an `md5` credential was re-hashed to Keycloak's `argon2` at the first login, with no password policy;
   - `additionalParameters` is a map of string lists.
 - Written: ADR 0011 (Proposed), TDD-003 (Draft), EPIC-005, TASK-033; glossary terms.
-- Owner decisions open:
-  - ADR 0011 as a whole;
-  - dropping TYPO3's pre-hash;
-  - the Maven coordinates;
-  - deferring the argon2 concurrency cap.
+- Owner approved (2026-12-25): ADR 0011 as a whole; dropping TYPO3's pre-hash; the Maven coordinates
+  `io.github.apacheborys:keycloak-legacy-hash`; deferring the argon2 concurrency cap. TASK-033 Done.
 - 5-role review:
   - Prototyper: three assumptions are not yet proven. TASK-034 checks them first (TDD-003 §9):
     - the shape of Symfony's hasher map;

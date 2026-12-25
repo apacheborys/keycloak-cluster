@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — waits for the owner |
+| Status | Done 2026-12-25 — owner approved ADR 0011, dropping TYPO3, the Maven coordinates and the deferred cap |
 | Epic | EPIC-005 |
 | Repo | keycloak-cluster |
 | Depends on | — |

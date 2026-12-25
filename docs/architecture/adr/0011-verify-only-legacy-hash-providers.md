@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
@@ -116,7 +116,7 @@ exhaust Keycloak.
 
 - Author: Claude
 - Created: 2026-12-25
-- Approved by / date: —
+- Approved by / date: Borys, 2026-12-25 (TYPO3 pre-hash dropped; Maven coordinates confirmed; argon2 concurrency cap deferred)
 - Related: roadmap step 3a; [TDD-003](../tdd/TDD-003-legacy-hash-provider.md);
   [EPIC-005](../../backlog/epics/EPIC-005-legacy-password-hash-provider.md); ADR 0005 (versioning), ADR 0006 (e2e)
 - Last modified: 2026-12-25

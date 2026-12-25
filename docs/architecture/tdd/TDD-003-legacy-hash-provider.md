@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft — waits for ADR 0011 |
+| Status | Accepted 2026-12-25 — implementation in progress |
 | Epic | [EPIC-005](../../backlog/epics/EPIC-005-legacy-password-hash-provider.md) |
-| Decisions | [0011](../adr/0011-verify-only-legacy-hash-providers.md) (Proposed), [0005](../adr/0005-release-identifier-requirement-change-as-0-2-0.md) (versioning), [0006](../adr/0006-prove-keycloak-semantics-with-e2e.md) (e2e) |
+| Decisions | [0011](../adr/0011-verify-only-legacy-hash-providers.md) (Accepted), [0005](../adr/0005-release-identifier-requirement-change-as-0-2-0.md) (versioning), [0006](../adr/0006-prove-keycloak-semantics-with-e2e.md) (e2e) |
 | Repos | extension (`keycloak-legacy-password-hash-provider-extension`), `keycloak-php-client`, `symfony-keycloak-bundle`, `keycloak-cluster` |
 | Author / date | Claude, 2026-12-25 |
 

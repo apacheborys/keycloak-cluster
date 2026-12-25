@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Status | Todo — waits for the owner's approval of ADR 0011 (TASK-033) |
+| Status | In progress — ADR 0011 approved by the owner 2026-12-25 |
 | Roadmap | Step 3a / milestone M4 |
-| Decision | [ADR 0011](../../architecture/adr/0011-verify-only-legacy-hash-providers.md) (Proposed) |
-| Design | [TDD-003](../../architecture/tdd/TDD-003-legacy-hash-provider.md) (Draft) |
+| Decision | [ADR 0011](../../architecture/adr/0011-verify-only-legacy-hash-providers.md) (Accepted) |
+| Design | [TDD-003](../../architecture/tdd/TDD-003-legacy-hash-provider.md) (Accepted) |
 | Repos | extension → keycloak-php-client → symfony-keycloak-bundle → keycloak-cluster |
 
 ## Goal
@@ -53,8 +53,8 @@ Out (flashlight):
 
 | Task | Repo | Status | Depends on |
 |------|------|--------|------------|
-| [TASK-033](../tasks/TASK-033-approve-adr-0011-and-tdd-003.md) Approve ADR 0011 and TDD-003 | cluster | In review | — |
-| TASK-034 Test vectors from real PHP and Symfony; Maven branch in `ci-local.sh` | extension, cluster | Todo | 033 |
+| [TASK-033](../tasks/TASK-033-approve-adr-0011-and-tdd-003.md) Approve ADR 0011 and TDD-003 | cluster | Done | — |
+| TASK-034 Test vectors from real PHP and Symfony; Maven branch in `ci-local.sh` | extension, cluster | In progress | 033 |
 | TASK-035 Extension rewrite: verifiers, limits, aliases (red vectors first) | extension | Todo | 034 |
 | TASK-036 Stand on a locally built jar: suite cases per id and alias, re-hash check; release extension 0.1.0 | cluster, extension | Todo | 035 |
 | TASK-037 Client: new `HashAlgorithm` cases, `PasswordDto` parameters, base64 salt; release 0.4.0 | client | Todo | 033 |
