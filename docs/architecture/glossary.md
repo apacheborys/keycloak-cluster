@@ -11,7 +11,7 @@ words with exactly these meanings (LDDD ch. 2). Add a term when a document start
 | Identifier attribute | Keycloak user-profile attribute holding `callsign.<local id>`; default name `external-user-id` | `EnsureUserIdentifierAttributeDto` |
 | Identifier claim | JWT claim carrying the identifier attribute; default `external_user_id` | protocol mapper `oidc-usermodel-attribute-mapper` |
 | Ensure | Idempotent create-or-reconcile of the identifier attribute (and its mapper) | `ensureUserIdentifierAttribute()` |
-| Bootstrap | Running ensure for every configured user entity | bundle `KeycloakBootstrapper`, stand `keycloak:bootstrap` |
+| Bootstrap | Running ensure for every configured user entity | bundle `KeycloakBootstrapper` and `keycloak:bootstrap` command |
 | Declared field | A user-profile field the application explicitly asks for; it is written and reconciled | non-null DTO argument |
 | Realm-owned field | A field the application does not declare; left as the realm has it (ADR 0002) | `null` DTO argument |
 | Requirement | Whether Keycloak demands the attribute from a user: undeclared, optional, or required with roles/scopes | `AttributeRequirement` (planned, TDD-001) |
