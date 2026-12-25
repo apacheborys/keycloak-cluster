@@ -37,8 +37,6 @@ checks (`make jwt-policy`). To run the suite alone: `make suite`, or
   - `docker compose exec symfony composer run keycloak:local-id-fallback-flow`
 - Run the full all-in-one suite (functional suite + role/jwt/authenticator-failure/mapper/local-id-fallback flows):
   - `docker compose exec symfony composer run keycloak:advanced-suite`
-- Fresh install one-liner:
-  - `docker compose exec symfony sh -lc 'php bin/console doctrine:migrations:migrate --no-interaction && composer run keycloak:advanced-suite'`
 
 By default, flows clean up both:
 - Keycloak resources (users, and temporary role when created by role flow)

@@ -15,7 +15,7 @@ make demo   # build, start, bootstrap Keycloak, migrate, run all flows; idempote
 ```
 
 - Keycloak admin console: http://localhost:8080 (`admin` / `admin`); users live in the realm `demo`.
-- Symfony app: http://localhost:8000, e.g. `GET /api/protected/me` with a Bearer token.
+- Symfony app: http://localhost:8000; its [JWT endpoints](docs/stand/checks.md#jwt-debug-endpoints-symfony-http).
 - `make e2e` runs the client's end-to-end tests against the stand (needs `../keycloak-php-client`).
 - `make help` lists all targets; `docker compose down` stops the stand.
 
