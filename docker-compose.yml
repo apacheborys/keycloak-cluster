@@ -133,7 +133,7 @@ services:
     restart: unless-stopped
     depends_on:
       - postgres
-    environment:
+    environment: &symfony-environment
       APP_ENV: dev
       APP_DEBUG: "1"
       DATABASE_URL: ${SYMFONY_DATABASE_URL}
@@ -167,6 +167,31 @@ services:
       - ${CLIENT_PATH:-../keycloak-php-client}:/app/keycloak-php-client:ro
     ports:
       - "8000:8000"
+    networks:
+      - keycloak-net
+
+  # The same demo on Symfony 8 (ADR 0010): its own code in ./symfony8, its own database. Started only by
+  # `make demo-sf8` (profile sf8); `docker compose up -d` leaves it out.
+  symfony8:
+    profiles: [sf8]
+    build:
+      context: .
+      dockerfile: symfony.Dockerfile
+      args:
+        PHP_VERSION: ${SYMFONY_PHP_VERSION:-8.4}
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    environment:
+      <<: *symfony-environment
+      DATABASE_URL: postgresql://${POSTGRES_USER_SYM}:${POSTGRES_PASSWORD_SYM}@postgres:5432/${POSTGRES_DB_SYM8:-symfony8}?serverVersion=16&charset=utf8
+    working_dir: /app
+    volumes:
+      - ./symfony8:/app
+      - ${BUNDLE_PATH:-../symfony-keycloak-bundle}:/app/symfony-keycloak-bundle:ro
+      - ${CLIENT_PATH:-../keycloak-php-client}:/app/keycloak-php-client:ro
+    ports:
+      - "${SYMFONY8_PORT:-8008}:8000"
     networks:
       - keycloak-net
 

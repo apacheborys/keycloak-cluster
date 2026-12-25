@@ -57,6 +57,7 @@ Architecture" anti-pattern: one place per decision).
 | [0007](adr/0007-identifier-attribute-admin-editable-only.md) | The identifier attribute is editable only by administrators | Accepted |
 | [0008](adr/0008-signing-keys-cached-as-a-set-with-bounded-refresh.md) | Signing keys are cached as a set, with a short TTL and bounded refresh | Accepted (Addenda 1–2) |
 | [0009](adr/0009-demo-realm-and-least-privilege-service-account.md) | Demo users live in a `demo` realm; the bridge's service account has least privilege | Accepted |
+| [0010](adr/0010-symfony-8-app-on-the-stand.md) | The stand proves each supported Symfony line with its own app | Accepted |
 
 ### Technical design docs
 

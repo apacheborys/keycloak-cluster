@@ -50,7 +50,8 @@ provider (step 3a).
 | [TASK-027](../tasks/TASK-027-keycloak-26-8.md) Keycloak latest 26.x (26.8.4); 26.0.x as the oldest | cluster, client, extension | Done | 022 |
 | TASK-028 Packagist; drop the `vcs` repositories | cluster | Dropped from EPIC-004 (owner, 2026-12-25: publish when the libraries are ready) | — |
 | [TASK-029](../tasks/TASK-029-readme-quickstart-first.md) README quickstart first | cluster, client, bundle | Done | 022 |
-| [TASK-030](../tasks/TASK-030-step1-carry-overs.md) Step 1 carry-overs | client, cluster | In review | — |
+| [TASK-030](../tasks/TASK-030-step1-carry-overs.md) Step 1 carry-overs | client, cluster | Done | — |
+| [TASK-032](../tasks/TASK-032-symfony-8.md) Symfony 8 support; Symfony 8 app on the stand (ADR 0010) | bundle, cluster | In review | 029 |
 | [TASK-031](../tasks/TASK-031-failed-explicit-refresh-does-not-hold-interval.md) Client 0.3.1: a failed explicit refresh does not hold the interval (ADR 0008 Addendum 2) | client, cluster | Done | 025 |
 
 Task files for 024–030 are written when each task starts (flashlight rule).

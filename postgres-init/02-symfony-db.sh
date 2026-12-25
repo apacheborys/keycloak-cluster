@@ -15,4 +15,8 @@ END
 
 SELECT 'CREATE DATABASE "${POSTGRES_DB_SYM}" OWNER "${POSTGRES_USER_SYM}"'
 WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${POSTGRES_DB_SYM}')\gexec
+
+-- The Symfony 8 app (ADR 0010); make demo-sf8 re-runs this script, so an older volume gets it too.
+SELECT 'CREATE DATABASE "${POSTGRES_DB_SYM8:-symfony8}" OWNER "${POSTGRES_USER_SYM}"'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${POSTGRES_DB_SYM8:-symfony8}')\gexec
 EOSQL

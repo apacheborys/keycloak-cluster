@@ -1,0 +1,46 @@
+# Edit these lists once: firewall, debug endpoints and CLI share this policy.
+parameters:
+  keycloak.allowed_issuers: ['%env(KEYCLOAK_BRIDGE_TOKEN_ISSUER)%']
+  keycloak.allowed_audiences: ['%env(KEYCLOAK_BRIDGE_AUDIENCE)%']
+
+keycloak_bridge:
+  base_url: '%env(KEYCLOAK_BRIDGE_BASE_URL)%'
+  callsign: '%env(KEYCLOAK_BRIDGE_CALLSIGN)%'
+  client_realm: '%env(KEYCLOAK_BRIDGE_CLIENT_REALM)%'
+  client_id: '%env(KEYCLOAK_BRIDGE_CLIENT_ID)%'
+  client_secret: '%env(KEYCLOAK_BRIDGE_CLIENT_SECRET)%'
+  http_client_service: 'keycloak.psr18_client'
+  request_factory_service: 'psr17.request_factory'
+  stream_factory_service: 'psr17.stream_factory'
+  cache_pool: 'cache.app'
+  logger_service: 'logger'
+  realm_list_ttl: 3600
+  security:
+    allowed_issuers: '%keycloak.allowed_issuers%'
+    allowed_audiences: '%keycloak.allowed_audiences%'
+    expose_infrastructure_failure_status: '%env(bool:KEYCLOAK_BRIDGE_EXPOSE_INFRASTRUCTURE_FAILURE_STATUS)%'
+  user_entities:
+    'App\\Keycloak\\LocalUser':
+      realm: '%env(KEYCLOAK_BRIDGE_USER_REALM)%'
+      # The identifier stays optional (ADR 0003): users without a value — the realm admin, service
+      # accounts, pre-migration users — must keep logging in and syncing. `false` also removes a rule
+      # an older release wrote.
+      attributes_map:
+        - { property: 'id', required: false }
+      role:
+        allow_creation: true
+    'App\\Keycloak\\FixtureUser':
+      realm: '%env(KEYCLOAK_BRIDGE_MAPPER_REALM)%'
+      attributes_map:
+        - { property: 'id', required: false }
+      mapper: 'App\\Keycloak\\Mapper\\FixtureUserMapper'
+
+# Load run (scripts/load-run-signing-keys.sh, ADR 0008 Addendum 1): short lifetimes, so a few minutes span
+# several TTLs; no warm-up, so the run starts cold.
+when@loadrun:
+  keycloak_bridge:
+    signing_keys:
+      ttl: 60
+      refresh_interval: 5
+      discovery_ttl: 60
+      warm_up: false
