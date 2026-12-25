@@ -57,9 +57,9 @@ Out (flashlight):
 | [TASK-033](../tasks/TASK-033-approve-adr-0011-and-tdd-003.md) Approve ADR 0011 and TDD-003 | cluster | Done | — |
 | [TASK-034](../tasks/TASK-034-vectors-and-maven-ci.md) Test vectors from real PHP and Symfony; Maven branch in `ci-local.sh` | extension, cluster | Done | 033 |
 | [TASK-035](../tasks/TASK-035-extension-rewrite.md) Extension rewrite: verifiers, limits, aliases (red vectors first) | extension | Done | 034 |
-| [TASK-036](../tasks/TASK-036-stand-legacy-hash-and-server-info.md) Admin console info and self-test (ADR 0011 Addendum 1); stand checks per id and alias; release extension 0.1.0; the stand downloads the pinned jar | cluster, extension | In progress | 035 |
-| TASK-037 Client: new `HashAlgorithm` cases, `PasswordDto` parameters, base64 salt; release 0.4.0 | client | Todo | 033 |
+| [TASK-036](../tasks/TASK-036-stand-legacy-hash-and-server-info.md) Admin console info and self-test (ADR 0011 Addendum 1); stand checks per id and alias; release extension 0.1.0; the stand downloads the pinned jar | cluster, extension | Done | 035 |
+| [TASK-037](../tasks/TASK-037-client-legacy-hash-ids.md) Client: new `HashAlgorithm` cases, `PasswordDto` named constructors and parameters, base64 salt; release 0.5.0 | client | In review | 033 |
 | TASK-038 Bundle: `PasswordHashExporter` from the Symfony hasher map; release 0.5.0 | bundle | Todo | 037 |
 | TASK-039 Stand flows on client 0.4 and bundle 0.5; migration guide; epic review | cluster, extension | Todo | 036, 038 |
 
-Task files for 037–039 are written when each task starts (flashlight rule).
+Task files for 038–039 are written when each task starts (flashlight rule).

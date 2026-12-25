@@ -200,7 +200,10 @@ the first differing byte.
   - an unknown parameter;
   - every limit plus one.
 
-### 4.6 Client (minor release, 0.4.0)
+### 4.6 Client (minor release, 0.5.0)
+
+The TDD first said 0.4.0; client 0.4.0 shipped the Keycloak 26.8 fixes first, so this is 0.5.0.
+
 
 - `HashAlgorithm` gains `PHP_ARGON2 = 'php-argon2'`, `PHP_BCRYPT = 'php-bcrypt'`,
   `SYMFONY_MESSAGE_DIGEST = 'symfony-message-digest'` and `SYMFONY_PBKDF2 = 'symfony-pbkdf2'`. `MD5` stays. `ARGON` and
@@ -208,7 +211,9 @@ the first differing byte.
 - `PasswordDto`:
   - gains `array<string, string|int> $hashParameters = []`;
   - stops requiring `hashIterations` and `hashSalt` for argon and bcrypt. This relaxes the rule, so nothing breaks;
-  - gains named constructors that validate their input, so that a malformed DTO fails in PHP rather than at login:
+  - gains named constructors that validate their input, so that a malformed DTO fails in PHP rather than at login.
+    Each throws an `InvalidArgumentException`. The pattern checks are anchored with `D`, so a trailing newline is
+    rejected:
     - `fromPhpHash(string $hash, bool $symfonyPrehash = false)`: detects `$argon2i`, `$argon2id` or `$2?$`, otherwise
       throws;
     - `symfonyMessageDigest(string $hash, ?string $salt, string $algorithm = 'sha512', int $iterations = 5000, bool $base64 = true)`;
@@ -297,7 +302,7 @@ The fitness functions of ADR 0011 (Compliance):
 
 1. Extension 0.1.0: written and tested; the stand suite runs against a locally built jar. Then a release with a
    checksum, after the owner approves.
-2. Client 0.4.0, released after the owner approves.
+2. Client 0.5.0, released after the owner approves.
 3. Bundle 0.5.0, released after the owner approves.
 4. Stand: download the pinned jar, add the suite cases, move both apps to the new client and bundle, and remove the
    committed jar.

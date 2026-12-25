@@ -675,6 +675,23 @@ Milestones (target versions; flashlight: names and order only, no dates):
   - the committed jar is gone.
 - Waiting for the owner: merge PR #5, then release 0.1.0; the stand PR is finished with the checksum after that.
 
+### 2026-12-25 — TASK-036 done, TASK-037: client 0.5.0 for the provider's ids
+
+- The owner approved the merges and the release.
+  - Extension: PR #5 and the release PR #6 merged; `v0.1.0` released with the jar and its `.sha256`.
+  - Stand PR #31: the checksum is pinned.
+  - Fresh-clone `make demo` and `make demo-sf8` are green.
+  - TASK-036 is Done.
+- Client branch `feat/task-037-legacy-hash-ids`:
+  - new ids, `PasswordDto` named constructors and parameters;
+  - the base64 salt fix: a salted import could not log in on 0.4;
+  - unit vectors copied from the extension;
+  - a salted message digest e2e test, which fails with the old raw salt.
+  - Local CI and `make e2e` are green.
+- The version is 0.5.0, not the 0.4.0 the TDD first named: 0.4.0 shipped the Keycloak 26.8 fixes. TDD-003 is
+  corrected.
+- Waiting for the owner: the client PR and release 0.5.0.
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
