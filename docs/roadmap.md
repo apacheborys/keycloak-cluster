@@ -823,7 +823,8 @@ Still open for the owner, unchanged:
   - fixes found on the way: `JwtPayload` checks every claim it maps, object endpoints reject a list, and the
     bundle exception checks the data it unserializes.
 - Local CI is green on 9 lanes, and the client e2e passes 47/47.
-- Waiting for the owner: merge both, then patch releases 0.5.1 of the client and the bundle.
+- The owner approved: both are merged and released as 0.5.1, and the stand apps require `^0.5.1`. `make suite`,
+  `make suite-sf8` and `make legacy-hash` are green on 0.5.1. Next: EPIC-007 item 2 (Rector quality sets).
 
 ## Hardening backlog
 

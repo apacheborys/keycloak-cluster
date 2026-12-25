@@ -25,7 +25,7 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
 
 ## Tasks (to split into TASK files when the epic starts)
 
-1. **One PHP baseline for both libraries** ([TASK-040](../tasks/TASK-040-php-static-analysis-at-max.md), in review),
+1. **One PHP baseline for both libraries** ([TASK-040](../tasks/TASK-040-php-static-analysis-at-max.md), done: 0.5.1),
    shared and aligned:
    - PHPStan at `max` with `phpstan-strict-rules` and `phpstan-deprecation-rules`, on `src` and `tests`;
    - remove the global ignore; each remaining inline ignore gets a reason.

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-php-client#41, symfony-keycloak-bundle#25 |
+| Status | Done 2026-12-25 — keycloak-php-client#41 and symfony-keycloak-bundle#25 merged; both released as 0.5.1; the stand runs 0.5.1 |
 | Epic | EPIC-007, item 1 |
 | Repos | keycloak-php-client, symfony-keycloak-bundle |
 | Size | M |
@@ -46,6 +46,7 @@
 
 - `make test REPO=keycloak-php-client` is green on PHP 8.4, 8.5 and 8.6 (610 tests).
 - `make test REPO=symfony-keycloak-bundle` is green on 6 lanes (162 tests).
+- Stand on 0.5.1 (both apps, `^0.5.1`): `make suite`, `make suite-sf8` and `make legacy-hash` are green.
 - `make e2e` with the changed client: 47/47 on the stand. It caught two more partial-message assertions, which are
   now fixed.
 
