@@ -826,6 +826,14 @@ Still open for the owner, unchanged:
 - The owner approved: both are merged and released as 0.5.1, and the stand apps require `^0.5.1`. `make suite`,
   `make suite-sf8` and `make legacy-hash` are green on 0.5.1. Next: EPIC-007 item 2 (Rector quality sets).
 
+### 2026-12-25 — TASK-041: Rector quality sets
+
+- EPIC-007 item 2 is in review as client #42 and bundle #26:
+  - the same quality sets in both libraries, on `src` and `tests`, applied once (refactors only);
+  - seven rules skipped, each with its reason;
+  - `rector/rector ^2.9`.
+- Local CI is green on 9 lanes, and the e2e passes 47/47. No release: nothing public changed.
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
