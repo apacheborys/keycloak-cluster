@@ -9,7 +9,7 @@
         "ext-iconv": "*",
         "ext-openssl": "*",
         "apacheborys/keycloak-php-client": "^0.4",
-        "apacheborys/symfony-keycloak-bundle": "^0.4.1",
+        "apacheborys/symfony-keycloak-bundle": "^0.4.2",
         "doctrine/doctrine-bundle": "^3.2",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.6",
