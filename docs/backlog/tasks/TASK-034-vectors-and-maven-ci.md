@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — extension PR #3, stand PR (this branch) |
+| Status | Done 2026-12-25 — extension PR #3, stand PR #29 merged |
 | Epic | EPIC-005 |
 | Repo | extension, keycloak-cluster |
 | Depends on | TASK-033 |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted 2026-12-25 — implementation in progress |
+| Status | Accepted 2026-12-25 — extension implemented (TASK-035); client, bundle and stand to follow |
 | Epic | [EPIC-005](../../backlog/epics/EPIC-005-legacy-password-hash-provider.md) |
 | Decisions | [0011](../adr/0011-verify-only-legacy-hash-providers.md) (Accepted), [0005](../adr/0005-release-identifier-requirement-change-as-0-2-0.md) (versioning), [0006](../adr/0006-prove-keycloak-semantics-with-e2e.md) (e2e) |
 | Repos | extension (`keycloak-legacy-password-hash-provider-extension`), `keycloak-php-client`, `symfony-keycloak-bundle`, `keycloak-cluster` |
@@ -76,22 +76,21 @@ Maven coordinates: `io.github.apacheborys:keycloak-legacy-hash`, version 0.1.0. 
 The jar ships no third-party classes, so there is no shade plugin.
 
 ```
-io.github.apacheborys.keycloak.legacyhash
+io.github.apacheborys.keycloak.legacyhash          (one flat package; only the factories are public)
+├── LegacyHashFactories           public nested factories, one per id: PhpArgon2, PhpBcrypt, SymfonyMessageDigest,
+│                                 SymfonyPbkdf2, Md5, ArgonAlias, Argon2iAlias, Argon2idAlias, BcryptAlias
+├── LegacyHashProviderFactory     abstract; id, verifier, limits read from the canonical id's scope
 ├── LegacyHashProvider            implements PasswordHashProvider (verify-only; delegates to a Verifier)
-├── LegacyHashProviderFactory     abstract; id, canonical id, limits from Config.Scope
-├── Verifier                      interface: boolean verify(byte[] password, Credential c, Limits l)
+├── Verifier                      interface: canonical id, limit options, verify(byte[] password, Credential, Limits)
+├── PhpArgon2Verifier + PhcArgon2 (parser), PhpBcryptVerifier, SymfonyMessageDigestVerifier,
+│   SymfonyPbkdf2Verifier, Md5Verifier
 ├── Credential                    hash value, salt bytes, parameters (from PasswordCredentialModel)
-├── Limits                        record; defaults + SPI overrides; check methods return a LimitBreach or null
-├── ConstantTime                  equals(byte[], byte[]) via MessageDigest.isEqual
-├── argon2/  PhcArgon2Parser, PhpArgon2Verifier, PhpArgon2Factory, Argon/Argon2i/Argon2idAliasFactory
-├── bcrypt/  PhpBcryptVerifier, PhpBcryptFactory, BcryptAliasFactory
-├── digest/  SymfonyMessageDigestVerifier, SymfonyMessageDigestFactory
-├── pbkdf2/  SymfonyPbkdf2Verifier, SymfonyPbkdf2Factory
-└── md5/     Md5Verifier, Md5Factory
+├── Limits, LimitOption           defaults and ceilings per canonical id; SPI overrides
+└── LimitExceededException        message: id, parameter, value, max; never hash material
 ```
 
 - Each factory is registered in `META-INF/services/org.keycloak.credential.hash.PasswordHashProviderFactory`, written
-  by hand. AutoService is dropped.
+  by hand. AutoService is dropped. Comparisons call `MessageDigest.isEqual` directly; a wrapper class added nothing.
 - An alias factory has its own id but reads its limits from the canonical id's scope
   (`Config.scope("password-hashing", "php-argon2")`). One setting therefore covers the canonical id and its aliases.
 - `verify(rawPassword, credential)` works as follows:
@@ -99,7 +98,8 @@ io.github.apacheborys.keycloak.legacyhash
   2. Build a `Credential`. Any exception during parsing means `false`.
   3. Call the verifier.
   4. Zero the password bytes in `finally`.
-- `encode` and `encodedCredential` throw `UnsupportedOperationException` with the message "verify-only legacy
+- `encode` and `encodedCredential` throw `UnsupportedOperationException`. `encode(String, int)` is deprecated in
+  Keycloak, but its default does not refuse, so it is overridden. The message is "verify-only legacy
   provider <id>; set the realm's password hashing to a built-in algorithm".
 - `policyCheck` returns `false`.
 
@@ -111,7 +111,7 @@ the first differing byte.
 | id (aliases) | Input | Rule |
 |---|---|---|
 | `php-argon2` (`argon`, `argon2i`, `argon2id`) | PHC `$argon2{i,id}$[v=19$]m=<KiB>,t=<n>,p=<n>$<salt>$<hash>`, unpadded base64 | 1. Parse with the own parser. A missing `v` means `0x10`. `argon2d` is rejected. 2. Check the limits. 3. Run BouncyCastle `Argon2BytesGenerator` with the parsed type, version, memory, iterations, parallelism and salt; the output length is the decoded hash length. 4. Compare. Accepted lengths: salt 8–64 bytes, hash 16–64 bytes |
-| `php-bcrypt` (`bcrypt`) | `$2a$` / `$2b$` / `$2y$` + 2-digit cost + 53 characters | 1. Check the limits (cost 4 to max). 2. If `additionalParameters.prehash = symfony-sha512` and the password is longer than 72 bytes or contains a NUL byte, replace the password with `base64(sha512(password))`, as Symfony's `NativePasswordHasher` and `SodiumPasswordHasher` do. 3. Otherwise cut the password to 72 bytes, as PHP does. 4. Call BouncyCastle `OpenBSDBCrypt.checkPassword(hash, bytes)`. The `bcrypt` alias never pre-hashes, so TYPO3 hashes no longer verify (ADR 0011 rule 4) |
+| `php-bcrypt` (`bcrypt`) | `$2a$` / `$2b$` / `$2y$` + 2-digit cost + 53 characters | 1. Check the limits (cost 4 to max). 2. If `additionalParameters.prehash = symfony-sha512` and the password is longer than 72 bytes or contains a NUL byte, replace the password with `base64(sha512(password))`, as Symfony's `NativePasswordHasher` and `SodiumPasswordHasher` do. 3. Otherwise cut the password to 72 bytes, as PHP does. 4. Call BouncyCastle `OpenBSDBCrypt.checkPassword(hash, bytes)`. An alias behaves exactly like its canonical id. There is no TYPO3 pre-hash any more, so TYPO3 hashes no longer verify (ADR 0011 rule 4) |
 | `symfony-message-digest` | `value` is a base64 or hex digest; `salt` is optional | Parameters: `hashAlgorithm` ∈ {md5, sha1, sha256, sha384, sha512}, default sha512; `iterations` ≥ 1, default 5000; `encoding` ∈ {base64, hex}, default base64. Let `salted = password` if the salt is empty, otherwise `password + "{" + salt + "}"`. Compute `d = H(salted)`, then repeat `d = H(d ‖ salted)` `iterations − 1` times. Compare `d` with the decoded value. A salt containing `{` or `}` is rejected, as Symfony rejects it |
 | `symfony-pbkdf2` | `value` is base64 or hex; `salt` may be empty | Parameters: `hashAlgorithm` ∈ {sha1, sha256, sha384, sha512}, default sha512; `iterations` default 1000; `keyLength` in bytes, 1–512, default 40; `encoding` default base64. Use BouncyCastle `PKCS5S2ParametersGenerator` with the matching `HMac`, not JCA `PBEKeySpec`, which rejects an empty salt. Compare the derived key with the decoded value |
 | `md5` | 32 hexadecimal characters | Decode the hex value to 16 bytes and compare them with `MD5(password)` |
@@ -134,13 +134,18 @@ the first differing byte.
 | `max-iterations` (php-argon2) | 10 |
 | `max-parallelism` (php-argon2) | 4 |
 | `max-cost` (php-bcrypt) | 15 |
-| `max-iterations` (symfony-message-digest, symfony-pbkdf2) | 1000000 |
+| `max-iterations` (symfony-message-digest, symfony-pbkdf2) | 1000000. For PBKDF2 it counts iterations × output blocks, because each block repeats every iteration (TASK-035 review) |
 
 - An option is set with the usual Keycloak SPI syntax, for example
-  `--spi-password-hashing--php-argon2--max-memory-kib=524288` (Keycloak 26.x).
-- The README states the syntax for each supported Keycloak version.
-- A non-numeric or non-positive option fails at startup in `init()` with a clear message. A bad option fails loudly
-  rather than being silently ignored.
+  `--spi-password-hashing-php-argon2-max-memory-kib=524288`.
+  - Checked in TASK-035: this single-dash form works on 26.0.5 and 26.8.4.
+  - 26.8.4 also accepts `--spi-password-hashing--php-argon2--max-memory-kib`, but 26.0.5 silently ignores it. The
+    README therefore shows the single-dash form.
+- A value that is not a whole number from 1 to the option's ceiling fails at startup in `init()` with a clear
+  message, so a bad option fails loudly rather than being silently ignored. The ceilings are bcrypt cost 31,
+  argon2 parallelism 255, and `Integer.MAX_VALUE` otherwise.
+- Unknown option names are not rejected, because Keycloak puts its own options (for example `enabled`) into the
+  same scope.
 - Over a limit, the provider returns `false` and logs once per breach:
 
   ```
