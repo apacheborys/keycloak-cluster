@@ -538,6 +538,14 @@ Milestones (target versions; flashlight: names and order only, no dates):
 - Owner approved: stand #22 and bundle #18 merged, bundle 0.4.0 released; the stand requires `^0.4`
   (`make demo` green, `make e2e` 46/46). TASK-026 done.
 
+### 2026-12-25 — TASK-027: Keycloak 26.8.4
+
+- The stand defaults to Keycloak 26.8.4 (`KEYCLOAK_VERSION=26.0.5` for the oldest). 26.8 broke four things, all
+  fixed (TASK-027 table): extension JAR clashed with Keycloak's BouncyCastle; client rejected non-UUID `jti` and
+  partial user `access`; the Admin API needs the `kc-admin-api` scope.
+- Checked: 26.8.4 on empty volumes, 26.0.5, and the 26.0.5 → 26.8.4 upgrade, each with suite and client e2e 46/46.
+- Pending owner: extension PR #2, client PR #37 (0.4.0, `getJti(): string`), then bundle 0.4.1 and this stand PR.
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
@@ -548,6 +556,10 @@ Milestones (target versions; flashlight: names and order only, no dates):
 - [ ] ADR 0007 option C: the authenticator cross-checks `sub` with the persisted Keycloak id, as
       defense in depth. Decide together with step 4, where local copies carry `keycloakId`.
 - [ ] Decision: should non-identifier mapped attributes (for example a first name) stay user-editable?
+- [ ] Client token parsing is stricter than OIDC (TASK-027 review): `JwtPayload` requires `acr`,
+      `email_verified`, `preferred_username`, `resource_access.account` and a UUID `sub`. Lightweight access tokens,
+      clients without the `account` audience, or transient federated users (non-UUID `sub`) would fail to parse.
+      Relax to what the library actually uses; needs a decision on the public getters' types.
 - [ ] Narrow the cold-start refresh race (ADR 0008 residual). TASK-020 load run: 3–8 of 8 processes that start
       in the same millisecond fetch JWKS or discovery once; steady state is exact. Option: write a unique
       marker, re-read it after a short random delay, refresh only if still ours (needs an ADR 0008 addendum).
