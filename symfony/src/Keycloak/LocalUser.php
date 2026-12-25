@@ -9,9 +9,18 @@ use App\Validator\KeycloakUserShape;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Override;
+use Symfony\Component\PasswordHasher\Hasher\PasswordHasherAwareInterface;
+use Symfony\Component\Security\Core\User\LegacyPasswordAuthenticatedUserInterface;
 
+/**
+ * The stand's local user. It may carry the hash an application stored for it (with its salt and named hasher), so
+ * that the password export flow can move it to Keycloak with the bundle's PasswordHashExporter.
+ */
 #[KeycloakUserShape]
-final class LocalUser implements KeycloakUserInterface
+final class LocalUser implements
+    KeycloakUserInterface,
+    LegacyPasswordAuthenticatedUserInterface,
+    PasswordHasherAwareInterface
 {
     /**
      * @param string[] $roles
@@ -27,6 +36,9 @@ final class LocalUser implements KeycloakUserInterface
         ?string $id = null,
         ?string $keycloakId = null,
         ?DateTimeImmutable $createdAt = null,
+        private ?string $password = null,
+        private ?string $salt = null,
+        private ?string $passwordHasherName = null,
     ) {
         $this->id = $id ?? bin2hex(random_bytes(16));
         $this->keycloakId = $keycloakId;
@@ -100,5 +112,23 @@ final class LocalUser implements KeycloakUserInterface
     public function isEnabled(): bool
     {
         return $this->enabled;
+    }
+
+    #[Override]
+    public function getPassword(): ?string
+    {
+        return $this->password;
+    }
+
+    #[Override]
+    public function getSalt(): ?string
+    {
+        return $this->salt;
+    }
+
+    #[Override]
+    public function getPasswordHasherName(): ?string
+    {
+        return $this->passwordHasherName;
     }
 }

@@ -8,8 +8,8 @@
         "ext-ctype": "*",
         "ext-iconv": "*",
         "ext-openssl": "*",
-        "apacheborys/keycloak-php-client": "^0.4",
-        "apacheborys/symfony-keycloak-bundle": "^0.4.2",
+        "apacheborys/keycloak-php-client": "^0.5",
+        "apacheborys/symfony-keycloak-bundle": "^0.5",
         "doctrine/doctrine-bundle": "^3.2",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.6",
@@ -64,6 +64,7 @@
         "keycloak:authenticator-failure-flow": "php bin/console keycloak:authenticator-failure:flow",
         "keycloak:mapper-flow": "php bin/console keycloak:custom-mapper:flow",
         "keycloak:local-id-fallback-flow": "php bin/console keycloak:local-id-fallback:flow",
+        "keycloak:password-export-flow": "php bin/console keycloak:password-export:flow",
         "keycloak:advanced-suite": [
             "@keycloak:bootstrap",
             "@keycloak:signing-keys-refresh",
@@ -74,7 +75,8 @@
             "@keycloak:jwt-flow",
             "@keycloak:authenticator-failure-flow",
             "@keycloak:mapper-flow",
-            "@keycloak:local-id-fallback-flow"
+            "@keycloak:local-id-fallback-flow",
+            "@keycloak:password-export-flow"
         ],
         "keycloak:functional-suite": "php bin/console keycloak:functional-suite",
         "keycloak:signing-keys-refresh": "php bin/console keycloak:signing-keys:refresh",

@@ -8,8 +8,14 @@ use Apacheborys\KeycloakPhpClient\DTO\PasswordDto;
 use Apacheborys\KeycloakPhpClient\ValueObject\HashAlgorithm;
 use LogicException;
 
+/**
+ * Builds a hashed PasswordDto per keycloak-legacy-hash id on purpose, to show each id in the functional suite. An
+ * application that starts from a Symfony user uses the bundle's PasswordHashExporter instead (password export flow).
+ */
 final readonly class KeycloakPasswordDtoFactory
 {
+    private const string SALT = 'stand-salt';
+
     public function buildPlain(string $plainPassword): PasswordDto
     {
         return new PasswordDto(plainPassword: $plainPassword);
@@ -18,75 +24,49 @@ final readonly class KeycloakPasswordDtoFactory
     public function buildHashed(string $plainPassword, HashAlgorithm $algorithm): PasswordDto
     {
         return match ($algorithm) {
-            HashAlgorithm::MD5 => $this->buildMd5($plainPassword),
-            HashAlgorithm::BCRYPT => $this->buildBcrypt($plainPassword),
-            HashAlgorithm::ARGON => $this->buildArgon($plainPassword),
+            HashAlgorithm::PHP_ARGON2, HashAlgorithm::ARGON => PasswordDto::fromPhpHash(
+                password_hash($plainPassword, PASSWORD_ARGON2ID),
+            ),
+            HashAlgorithm::PHP_BCRYPT, HashAlgorithm::BCRYPT => PasswordDto::fromPhpHash(
+                password_hash($plainPassword, PASSWORD_BCRYPT, ['cost' => 10]),
+            ),
+            HashAlgorithm::SYMFONY_MESSAGE_DIGEST => PasswordDto::symfonyMessageDigest(
+                $this->messageDigest($plainPassword),
+                self::SALT,
+            ),
+            HashAlgorithm::SYMFONY_PBKDF2 => PasswordDto::symfonyPbkdf2(
+                base64_encode(hash_pbkdf2('sha512', $plainPassword, self::SALT, 1000, 40, true)),
+                self::SALT,
+            ),
+            HashAlgorithm::MD5 => PasswordDto::md5(md5($plainPassword)),
         };
     }
 
     public function resolveAlgorithm(string $algorithm): HashAlgorithm
     {
         return match (strtolower($algorithm)) {
-            'argon', 'argon2', 'argon2id' => HashAlgorithm::ARGON,
-            'bcrypt' => HashAlgorithm::BCRYPT,
+            'php-argon2', 'argon', 'argon2', 'argon2id' => HashAlgorithm::PHP_ARGON2,
+            'php-bcrypt', 'bcrypt' => HashAlgorithm::PHP_BCRYPT,
+            'symfony-message-digest', 'sha512' => HashAlgorithm::SYMFONY_MESSAGE_DIGEST,
+            'symfony-pbkdf2', 'pbkdf2' => HashAlgorithm::SYMFONY_PBKDF2,
             'md5' => HashAlgorithm::MD5,
-            default => throw new LogicException(
-                sprintf('Unsupported algorithm "%s". Use one of: argon, bcrypt, md5.', $algorithm)
-            ),
+            default => throw new LogicException(sprintf(
+                'Unsupported algorithm "%s". Use one of: php-argon2, php-bcrypt, symfony-message-digest, '
+                . 'symfony-pbkdf2, md5.',
+                $algorithm,
+            )),
         };
     }
 
-    private function buildMd5(string $plainPassword): PasswordDto
+    /** Symfony's MessageDigestPasswordHasher with its defaults: sha512, 5000 iterations, base64. */
+    private function messageDigest(string $plainPassword): string
     {
-        return new PasswordDto(
-            hashedPassword: md5($plainPassword),
-            hashAlgorithm: HashAlgorithm::MD5,
-        );
-    }
-
-    private function buildBcrypt(string $plainPassword): PasswordDto
-    {
-        $cost = 13;
-        $hash = password_hash($plainPassword, PASSWORD_BCRYPT, ['cost' => $cost]);
-
-        if ($hash === false) {
-            throw new LogicException('Failed to generate bcrypt hash.');
+        $salted = $plainPassword . '{' . self::SALT . '}';
+        $digest = hash('sha512', $salted, true);
+        for ($i = 1; $i < 5000; ++$i) {
+            $digest = hash('sha512', $digest . $salted, true);
         }
 
-        return new PasswordDto(
-            hashedPassword: $hash,
-            hashAlgorithm: HashAlgorithm::BCRYPT,
-            hashIterations: $cost,
-            hashSalt: '',
-        );
-    }
-
-    private function buildArgon(string $plainPassword): PasswordDto
-    {
-        if (!defined('PASSWORD_ARGON2ID')) {
-            throw new LogicException('Argon2id is not available in this PHP build.');
-        }
-
-        $timeCost = PASSWORD_ARGON2_DEFAULT_TIME_COST;
-        $hash = password_hash(
-            $plainPassword,
-            PASSWORD_ARGON2ID,
-            [
-                'time_cost' => $timeCost,
-                'memory_cost' => PASSWORD_ARGON2_DEFAULT_MEMORY_COST,
-                'threads' => PASSWORD_ARGON2_DEFAULT_THREADS,
-            ]
-        );
-
-        if ($hash === false) {
-            throw new LogicException('Failed to generate argon hash.');
-        }
-
-        return new PasswordDto(
-            hashedPassword: $hash,
-            hashAlgorithm: HashAlgorithm::ARGON,
-            hashIterations: $timeCost,
-            hashSalt: '',
-        );
+        return base64_encode($digest);
     }
 }

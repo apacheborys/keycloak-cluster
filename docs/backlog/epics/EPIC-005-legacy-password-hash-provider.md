@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress — ADR 0011 approved by the owner 2026-12-25 |
+| Status | In review — all tasks delivered; closing waits for the owner (epic review below) |
 | Roadmap | Step 3a / milestone M4 |
 | Decision | [ADR 0011](../../architecture/adr/0011-verify-only-legacy-hash-providers.md) (Accepted) |
 | Design | [TDD-003](../../architecture/tdd/TDD-003-legacy-hash-provider.md) (Accepted) |
@@ -59,7 +59,25 @@ Out (flashlight):
 | [TASK-035](../tasks/TASK-035-extension-rewrite.md) Extension rewrite: verifiers, limits, aliases (red vectors first) | extension | Done | 034 |
 | [TASK-036](../tasks/TASK-036-stand-legacy-hash-and-server-info.md) Admin console info and self-test (ADR 0011 Addendum 1); stand checks per id and alias; release extension 0.1.0; the stand downloads the pinned jar | cluster, extension | Done | 035 |
 | [TASK-037](../tasks/TASK-037-client-legacy-hash-ids.md) Client: new `HashAlgorithm` cases, `PasswordDto` named constructors and parameters, base64 salt; release 0.5.0 | client | Done | 033 |
-| [TASK-038](../tasks/TASK-038-bundle-password-hash-exporter.md) Bundle: `PasswordHashExporter` from the Symfony hasher map; release 0.5.0 | bundle | In review | 037 |
-| TASK-039 Stand flows on client 0.4 and bundle 0.5; migration guide; epic review | cluster, extension | Todo | 036, 038 |
+| [TASK-038](../tasks/TASK-038-bundle-password-hash-exporter.md) Bundle: `PasswordHashExporter` from the Symfony hasher map; release 0.5.0 | bundle | Done | 037 |
+| [TASK-039](../tasks/TASK-039-stand-on-new-libraries-and-guide.md) Stand flows on client 0.5 and bundle 0.5; migration guide; epic review | cluster | In review | 036, 038 |
 
-Task file for 039 are written when each task starts (flashlight rule).
+All task files exist are written when each task starts (flashlight rule).
+
+## Epic review (2026-12-25)
+
+| Criterion | Evidence |
+|---|---|
+| 1. Vectors on 26.0.x and 26.8.x | TASK-035: 130 JUnit tests on 26.0.5 and 26.8.4 (110 vectors) |
+| 2. Rejections, one WARN without hash material | TASK-035 tests; smoke: 0 hash strings in the logs |
+| 3. Stand login per id and alias, re-hashed | `make legacy-hash`: 58 cases (TASK-036); functional suite per id (TASK-039) |
+| 4. Own classes only, checksum, pinned download | jar of 36 KB; release `v0.1.0` with `.sha256`; `make extension` checks it (TASK-036) |
+| 5. Bundle export without choosing an algorithm | `PasswordHashExporter`, with a real SecurityBundle on Symfony 7.4 and 8.2 (TASK-038). `argon2id` resolves to sodium where ext-sodium is present; `sodium` gives the same `$argon2id$` hash |
+| 6. Minor releases with upgrade notes; old cases work | client 0.5.0, bundle 0.5.0; deprecated `BCRYPT`/`ARGON` tested (TASK-037) |
+| 7. README and migration guide | extension README (TASK-035); use case 01 rewritten (TASK-039) |
+| 8. Admin console | Server info: version, self-test, limits on 26.0.5 and 26.8.4 (TASK-036) |
+
+Deferred, recorded in the roadmap:
+- the argon2 concurrency cap;
+- the count of legacy credentials per realm (step 3b);
+- the bulk migration command with `UPDATE_PASSWORD` for users without an exportable hash (step 3b).

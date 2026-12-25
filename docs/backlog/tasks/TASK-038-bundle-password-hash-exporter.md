@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — bundle PR (branch `feat/task-038-password-hash-exporter`); release 0.5.0 after the owner approves |
+| Status | Done 2026-12-25 — bundle PR #24 merged, 0.5.0 released; stand PR #33 merged; TDD widening approved by the owner |
 | Epic | EPIC-005 |
 | Repo | symfony-keycloak-bundle |
 | Depends on | TASK-037 |
