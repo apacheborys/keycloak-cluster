@@ -229,17 +229,32 @@ The TDD first said 0.4.0; client 0.4.0 shipped the Keycloak 26.8 fixes first, so
 ### 4.7 Bundle (minor release, 0.5.0)
 
 - `PasswordHashExporter::export(PasswordAuthenticatedUserInterface $user): PasswordDto`.
-- A compiler pass copies the hasher map, argument 0 of `security.password_hasher_factory`, into the exporter.
+- A compiler pass copies the hasher map, argument 0 of `security.password_hasher_factory`, into the exporter. It
+  replaces each custom hasher service reference with its id, so the exporter never instantiates the service. Without
+  SecurityBundle the map stays empty, and `export()` throws with a hint.
   - This is the configuration Symfony itself resolved, so the bundle never re-parses `security.yaml`.
   - The pass runs after `SecurityExtension`.
 - Resolution for the user's class (or its configured parent):
   1. A hash starting with `$argon2` or `$2` gives `fromPhpHash($hash, symfonyPrehash: true)`. This covers native,
      sodium, auto, bcrypt and the argon2 variants, and the targets of `migrate_from`.
-  2. An `algorithm: pbkdf2` hasher gives `symfonyPbkdf2(...)` with the configured parameters and the user's salt.
-  3. A hash algorithm name (for example `sha512`) gives `symfonyMessageDigest(...)` in the same way.
-  4. Anything else throws `UnsupportedPasswordHasher`, naming the hasher. That covers `auto` with a non-PHC hash, a
-     plaintext hasher, a custom service id, or no hash. Step 3b turns this exception into
-     "create with `UPDATE_PASSWORD`".
+  2. Otherwise the candidates are the PBKDF2 and message-digest hashers that Symfony's `PasswordHasherFactory` would
+     try for this user (TASK-038 widened this step). The exporter mirrors `createHasher()`,
+     `getHasherConfigFromAlgorithm()` and `getMigratingPasswordConfig()`. The candidates are:
+     - the hasher itself (`algorithm: pbkdf2`, or a digest name such as `sha512`);
+     - its `migrate_from` sources;
+     - the PBKDF2 and SHA-512 fallbacks that Symfony chains after native, sodium and auto hashers. Such a hash still
+       logs in in Symfony, so it is exported too.
+
+     Only candidates whose output length and encoding fit the stored hash remain. Exactly one must remain; it gives
+     `symfonyPbkdf2(...)` or `symfonyMessageDigest(...)` with its options and the user's salt.
+  3. Anything else throws `UnsupportedPasswordHasher`, naming the hasher and the reason, never the hash. That covers:
+     - a plaintext hasher;
+     - a custom service id;
+     - a digest the provider does not verify;
+     - no hash;
+     - no fitting candidate, or more than one (for example `auto` with a 64-byte PBKDF2 key next to SHA-512).
+
+     Step 3b turns this exception into "create with `UPDATE_PASSWORD`".
 - The salt comes from `LegacyPasswordAuthenticatedUserInterface::getSalt()` when the user implements it.
 - The stand's `KeycloakPasswordDtoFactory` disappears from the flows that start from a Symfony user. The
   per-algorithm demo flows keep building DTOs on purpose.

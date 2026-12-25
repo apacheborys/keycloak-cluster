@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — client PR (branch `feat/task-037-legacy-hash-ids`); release 0.5.0 after the owner approves |
+| Status | Done 2026-12-25 — client PR #40 merged, 0.5.0 released; stand PR #32 merged |
 | Epic | EPIC-005 |
 | Repo | keycloak-php-client |
 | Depends on | TASK-033 |
