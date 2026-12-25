@@ -847,6 +847,17 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-25 — TASK-043: line-coverage floor
+
+- EPIC-007 item 4 is in review as client #44 and bundle #28:
+  - measured: client 85.87 %, bundle 85.52 % of lines; the floor is 85 % and only goes up;
+  - `composer test:coverage` with pcov; the CI step runs once; `ci-local` images now have pcov, which the PHP 8.6
+    image cannot install yet.
+- Found: the bundle's test kernels reused a compiled container between runs, so some tests depended on earlier runs.
+  Fixed with a cache per process.
+- Branch coverage is not measured: Xdebug ran out of memory, and pcov measures lines only. Mutation testing (item 5)
+  is the stronger signal.
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log

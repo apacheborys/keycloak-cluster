@@ -35,7 +35,7 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
    fixer, so the style is applied rather than only reported). Today both run phpcs PSR-12, the client on `src`
    only. Align the dev tool versions too: the bundle has PHPUnit `^11` and
    PHP_CodeSniffer `^3.10`, the client `^13.5` and `^4.0`.
-4. **Coverage floor** in CI with pcov (measure first, then set a floor that only goes up).
+4. **Coverage floor** ([TASK-043](../tasks/TASK-043-coverage-floor.md), in review) in CI with pcov (measure first, then set a floor that only goes up).
 5. **Mutation testing** (Infection) on the code that guards security and correctness, with an MSI floor: JWT
    verification and acceptance, the signing-key cache, credential building, `PasswordHashExporter`.
 6. **Dependency hygiene:** `composer audit`, `composer-dependency-analyser` (unused or missing dependencies),
