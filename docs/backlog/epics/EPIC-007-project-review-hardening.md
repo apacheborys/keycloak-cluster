@@ -16,7 +16,7 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
 | | client | bundle | extension | stand |
 |---|---|---|---|---|
 | Static analysis | PHPStan level 9 on `src` only; `missingType.iterableValue` ignored globally; 3 inline ignores | PHPStan level 9; 2 inline ignores | SpotBugs + FindSecBugs (PR #7) | — |
-| Style | php-cs-fixer + phpcs PSR-12 on `src` | phpcs PSR-12 on `src` and `tests` | Spotless (PR #7) | — |
+| Style | phpcs PSR-12 on `src` | phpcs PSR-12 on `src` and `tests` | Spotless (PR #7) | — |
 | Refactoring rules | Rector: PHP sets only, `src` | Rector: PHP 8.4 set, `src` and `tests` | — | — |
 | Coverage gate | none | none | JaCoCo 90/80 (PR #7) | — |
 | Mutation testing | none | none | none | — |
@@ -25,13 +25,16 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
 
 ## Tasks (to split into TASK files when the epic starts)
 
-1. **One PHP baseline for both libraries**, shared and aligned:
+1. **One PHP baseline for both libraries** ([TASK-040](../tasks/TASK-040-php-static-analysis-at-max.md), done: 0.5.1),
+   shared and aligned:
    - PHPStan at `max` with `phpstan-strict-rules` and `phpstan-deprecation-rules`, on `src` and `tests`;
    - remove the global ignore; each remaining inline ignore gets a reason.
 2. **Rector quality sets** (`deadCode`, `codeQuality`, `typeDeclaration`, `earlyReturn`, `privatization`; the
    Symfony set for the bundle) on `src` and `tests`, applied once, then enforced with `--dry-run`.
-3. **One style tool per library**, the same rules in both, `tests` included. Today the client runs php-cs-fixer and
-   phpcs, and the bundle runs phpcs only.
+3. **The same style rules in both libraries**, `tests` included, stricter than bare PSR-12 (PER-CS 2.0 plus a
+   fixer, so the style is applied rather than only reported). Today both run phpcs PSR-12, the client on `src`
+   only. Align the dev tool versions too: the bundle has PHPUnit `^11` and
+   PHP_CodeSniffer `^3.10`, the client `^13.5` and `^4.0`.
 4. **Coverage floor** in CI with pcov (measure first, then set a floor that only goes up).
 5. **Mutation testing** (Infection) on the code that guards security and correctness, with an MSI floor: JWT
    verification and acceptance, the signing-key cache, credential building, `PasswordHashExporter`.
@@ -45,7 +48,10 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
    - dead code, duplicated helpers, over-wide public API;
    - stale docs;
    - the stand's duplicated HTTP helper (trigger reached?);
-   - the old branches (owner).
+   - the old branches (owner);
+   - clear the client's PHPStan test baseline (214 entries at TASK-040);
+   - decide whether `JwtPayload` should accept a token without `resource_access.account` (TASK-040 finding);
+   - drop the bundle's duplicate role-type checks once it requires client 0.5.1.
 10. **Cheap documentation** of the review's safeguard gaps (no code), so that operators know the rules the services
     must follow by discipline:
     - TLS for `base_url`;
