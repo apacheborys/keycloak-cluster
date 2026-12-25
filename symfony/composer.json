@@ -66,8 +66,8 @@
         "keycloak:local-id-fallback-flow": "php bin/console keycloak:local-id-fallback:flow",
         "keycloak:advanced-suite": [
             "@keycloak:bootstrap",
-            "@keycloak:identifier-check",
             "@keycloak:signing-keys-refresh",
+            "@keycloak:identifier-check",
             "@keycloak:jwt-policy",
             "@keycloak:functional-suite",
             "@keycloak:role-flow",
