@@ -769,6 +769,22 @@ Still open for the owner, unchanged:
 - old branches;
 - the identity key, which is now a prerequisite of EPIC-006.
 
+### 2026-12-25 — Java quality gates (EPIC-007 items 4 and 10)
+
+- The owner asked whether the Java repository follows the same discipline as the PHP libraries. It did not: it
+  had compiler warnings as errors and tests on two Keycloak versions, but no code style, static analysis or
+  coverage gate.
+- Extension PR #7 adds all of them to `./mvnw verify`:
+  - Spotless (google-java-format 1.28.0, AOSP style; the last release on Java 17). The code was reformatted with no
+    behavior change.
+  - SpotBugs with Find Security Bugs. Its only finding, MD5 in `Md5Verifier`, is excluded with a reason:
+    verify-only by design.
+  - JaCoCo floor of 90 % lines and 80 % branches (measured 93.8 % and 84.8 %).
+  - maven-enforcer: Java 17+, Maven 3.9+, every plugin version pinned.
+  - A reproducible build: two clean builds gave identical jar bytes.
+- Local CI is green on 26.0.5 and 26.8.4. Waiting for the owner: merge PR #7. It ships with the next extension
+  release.
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log

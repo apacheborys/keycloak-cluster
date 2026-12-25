@@ -37,7 +37,7 @@ Update the status line in the task file and in the epic's task table together.
 
 - Acceptance criteria met; tests from the TDD test plan written and green.
 - In the touched repo: `phpunit`, `phpstan`, `phpcs`, `rector --dry-run` green
-  (run in the PHP image, see `CLAUDE.md`). In the Java extension: `./mvnw verify` on the oldest and latest
+  (run in the PHP image, see `CLAUDE.md`). In the Java extension: `./mvnw verify` (tests plus the gates: Spotless, SpotBugs, JaCoCo floor, enforcer) on the oldest and latest
   supported Keycloak (`make test REPO=standalone-keycloak-password-hashprovider-extension`).
 - Docs touched by the change updated (flashlight rule); no other docs rewritten.
 - PR description links the task, ADRs and TDD section; ends with the attribution line.
