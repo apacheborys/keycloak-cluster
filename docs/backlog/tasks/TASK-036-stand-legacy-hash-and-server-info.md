@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress — extension PR #5 and the stand PR wait for the owner; then release 0.1.0 and pin it |
+| Status | In review — extension PR #5 merged, 0.1.0 released (PR #6, tag `v0.1.0`); stand PR #31 pinned to it |
 | Epic | EPIC-005 |
 | Repo | extension, keycloak-cluster |
 | Depends on | TASK-035 |

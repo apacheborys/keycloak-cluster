@@ -14,7 +14,7 @@ export SYMFONY8_PORT
 # Legacy password hash provider (ADR 0011): a pinned release, checked against a checksum kept here, never one
 # downloaded next to the jar. `make extension-local` builds EXTENSION_SRC instead, for unreleased changes.
 EXTENSION_VERSION ?= 0.1.0
-EXTENSION_SHA256 ?=
+EXTENSION_SHA256 ?= 819b720bc6c33127cf95935ba56ad57dd8f603ac81352098ce7eacc432259c6b
 EXTENSION_SRC ?= ../standalone-keycloak-password-hashprovider-extension
 EXTENSION_URL = https://github.com/apacheborys/keycloak-legacy-password-hash-provider-extension/releases/download/v$(EXTENSION_VERSION)/keycloak-legacy-hash-$(EXTENSION_VERSION).jar
 EXTENSION_JAR = extensions/keycloak-legacy-hash.jar
