@@ -79,7 +79,7 @@ replaced `?AttributeRequiredDto $required` + `bool $reconcileRequired` with one 
 
 ## Step 2 — stand hardening, CI, Packagist, commit
 
-In progress as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-ci.md) (2026-12-25).
+Done as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-ci.md), closed by the owner 2026-12-25. Two items stay open below, both deferred with a reason.
 
 - [x] `bootstrap-keycloak.sh`: set flow flags (`standardFlowEnabled`, etc.) only on create,
       never overwrite an existing client's flows; only secret/service-account are reconciled.
@@ -120,9 +120,19 @@ In progress as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-c
   - client CHANGELOG: the admin-only edit applies to every attribute ensured through the service;
   - stand: `JWT policy demo` 24/24 over 3 forced rebuilds, not reproduced; now a watch in the trigger list;
   - stand: Xdebug on PHP 8.6 rechecked 2026-12-25 (no stable release); now a trigger in the trigger list.
-- [ ] Branch + PR(s); merge after review.
+- [x] Branch + PR(s); merge after review.
 
 ## Step 3a — rewrite the legacy password hash provider
+
+In progress as M4: [EPIC-005](backlog/epics/EPIC-005-legacy-password-hash-provider.md) (2026-12-25).
+[ADR 0011](architecture/adr/0011-verify-only-legacy-hash-providers.md) is Proposed; the design is
+[TDD-003](architecture/tdd/TDD-003-legacy-hash-provider.md). TDD-003 replaces the design below where they
+differ. Corrections from the facts checked on 2026-12-25:
+- Symfony's message-digest and PBKDF2 hashers still exist in Symfony 7.4 and 8, not only in Symfony ≤ 4.
+- PBKDF2 runs on BouncyCastle's `PKCS5S2ParametersGenerator`, because JCA's `PBEKeySpec` rejects an empty salt.
+- Keycloak 26.8 re-hashes a legacy credential at the first login even without a password policy.
+- `secretData.salt` is base64, so the client must encode it.
+- TYPO3's pre-hash is dropped (ADR 0011 rule 4, for the owner to confirm).
 
 **Current state.** Fork of inventage (TYPO3 bcrypt pre-hash + Spring Security crypto +
 shaded BouncyCastle). Issues: id `argon2` is shadowed by Keycloak's built-in provider
@@ -142,7 +152,7 @@ passwords; non-constant-time MD5 compare; no Symfony legacy hashers; no cost lim
   |----|--------|----------------|
   | `php-argon2` | PHC `$argon2i$` / `$argon2id$` | PHP `password_hash`, Symfony native/sodium, Laravel argon |
   | `php-bcrypt` | `$2y$` / `$2a$` / `$2b$` | PHP `password_hash`, Symfony auto, Laravel, Yii |
-  | `symfony-message-digest` | base64/hex digest of `pass{salt}`, N iterations | Symfony ≤ 4 legacy encoders |
+  | `symfony-message-digest` | base64/hex digest of `pass{salt}`, N iterations | Symfony `MessageDigestPasswordHasher` (still in 7.4/8) |
   | `symfony-pbkdf2` | PBKDF2 (sha512 default, iterations, key length) + salt | Symfony `Pbkdf2PasswordHasher` |
   | `md5` | 32 hex, unsalted | legacy |
 
@@ -583,6 +593,33 @@ Milestones (target versions; flashlight: names and order only, no dates):
 - Owner approved: client #39 and stand #26 merged (TASK-030 done); bundle #22 merged and 0.4.2 released. Both
   stand apps on 0.4.2; from a fresh clone `make demo`, `make demo-sf8` green and `make e2e` 46/46.
 
+### 2026-12-25 — EPIC-004 closed; step 3a design set (TASK-033)
+
+- The owner closed EPIC-004 and started step 3a. TASK-032 is Done.
+- Spike on the stand (Keycloak 26.8.4):
+  - BouncyCastle 1.86 ships with Keycloak;
+  - an `md5` credential was re-hashed to Keycloak's `argon2` at the first login, with no password policy;
+  - `additionalParameters` is a map of string lists.
+- Written: ADR 0011 (Proposed), TDD-003 (Draft), EPIC-005, TASK-033; glossary terms.
+- Owner decisions open:
+  - ADR 0011 as a whole;
+  - dropping TYPO3's pre-hash;
+  - the Maven coordinates;
+  - deferring the argon2 concurrency cap.
+- 5-role review:
+  - Prototyper: three assumptions are not yet proven. TASK-034 checks them first (TDD-003 §9):
+    - the shape of Symfony's hasher map;
+    - BouncyCastle bcrypt with `$2y$` and with passwords over 72 bytes;
+    - the re-hash on 26.0.x.
+  - Builder: fixed:
+    - the bcrypt cost has a lower bound;
+    - the over-limit stand case uses a hand-written hash, so the stand never computes a 1 GiB argon2.
+  - Sweeper: no shading; AutoService dropped; one verifier per format. Nothing more to remove at the design stage.
+  - Grower: operators cannot see how many users still have a legacy hash. Deferred to step 3b, where the migration
+    report lives (backlog item below).
+  - Maintainer: fixed: the stand checks the jar against a SHA-256 committed in the stand, not against one downloaded
+    with the jar. Many argon2 verifications at once can strain Keycloak's heap; deferred (backlog item below).
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
@@ -627,6 +664,11 @@ Milestones (target versions; flashlight: names and order only, no dates):
   - Consumers: step 3b (migration links or skips users by this key), step 4 (events are mapped to
     local users by it), step 5 (several frameworks and services share one realm), and the
     bundle's create/update paths (create-or-link instead of failing on a duplicate).
+- [ ] Extension: cap the number of argon2 verifications running at once (TDD-003, open question 2). Deferred
+      2026-12-25: the limits bound the cost of one login; revisit when a load test or a real cut-over shows heap
+      pressure.
+- [ ] Step 3b: report how many users still have a legacy credential (by algorithm id), so operators know when the
+      migration is complete and when to expire the remaining hashes (TASK-033 review).
 - Trigger-based deferrals, picked up only when the trigger happens:
   - client `AttributeDto`: fold `withRequired()` / `withPermissions()` into a private `copy()` when
     a third such wither appears (TASK-002);

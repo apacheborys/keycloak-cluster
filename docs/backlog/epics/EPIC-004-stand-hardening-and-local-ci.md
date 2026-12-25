@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress — scope from roadmap step 2; owner go-ahead 2026-12-25 |
+| Status | Done 2026-12-25 — closed by the owner. Packagist (TASK-028) and the `stand.yml` workflow stay in the roadmap |
 | Roadmap | Step 2 / milestone M3 |
 | Decision | [ADR 0009](../../architecture/adr/0009-demo-realm-and-least-privilege-service-account.md) (Accepted): demo realm and least-privilege service account |
 | Repos | keycloak-cluster; keycloak-php-client, symfony-keycloak-bundle (small changes) |
@@ -51,7 +51,7 @@ provider (step 3a).
 | TASK-028 Packagist; drop the `vcs` repositories | cluster | Dropped from EPIC-004 (owner, 2026-12-25: publish when the libraries are ready) | — |
 | [TASK-029](../tasks/TASK-029-readme-quickstart-first.md) README quickstart first | cluster, client, bundle | Done | 022 |
 | [TASK-030](../tasks/TASK-030-step1-carry-overs.md) Step 1 carry-overs | client, cluster | Done | — |
-| [TASK-032](../tasks/TASK-032-symfony-8.md) Symfony 8 support; Symfony 8 app on the stand (ADR 0010) | bundle, cluster | In review | 029 |
+| [TASK-032](../tasks/TASK-032-symfony-8.md) Symfony 8 support; Symfony 8 app on the stand (ADR 0010) | bundle, cluster | Done | 029 |
 | [TASK-031](../tasks/TASK-031-failed-explicit-refresh-does-not-hold-interval.md) Client 0.3.1: a failed explicit refresh does not hold the interval (ADR 0008 Addendum 2) | client, cluster | Done | 025 |
 
 Task files for 024–030 are written when each task starts (flashlight rule).
