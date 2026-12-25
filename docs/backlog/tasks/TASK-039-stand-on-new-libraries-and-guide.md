@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — stand PR (branch `feat/task-039-stand-on-new-libraries`) |
+| Status | Done 2026-12-25 — stand PR #34 merged |
 | Epic | EPIC-005 |
 | Repo | keycloak-cluster |
 | Depends on | TASK-036, TASK-038 |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — all tasks delivered; closing waits for the owner (epic review below) |
+| Status | Done — closed by the owner 2026-12-25 (milestone M4) |
 | Roadmap | Step 3a / milestone M4 |
 | Decision | [ADR 0011](../../architecture/adr/0011-verify-only-legacy-hash-providers.md) (Accepted) |
 | Design | [TDD-003](../../architecture/tdd/TDD-003-legacy-hash-provider.md) (Accepted) |
@@ -60,7 +60,7 @@ Out (flashlight):
 | [TASK-036](../tasks/TASK-036-stand-legacy-hash-and-server-info.md) Admin console info and self-test (ADR 0011 Addendum 1); stand checks per id and alias; release extension 0.1.0; the stand downloads the pinned jar | cluster, extension | Done | 035 |
 | [TASK-037](../tasks/TASK-037-client-legacy-hash-ids.md) Client: new `HashAlgorithm` cases, `PasswordDto` named constructors and parameters, base64 salt; release 0.5.0 | client | Done | 033 |
 | [TASK-038](../tasks/TASK-038-bundle-password-hash-exporter.md) Bundle: `PasswordHashExporter` from the Symfony hasher map; release 0.5.0 | bundle | Done | 037 |
-| [TASK-039](../tasks/TASK-039-stand-on-new-libraries-and-guide.md) Stand flows on client 0.5 and bundle 0.5; migration guide; epic review | cluster | In review | 036, 038 |
+| [TASK-039](../tasks/TASK-039-stand-on-new-libraries-and-guide.md) Stand flows on client 0.5 and bundle 0.5; migration guide; epic review | cluster | Done | 036, 038 |
 
 All task files exist are written when each task starts (flashlight rule).
 
