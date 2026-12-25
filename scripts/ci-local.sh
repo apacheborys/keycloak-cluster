@@ -107,10 +107,15 @@ if composer run-script --list 2>/dev/null | grep -q "test:coverage"; then
     step "coverage floor: skipped, no pcov on this PHP"
   fi
 fi
+# Mutation testing (TASK-044) once, on the first lane, as ci.yml runs it once.
+if [ "$RUN_MUTATION" = 1 ] && composer run-script --list 2>/dev/null | grep -q "test:mutation"; then
+  step "mutation testing"; composer test:mutation
+fi
 '
 
 declare -a results=()
 status=0
+run_mutation=1
 for version in $versions; do
     image="$(image_for "$version")"
     for symfony in ${symfony_versions:-default}; do
@@ -118,12 +123,14 @@ for version in $versions; do
         lane="PHP $version${symfony:+, Symfony $symfony}"
         echo "=== $lane: $(basename "$repo")"
         if working_tree_tar | docker run --rm -i -e COMPOSER_HOME=/composer -e SYMFONY_PIN="$symfony" \
+            -e RUN_MUTATION="$run_mutation" \
             -v keycloak-ci-composer-cache:/composer "$image" sh -c "$steps"; then
             results+=("$lane: OK")
         else
             results+=("$lane: FAILED")
             status=1
         fi
+        run_mutation=0
     done
 done
 
