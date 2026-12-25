@@ -580,6 +580,8 @@ Milestones (target versions; flashlight: names and order only, no dates):
   (6 lanes, green). Proposed release 0.4.2: nothing breaks for 7.4 users.
 - Stand: the copied flows passed on Symfony 8.2 unchanged (`monolog-bundle` ^4 was the only dependency change).
   Found: recreating Postgres cuts Keycloak's connections (500); the compose change that caused it was removed.
+- Owner approved: client #39 and stand #26 merged (TASK-030 done); bundle #22 merged and 0.4.2 released. Both
+  stand apps on 0.4.2; from a fresh clone `make demo`, `make demo-sf8` green and `make e2e` 46/46.
 
 ## Hardening backlog
 

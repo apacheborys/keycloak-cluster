@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress — bundle PR pending owner approval and release (proposed 0.4.2) |
+| Status | In review — bundle 0.4.2 released (PRs #22, #23); stand PR #27 |
 | Epic | EPIC-004 |
 | Repo | symfony-keycloak-bundle, keycloak-cluster |
 | Depends on | TASK-029 (finding) |
@@ -48,7 +48,11 @@ Stand:
 | `make up-sf8 suite-sf8` on the main stand, bundle branch installed via a path repository | advanced suite green, all flows |
 | Container deprecations, both apps | none left from Doctrine (only the `intl` hint) |
 
-To do after the bundle release: the `symfony8` lock from the released bundle, `make demo-sf8` from a fresh clone,
-`make demo` and `make e2e` unchanged.
+| Bundle 0.4.2 release (release PR #23), local CI 6/6 | released 2026-12-25 |
+| Fresh `git clone` of the stand branch, `COMPOSE_PROJECT_NAME=kc-sf8`: `make demo`, `make demo-sf8`, `make e2e` | green, green, 46/46 |
 
 ## Result
+
+- Bundle 0.4.2 supports Symfony 7.4 and 8; both stand apps run on it (`symfony/` on `^0.4.2`, `symfony8/` locked on
+  0.4.2).
+- `make demo-sf8` runs the full advanced suite on Symfony 8.2 from a fresh clone.
