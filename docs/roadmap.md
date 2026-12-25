@@ -692,6 +692,19 @@ Milestones (target versions; flashlight: names and order only, no dates):
   corrected.
 - Waiting for the owner: the client PR and release 0.5.0.
 
+### 2026-12-25 — TASK-037 done, TASK-038: bundle PasswordHashExporter
+
+- The owner approved: client PR #40 and stand PR #32 merged, client 0.5.0 released; TASK-037 is Done.
+- Bundle branch `feat/task-038-password-hash-exporter`: `PasswordHashExporter` with `PasswordHasherMapPass`, which
+  reads SecurityBundle's resolved hasher map.
+- TDD-003 §4.7 is widened, for the owner to review. The exporter also follows `migrate_from` sources and the PBKDF2
+  and SHA-512 fallbacks Symfony adds to native hashers. Ambiguity is settled by output length; when it cannot be, the
+  exporter throws.
+- Integration tests run against a real SecurityBundle on Symfony 7.4 and 8.2. Each export is checked by verifying it
+  with Symfony's own hashers. Local CI: 6 lanes green.
+- Waiting for the owner: the bundle PR and release 0.5.0. Then TASK-039: the stand moves to client 0.5 and bundle 0.5,
+  plus the migration guide and the epic review.
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
