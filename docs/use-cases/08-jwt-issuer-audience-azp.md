@@ -3,7 +3,7 @@
 ## Run the demonstration
 
 ```bash
-docker compose exec -e XDEBUG_MODE=off symfony php bin/console keycloak:jwt-policy:demo
+docker compose exec symfony php bin/console keycloak:jwt-policy:demo
 # Equivalent Composer shortcut:
 docker compose exec symfony composer keycloak:jwt-policy
 ```
@@ -49,20 +49,20 @@ tokens; editing a real JWT would invalidate its signature.
 
 ```bash
 # Receiving API differs from requesting client: accepted.
-docker compose exec -e XDEBUG_MODE=off symfony php bin/console keycloak:jwt-policy:demo \
+docker compose exec symfony php bin/console keycloak:jwt-policy:demo \
   --single --audience=orders-api --azp=frontend --allow-audience=orders-api
 
 # azp is the API name, but aud targets account: rejected (exit 1).
-docker compose exec -e XDEBUG_MODE=off symfony php bin/console keycloak:jwt-policy:demo \
+docker compose exec symfony php bin/console keycloak:jwt-policy:demo \
   --audience=account --azp=orders-api --allow-audience=orders-api
 
 # Multiple token audiences and multiple allowed API audiences: accepted.
-docker compose exec -e XDEBUG_MODE=off symfony php bin/console keycloak:jwt-policy:demo \
+docker compose exec symfony php bin/console keycloak:jwt-policy:demo \
   --audience=account --audience=orders-api \
   --allow-audience=billing-api --allow-audience=orders-api
 
 # A second realm must be explicitly trusted: accepted.
-docker compose exec -e XDEBUG_MODE=off symfony php bin/console keycloak:jwt-policy:demo \
+docker compose exec symfony php bin/console keycloak:jwt-policy:demo \
   --issuer=https://jwt-demo.invalid/realms/other \
   --allow-issuer=https://jwt-demo.invalid/realms/trusted \
   --allow-issuer=https://jwt-demo.invalid/realms/other
@@ -159,11 +159,11 @@ Non-string values (except string arrays in `aud`) are omitted and described in
 accepts regular local files or stdin, with a 1 MiB limit, and rejects URL/stream wrappers.
 
 ```bash
-cat /tmp/access-token.jwt | docker compose exec -T -e XDEBUG_MODE=off symfony \
+cat /tmp/access-token.jwt | docker compose exec -T symfony \
   php bin/console keycloak:jwt-policy:demo --token-file=-
 
 # Try a different receiving API policy without changing the running firewall:
-cat /tmp/access-token.jwt | docker compose exec -T -e XDEBUG_MODE=off symfony \
+cat /tmp/access-token.jwt | docker compose exec -T symfony \
   php bin/console keycloak:jwt-policy:demo --token-file=- \
   --allow-issuer=http://localhost:8080/realms/master --allow-audience=orders-api
 ```

@@ -59,11 +59,11 @@
             "cache:clear": "symfony-cmd",
             "assets:install %PUBLIC_DIR%": "symfony-cmd"
         },
-        "keycloak:role-flow": "XDEBUG_MODE=off php bin/console keycloak:role-management:flow",
-        "keycloak:jwt-flow": "XDEBUG_MODE=off php bin/console keycloak:jwt-authorization:flow",
-        "keycloak:authenticator-failure-flow": "XDEBUG_MODE=off php bin/console keycloak:authenticator-failure:flow",
-        "keycloak:mapper-flow": "XDEBUG_MODE=off php bin/console keycloak:custom-mapper:flow",
-        "keycloak:local-id-fallback-flow": "XDEBUG_MODE=off php bin/console keycloak:local-id-fallback:flow",
+        "keycloak:role-flow": "php bin/console keycloak:role-management:flow",
+        "keycloak:jwt-flow": "php bin/console keycloak:jwt-authorization:flow",
+        "keycloak:authenticator-failure-flow": "php bin/console keycloak:authenticator-failure:flow",
+        "keycloak:mapper-flow": "php bin/console keycloak:custom-mapper:flow",
+        "keycloak:local-id-fallback-flow": "php bin/console keycloak:local-id-fallback:flow",
         "keycloak:advanced-suite": [
             "@keycloak:bootstrap",
             "@keycloak:identifier-check",
@@ -76,17 +76,17 @@
             "@keycloak:mapper-flow",
             "@keycloak:local-id-fallback-flow"
         ],
-        "keycloak:functional-suite": "XDEBUG_MODE=off php bin/console keycloak:functional-suite",
-        "keycloak:signing-keys-refresh": "XDEBUG_MODE=off php bin/console keycloak:signing-keys:refresh",
+        "keycloak:functional-suite": "php bin/console keycloak:functional-suite",
+        "keycloak:signing-keys-refresh": "php bin/console keycloak:signing-keys:refresh",
         "post-install-cmd": [
             "@auto-scripts"
         ],
         "post-update-cmd": [
             "@auto-scripts"
         ],
-        "keycloak:jwt-policy": "XDEBUG_MODE=off php bin/console keycloak:jwt-policy:demo",
-        "keycloak:bootstrap": "XDEBUG_MODE=off php bin/console keycloak:bootstrap",
-        "keycloak:identifier-check": "XDEBUG_MODE=off php bin/console keycloak:identifier-attribute:check"
+        "keycloak:jwt-policy": "php bin/console keycloak:jwt-policy:demo",
+        "keycloak:bootstrap": "php bin/console keycloak:bootstrap",
+        "keycloak:identifier-check": "php bin/console keycloak:identifier-attribute:check"
     },
     "conflict": {
         "symfony/symfony": "*"

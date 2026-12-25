@@ -63,15 +63,20 @@ Keycloak mutations. Use `--single` to try your own claim/policy values or
   - [Use Case 7: Operating Without Persisted Keycloak Id](docs/use-cases/07-local-id-fallback-without-persisted-keycloak-id.md)
 
 ## How to run
-- Requirements: Docker + Docker Compose.
-- Copy `.env.example` to `.env` and adjust credentials if needed.
-- Start: `docker compose up -d`.
+- Requirements: Docker + Docker Compose, GNU make, curl and Python 3 (for `make demo`).
+- Copy `.env.example` to `.env` and adjust credentials if needed (`make demo` creates it from the example when it is missing).
+- One command, from a fresh clone to a green stand: `make demo` (build and start, wait for both Keycloak nodes and
+  nginx, bootstrap, migrate, advanced suite, JWT policy checks). It is idempotent; run it again at any time.
+  `make help` lists all targets.
+- Start only: `docker compose up -d` (or `make up`).
 - PHP version of the `symfony` container: `SYMFONY_PHP_VERSION` (8.4 by default; 8.5 and 8.6 work), e.g. `SYMFONY_PHP_VERSION=8.6 docker compose up -d --build symfony`. On 8.6 Xdebug is a pre-release (3.6 alpha): no stable Xdebug supports 8.6 yet.
 - Prepare Keycloak once per fresh database (idempotent): `./scripts/bootstrap-keycloak.sh`
-  - sets `sslRequired=none`, creates/updates the confidential client from `KEYCLOAK_BRIDGE_CLIENT_ID` / `KEYCLOAK_BRIDGE_CLIENT_SECRET` (service account + direct access grants) and grants its service account the realm `admin` role.
-- Library CI locally (instead of GitHub Actions): `./scripts/ci-local.sh ../keycloak-php-client` or `../symfony-keycloak-bundle` runs the library's `ci.yml` steps on PHP 8.4, 8.5 and 8.6 in Docker (`PHP_VERSIONS="8.6"` to pick versions). It checks the working tree, including uncommitted files, without touching the host `vendor/`.
+  - sets `sslRequired=none`, creates the confidential client from `KEYCLOAK_BRIDGE_CLIENT_ID` / `KEYCLOAK_BRIDGE_CLIENT_SECRET` (service account + direct access grants) and grants its service account the realm `admin` role.
+  - on an existing client it resets only the secret, `enabled` and the service account; flows (standard flow, direct access grants) set by hand are kept.
+- Client e2e against the running stand: `make e2e` (`./scripts/e2e-local.sh`). It installs a copy of the client's working tree in a container, so the checkout's `vendor/` and lock file are not used.
+- Library CI locally (instead of GitHub Actions): `make test` (both libraries) or `make test REPO=keycloak-php-client`; directly: `./scripts/ci-local.sh ../keycloak-php-client` or `../symfony-keycloak-bundle` runs the library's `ci.yml` steps on PHP 8.4, 8.5 and 8.6 in Docker (`PHP_VERSIONS="8.6"` to pick versions). It checks the working tree, including uncommitted files, without touching the host `vendor/`.
 - Stop: `docker compose down`.
-- Fresh clone smoke test (single command, after the bootstrap script):
+- What the advanced suite checks (`make suite`, or after the bootstrap script):
   - `docker compose exec symfony sh -lc 'php bin/console doctrine:migrations:migrate --no-interaction && composer run keycloak:advanced-suite'`
   - the suite starts with `keycloak:bootstrap`, which ensures the `external-user-id` user-profile attribute and the `external_user_id` JWT claim mapper exist.
   - it then runs `keycloak:identifier-check` (`keycloak:identifier-attribute:check`), which fails the suite if the identifier attribute:
@@ -178,11 +183,14 @@ cluster monitor at the same time.
   - Docker entrypoint init scripts run only when the Postgres volume is initialized for the first time.
   - If you already have an existing volume, new DB/user env changes are not re-applied automatically.
   - In that case either recreate the volume (`docker compose down -v`) or create DB/user manually.
-- Why Composer scripts set `XDEBUG_MODE=off`:
-  - Flow commands are used as integration checks and should run fast/noiselessly.
-  - This suppresses repetitive Xdebug connection warnings when no IDE listener is active.
+- Why Xdebug is off by default:
+  - Flow commands are integration checks and should run fast and without noise.
+  - Xdebug stays installed; it only connects to your IDE when you turn it on (see below).
 
 ## Xdebug (VS Code)
+- Xdebug is installed but off. Turn it on for the stand with
+  `XDEBUG_MODE=debug,develop docker compose up -d symfony`; plain `docker compose up -d symfony` turns it off again.
+  For one command: `docker compose exec -e XDEBUG_MODE=debug symfony php bin/console …`.
 - Rebuild and restart the Symfony container after changes:
   - `docker compose build symfony`
   - `docker compose up -d symfony`
