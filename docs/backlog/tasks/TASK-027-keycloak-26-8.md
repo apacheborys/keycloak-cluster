@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review 2026-12-25 |
+| Status | Done 2026-12-25 — extension PR #2, client 0.4.0, bundle 0.4.1, stand PR #24 |
 | Epic | EPIC-004 |
 | Repo | keycloak-cluster, keycloak-php-client, extension |
 | Depends on | TASK-022 |
@@ -33,9 +33,10 @@
 
 The library fixes were checked by copying them into the stand's `vendor`.
 
-## Then
+## Result
 
-1. Client 0.4.0 and bundle 0.4.1 (its client constraint becomes `^0.4`) are released; the stand moves to them.
-2. Extension PR merged; the stand's JAR is that build.
-3. Merging this switches the main stand to 26.8.4. Keycloak migrates the database on start, and going back to
-   26.0.5 needs empty volumes.
+- Released: client 0.4.0, bundle 0.4.1 (client `^0.4`). The stand requires client `^0.4` and bundle `^0.4.1`; its
+  extension JAR is built from the extension's `main` after PR #2.
+- The main stand was upgraded in place from 26.0.5 to 26.8.4 (Keycloak migrated the database): `make demo` green
+  (bootstrap added `kc-admin-api`), `make e2e` 46/46.
+- Going back to 26.0.5 needs empty volumes (`KEYCLOAK_VERSION=26.0.5` with another `COMPOSE_PROJECT_NAME`).

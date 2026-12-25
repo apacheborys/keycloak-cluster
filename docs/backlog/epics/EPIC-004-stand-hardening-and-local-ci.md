@@ -47,7 +47,7 @@ provider (step 3a).
 | [TASK-024](../tasks/TASK-024-library-workflows-manual-only.md) Library workflows: manual runs only while there are no minutes | client, bundle, extension | Done | — |
 | [TASK-025](../tasks/TASK-025-demo-realm-least-privilege.md) `demo` realm and least-privilege service account (ADR 0009) | cluster | Done | 023 |
 | [TASK-026](../tasks/TASK-026-bundle-bootstrap-command.md) Bundle `keycloak:bootstrap` for all user entities | bundle, cluster | Done | 025 |
-| [TASK-027](../tasks/TASK-027-keycloak-26-8.md) Keycloak latest 26.x (26.8.4); 26.0.x as the oldest | cluster, client, extension | In review | 022 |
+| [TASK-027](../tasks/TASK-027-keycloak-26-8.md) Keycloak latest 26.x (26.8.4); 26.0.x as the oldest | cluster, client, extension | Done | 022 |
 | TASK-028 Packagist; drop the `vcs` repositories | cluster | Dropped from EPIC-004 (owner, 2026-12-25: publish when the libraries are ready) | — |
 | TASK-029 README quickstart first | cluster, client, bundle | Todo | 022 |
 | TASK-030 Step 1 carry-overs | client, cluster | Todo | — |

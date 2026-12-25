@@ -95,7 +95,7 @@ In progress as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-c
       `keycloak:bootstrap`, like the bundle's `keycloak:signing-keys:refresh`.
 - [x] Xdebug off by default (`XDEBUG_MODE=off` in compose, opt-in via env); drop the
       per-script `XDEBUG_MODE=off` prefixes.
-- [ ] Keycloak image: latest 26.x (check current release at implementation time); keep
+- [x] Keycloak image: latest 26.x (check current release at implementation time); keep
       26.0.x in CI matrix as the oldest supported.
 - [x] One command for a fresh clone: `make demo` (up → wait healthy → bootstrap → migrate →
       advanced-suite). `make test` for library suites inside the PHP image.
@@ -544,7 +544,8 @@ Milestones (target versions; flashlight: names and order only, no dates):
   fixed (TASK-027 table): extension JAR clashed with Keycloak's BouncyCastle; client rejected non-UUID `jti` and
   partial user `access`; the Admin API needs the `kc-admin-api` scope.
 - Checked: 26.8.4 on empty volumes, 26.0.5, and the 26.0.5 → 26.8.4 upgrade, each with suite and client e2e 46/46.
-- Pending owner: extension PR #2, client PR #37 (0.4.0, `getJti(): string`), then bundle 0.4.1 and this stand PR.
+- Owner approved all four steps: extension PR #2 and client PR #37 merged, client 0.4.0 and bundle 0.4.1 released,
+  stand on them. The main stand upgraded in place to 26.8.4: `make demo` green, `make e2e` 46/46. TASK-027 done.
 
 ## Hardening backlog
 
