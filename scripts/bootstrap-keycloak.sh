@@ -5,6 +5,7 @@
 #   - confidential client used by the Symfony bridge (service account + direct access grants)
 #   - least privilege: the service account holds exactly the realm-management roles in SERVICE_ACCOUNT_ROLES,
 #     never "admin" or "realm-admin"; a stand bootstrapped before ADR 0009 loses the old grant in master
+#   - Keycloak 26.8+: the client gets the default client scope kc-admin-api (Admin API audience)
 #
 # Reads KEYCLOAK_BRIDGE_* and KC_BOOTSTRAP_ADMIN_* from .env. Run from the repository root:
 #   ./scripts/bootstrap-keycloak.sh
@@ -88,6 +89,19 @@ if [ -z "$existing" ]; then
 else
   echo "Updating client $CLIENT_ID ($existing): secret and service account; flows are left as they are"
   kcadm update "clients/$existing" -r "$REALM" "${reconciled_fields[@]}"
+fi
+
+# Keycloak 26.8 accepts only Admin API tokens whose audience names the Admin API; the built-in client scope
+# `kc-admin-api` adds it. Earlier versions have no such scope and need nothing.
+admin_api_scope=$(kcadm get client-scopes -r "$REALM" --fields id,name --format csv --noquotes | tr -d '\r' \
+  | awk -F, '$2 == "kc-admin-api" { print $1 }')
+if [ -n "$admin_api_scope" ]; then
+  client_uuid=$(kcadm get clients -r "$REALM" -q clientId="$CLIENT_ID" --fields id --format csv --noquotes | head -n1 | tr -d '\r')
+  if ! kcadm get "clients/$client_uuid/default-client-scopes" -r "$REALM" --fields name --format csv --noquotes \
+      | tr -d '\r' | grep -qx kc-admin-api; then
+    echo "Adding default client scope kc-admin-api to $CLIENT_ID (Admin API audience, Keycloak 26.8+)"
+    kcadm update "clients/$client_uuid/default-client-scopes/$admin_api_scope" -r "$REALM" >/dev/null
+  fi
 fi
 
 # Reconcile the service account's realm-management roles to exactly the list above.
