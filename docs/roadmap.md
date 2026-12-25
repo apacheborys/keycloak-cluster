@@ -83,7 +83,7 @@ In progress as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-c
 
 - [x] `bootstrap-keycloak.sh`: set flow flags (`standardFlowEnabled`, etc.) only on create,
       never overwrite an existing client's flows; only secret/service-account are reconciled.
-- [ ] Move demo users out of `master` into a dedicated realm (`demo`); give the service
+- [x] Move demo users out of `master` into a dedicated realm (`demo`) — TASK-025, ADR 0009; give the service
       account least-privilege `realm-management` roles (manage-users, view-users, query-users,
       manage-realm, view-realm, manage-clients, query-clients) instead of realm `admin`.
       Update `.env.example` (issuer/realms) and docs.
@@ -502,6 +502,16 @@ Milestones (target versions; flashlight: names and order only, no dates):
 - Packagist: the owner prefers to publish when the libraries are reasonably complete. TASK-028 is out of
   EPIC-004, and the stand keeps the `vcs` repositories.
 - TASK-025 started.
+
+### 2026-12-25 — TASK-025: `demo` realm, least-privilege service account
+
+- Minimal service-account roles: `manage-users`, `manage-clients`, `manage-realm` (ADR 0009 table). Bootstrap
+  reconciles them, removes `admin` from the old `master` service account, and fails on broad roles.
+- A real fresh clone found two older defects: placeholder credentials in `.env.example`, and `symfony/.env`
+  not committed. Both fixed. It also found a client 0.3.0 defect against the bundle docs: a failed warm-up
+  blocks key fetches for 30 s. ADR 0008 Addendum 2 is Proposed; the stand refreshes the keys after bootstrap
+  meanwhile.
+- The temporary project volume `kc-clone_postgres-data` is left for the owner to remove.
 
 ## Hardening backlog
 

@@ -388,7 +388,7 @@ final class KeycloakAuthenticatorFailureFlowCommand extends Command
             'azp' => $this->keycloakClientConfig->getClientId(),
             'acr' => 1,
             'realm_access' => [
-                'roles' => ['default-roles-master', 'offline_access'],
+                'roles' => ['default-roles-' . basename((string) parse_url($issuer, PHP_URL_PATH)), 'offline_access'],
             ],
             'resource_access' => [
                 'account' => [
