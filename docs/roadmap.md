@@ -36,10 +36,10 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | H1 | Key cache hardening (owner: next milestone, 2026-12-24) — [EPIC-003](backlog/epics/EPIC-003-signing-key-cache-hardening.md) | client, bundle | 1 |
 | 2 | Stand hardening, CI, Packagist, commit | stand, client, bundle | 1 |
 | 3a | Rewrite the legacy password hash provider | extension, client, bundle | 2 |
-| 3b | Bulk user migration and a safe cut-over — [EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md) (Proposed) | bundle, client, stand | 3a |
-| H2 | Hardening from the project review — [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md) (Proposed) | bundle, client, extension, stand | — |
-| 4 | Keycloak events → PHP sync | extension, client, bundle, stand | 2 (3b helpful) |
-| 5 | Other frameworks (Laravel, Yii3, PSR-15) | new packages, stand | 1–4 |
+| Q | Quality baseline across all repositories (M5) — [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md) (In progress) | all | 3a |
+| 3b | Bulk user migration and a safe cut-over — [EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md) (Deferred: safeguards come step by step) | bundle, client, stand | 3a |
+| 4 | Keycloak events → PHP sync (M6) — [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md), [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (ADR Accepted) | new extension, client, bundle, stand | Q |
+| 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (Proposed) | new packages, stand | Q; webhooks after 4 |
 
 ---
 
@@ -185,8 +185,9 @@ passwords; non-constant-time MD5 compare; no Symfony legacy hashers; no cost lim
 
 ## Step 3b — bulk user migration command
 
-The stand proves one user at a time; real migrations need a batch tool. Planned as M5:
-[EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md) (Proposed). The project review of 2026-12-25 added
+The stand proves one user at a time; real migrations need a batch tool.
+[EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md) is deferred by the owner (2026-12-25): services
+follow the rules by discipline for now, and the libraries add the safeguards step by step. The project review of 2026-12-25 added
 the items below the original list.
 
 - [ ] Spike (Prototyper, throwaway): `POST /admin/realms/{realm}/partialImport` with
@@ -207,6 +208,11 @@ the items below the original list.
 - [ ] Legacy-credential report by algorithm id (moved here from the hardening backlog).
 
 ## Step 4 — Keycloak events → PHP sync
+
+Planned as M6: [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md). [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md)
+(Proposed) replaces the "async bounded executor" below with a transactional outbox, at the owner's request
+(2026-12-25): a dead endpoint must never slow down Keycloak. The plan below stays as history until the TDD is
+written.
 
 Goal: Symfony (and later other frameworks) can subscribe to Keycloak user changes and keep
 local user copies up to date.
@@ -231,6 +237,8 @@ local user copies up to date.
 - Delivery guarantee documented as at-least-once with idempotent handlers; reconcile closes gaps.
 
 ## Step 5 — other frameworks
+
+Planned as M7: [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (owner, 2026-12-25).
 
 - [ ] Spike Laravel directly on the client (guard + user provider + one Artisan command)
       before extracting anything.
@@ -435,13 +443,14 @@ Milestones (target versions; flashlight: names and order only, no dates):
 | M2 ✓ | H1 key cache hardening (EPIC-003, closed 2026-12-25) | client 0.3.0 (TTL/config change), bundle 0.3.0 (default cache pool); no backports (0.1 not maintained) |
 | M3 ✓ | Step 2: stand hardening, local CI (Packagist deferred by the owner); EPIC-004, closed 2026-12-25 | stand; client 0.4.0, bundle 0.4.x (Keycloak 26.8, Symfony 8) |
 | M4 ✓ | Step 3a: new hash provider; EPIC-005, closed 2026-12-25 | extension 0.1.0, client 0.5.0, bundle 0.5.0 |
-| M5 | Step 3b: bulk migration and a safe cut-over (EPIC-006) | bundle minor, client minor if the spike needs it |
-| — | H2: hardening from the project review (EPIC-007), slotted by the owner | bundle minor (TLS guard), extension patch |
-| M6 | Step 4: events | extension minor, client/bundle minor |
-| M7 | Step 5: other frameworks | core + Laravel/Yii3 packages 0.1 |
+| M5 | Quality baseline across all repositories (EPIC-007) | patch releases (tooling), minor where public API changes |
+| M6 | Step 4: webhooks through a transactional outbox (EPIC-008, ADR 0012) | new extension 0.1, client/bundle minor |
+| M7 | Step 5: Laravel and Yii3 bridges (EPIC-009) | Laravel/Yii3 packages 0.1, core 0.1 if extracted |
+| later | Step 3b: bulk migration and cut-over safeguards (EPIC-006) | bundle minor |
 
-The 2026-12-25 project review split the old M4 (3a + 3b) into M4 and M5, and moved events and frameworks to M6 and
-M7. The extension shipped as 0.1.0, not 1.0: 1.0 waits for the first real cut-over.
+The 2026-12-25 project review split the old M4 (3a + 3b). The owner then set the order: quality (M5), webhooks
+(M6), bridges (M7). Bulk migration and the cut-over safeguards come later, step by step, while services follow the
+rules by discipline. The extension shipped as 0.1.0, not 1.0: 1.0 waits for the first real cut-over.
 
 ### 2026-12-24 — ADR 0008 accepted; TDD-002 and EPIC-003 tasks (TASK-014 done)
 
@@ -769,6 +778,41 @@ Still open for the owner, unchanged:
 - old branches;
 - the identity key, which is now a prerequisite of EPIC-006.
 
+### 2026-12-25 — Java quality gates (EPIC-007 items 4 and 10)
+
+- The owner asked whether the Java repository follows the same discipline as the PHP libraries. It did not: it
+  had compiler warnings as errors and tests on two Keycloak versions, but no code style, static analysis or
+  coverage gate.
+- Extension PR #7 adds all of them to `./mvnw verify`:
+  - Spotless (google-java-format 1.28.0, AOSP style; the last release on Java 17). The code was reformatted with no
+    behavior change.
+  - SpotBugs with Find Security Bugs. Its only finding, MD5 in `Md5Verifier`, is excluded with a reason:
+    verify-only by design.
+  - JaCoCo floor of 90 % lines and 80 % branches (measured 93.8 % and 84.8 %).
+  - maven-enforcer: Java 17+, Maven 3.9+, every plugin version pinned.
+  - A reproducible build: two clean builds gave identical jar bytes.
+- Local CI is green on 26.0.5 and 26.8.4. Waiting for the owner: merge PR #7. It ships with the next extension
+  release.
+
+### 2026-12-25 — owner sets the next order: quality, webhooks, bridges
+
+- The owner on the review findings: document them, but do not go deeper now. Services act with discipline, and the
+  libraries will add the safeguards step by step. EPIC-006 is Deferred. Its findings stay documented, and
+  EPIC-007 item 10 writes the operator-facing rules.
+- The owner's focus is cleaning and the quality of the code and of the solution. EPIC-007 becomes the quality
+  baseline (M5), with the facts per repository. The PHP findings:
+  - PHPStan at level 9, not `max`; the client's tests are not analysed and one ignore is global;
+  - Rector runs only PHP sets;
+  - no coverage gate, no mutation testing, no dependency audit;
+  - the stand's scripts are not linted.
+- The owner proposed Laravel and Yii3 bridges: EPIC-009 (M7).
+- The owner raised a second Keycloak extension for webhooks: non-blocking, preferably through an outbox, so that a
+  dead service never slows down Keycloak. ADR 0012 (Proposed) chooses a transactional outbox in Keycloak's
+  database with a cluster-aware background dispatcher. It replaces the async-executor idea of the step 4 plan.
+  EPIC-008 (M6) holds the scope.
+- The owner approved ADR 0012 and the order M5 → M6 → M7, merged extension PR #7 and this docs PR, and started M5.
+  The new repositories are created when their epics start, after the owner agrees.
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
@@ -818,8 +862,8 @@ Still open for the owner, unchanged:
       pressure.
 - [ ] Step 3b: report how many users still have a legacy credential (by algorithm id), so operators know when the
       migration is complete and when to expire the remaining hashes (TASK-033 review). Now in EPIC-006.
-- [ ] H2: the project review hardening items (TLS guard, token revocation docs, FIPS, reproducible jar, dependency
-      audit, Keycloak support range, app drift check, stack page): [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md).
+- [ ] M5 quality baseline: [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md). Item 10 documents the
+      review's safeguard gaps; the code safeguards (TLS guard, coexistence rule) wait, as the owner asked.
 - [ ] Packagist (owner deferral of 2026-12-25): the review recommends revisiting after M5. With bulk migration,
       the libraries cover the core promise, and VCS installs cost every consumer GitHub API limits.
 - Trigger-based deferrals, picked up only when the trigger happens:

@@ -1,0 +1,45 @@
+# EPIC-009. Laravel and Yii3 bridges
+
+| | |
+|---|---|
+| Status | Proposed — the owner proposed it on 2026-12-25 |
+| Roadmap | Step 5 / milestone M7 |
+| Decision | to write: what moves into a shared core, and the package names (ADR when the spike is done) |
+| Repos | new `laravel-keycloak-bridge`, `yii3-keycloak-bridge`, maybe `keycloak-bridge-core`; keycloak-cluster |
+
+## Goal
+
+A Laravel or Yii3 application gets what a Symfony application gets today: JWT authentication of API requests,
+users mapped to Keycloak with their identifier, bootstrap of the user profile, and password export.
+
+## Scope
+
+In:
+- **A spike: Laravel directly on the client** (guard, user provider, one Artisan command), before extracting anything.
+  Extract a framework-agnostic core only for the code the second framework really needs. Candidates:
+  - user-entity mapping configuration;
+  - the bootstrapper;
+  - JWT request authentication;
+  - password export, from the framework's hasher configuration.
+- **`laravel-keycloak-bridge`:**
+  - a ServiceProvider and a publishable `config/keycloak.php`;
+  - a `keycloak` auth guard;
+  - Artisan commands: bootstrap, signing-keys refresh;
+  - password export from Laravel's hashing config (bcrypt and argon2 map to `php-bcrypt` and `php-argon2`);
+  - tests with Testbench.
+- **`yii3-keycloak-bridge`:** DI configuration, a `yiisoft/auth` authentication method (PSR-15), console commands,
+  PSR-14 events.
+- **A generic PSR-15 middleware** for Mezzio and Slim, if the core makes it nearly free.
+- **The stand:** a `laravel` service, and later `yii3`, that run the same flow suite.
+- **EPIC-007's quality baseline** from the first commit, with local CI lanes in `ci-local.sh`.
+
+Out:
+- Webhook receivers until EPIC-008 lands; then each bridge adds a route.
+
+## Acceptance criteria (draft)
+
+1. A Laravel app on the stand passes the same flows as the Symfony apps: JWT, identifier, bootstrap, and login after
+   password export.
+2. The same holds for a Yii3 app.
+3. No code is duplicated between the bridges for what the core covers. The Symfony bundle depends on the core only
+   if the core exists.
