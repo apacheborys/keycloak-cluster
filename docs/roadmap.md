@@ -832,7 +832,8 @@ Still open for the owner, unchanged:
   - the same quality sets in both libraries, on `src` and `tests`, applied once (refactors only);
   - seven rules skipped, each with its reason;
   - `rector/rector ^2.9`.
-- Local CI is green on 9 lanes, and the e2e passes 47/47. No release: nothing public changed.
+- Local CI is green on 9 lanes, and the e2e passes 47/47. No release: nothing public changed. Merged by the owner;
+  next: item 3 (style rules and tool versions).
 
 ## Hardening backlog
 
