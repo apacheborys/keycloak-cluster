@@ -29,7 +29,7 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
    shared and aligned:
    - PHPStan at `max` with `phpstan-strict-rules` and `phpstan-deprecation-rules`, on `src` and `tests`;
    - remove the global ignore; each remaining inline ignore gets a reason.
-2. **Rector quality sets** (`deadCode`, `codeQuality`, `typeDeclaration`, `earlyReturn`, `privatization`; the
+2. **Rector quality sets** ([TASK-041](../tasks/TASK-041-rector-quality-sets.md), done) (`deadCode`, `codeQuality`, `typeDeclaration`, `earlyReturn`, `privatization`; the
    Symfony set for the bundle) on `src` and `tests`, applied once, then enforced with `--dry-run`.
 3. **The same style rules in both libraries**, `tests` included, stricter than bare PSR-12 (PER-CS 2.0 plus a
    fixer, so the style is applied rather than only reported). Today both run phpcs PSR-12, the client on `src`
