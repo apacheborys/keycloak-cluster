@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — bundle 0.4.2 released (PRs #22, #23); stand PR #27 |
+| Status | Done 2026-12-25 — bundle 0.4.2 released (PRs #22, #23); stand PR #27 merged |
 | Epic | EPIC-004 |
 | Repo | symfony-keycloak-bundle, keycloak-cluster |
 | Depends on | TASK-029 (finding) |

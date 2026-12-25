@@ -1,0 +1,64 @@
+# EPIC-005. Legacy passwords verify in Keycloak without a reset
+
+| | |
+|---|---|
+| Status | In progress — ADR 0011 approved by the owner 2026-12-25 |
+| Roadmap | Step 3a / milestone M4 |
+| Decision | [ADR 0011](../../architecture/adr/0011-verify-only-legacy-hash-providers.md) (Accepted) |
+| Design | [TDD-003](../../architecture/tdd/TDD-003-legacy-hash-provider.md) (Accepted) |
+| Repos | extension → keycloak-php-client → symfony-keycloak-bundle → keycloak-cluster |
+
+## Goal
+
+A Symfony application moves its users to Keycloak with their existing password hashes. Users log in with their old
+password, and Keycloak quietly replaces the hash with its own.
+
+Business value: a forced password reset is the main reason a migration stalls; users churn and support tickets pile
+up. Verifying the old hashes, safely, is the core promise of the bridge.
+
+## Scope
+
+In:
+- the extension rewrite (ADR 0011);
+- test vectors from real PHP and Symfony;
+- local CI for the extension and its release to GitHub Releases;
+- the client's new algorithm cases and `PasswordDto` parameters;
+- the bundle's export from the configured Symfony hasher;
+- stand coverage of every id and alias, plus the re-hash check;
+- the extension README and the migration guide.
+
+Out (flashlight):
+- the batch migration command (step 3b);
+- TYPO3 and other non-PHP formats;
+- the argon2 concurrency cap (TDD-003, open question 2);
+- Maven Central.
+
+## Acceptance criteria
+
+1. Every id and alias in ADR 0011 verifies its vectors from real PHP and Symfony, on Keycloak 26.0.x and 26.8.x.
+2. Wrong passwords, malformed hashes, unknown parameters and over-limit hashes verify as `false`. An over-limit hash
+   logs one WARN that contains no hash material.
+3. On the stand, a user with a credential of each id and alias logs in. Afterwards the stored credential uses
+   Keycloak's default algorithm.
+4. The jar contains only the extension's own classes and its service file. It is published with a SHA-256 checksum,
+   and the stand downloads a pinned version.
+5. The bundle turns a user of a Symfony app configured with `auto`, `bcrypt`, `argon2id`, `sodium`, `pbkdf2` or
+   `sha512` into a `PasswordDto` without the application choosing an algorithm.
+6. The client and the bundle are released as minor versions, each with an upgrade note. Old `HashAlgorithm` cases
+   keep working.
+7. The extension README and the migration guide explain the ids, the aliases, the limits and the first-login
+   re-hash.
+
+## Tasks
+
+| Task | Repo | Status | Depends on |
+|------|------|--------|------------|
+| [TASK-033](../tasks/TASK-033-approve-adr-0011-and-tdd-003.md) Approve ADR 0011 and TDD-003 | cluster | Done | — |
+| TASK-034 Test vectors from real PHP and Symfony; Maven branch in `ci-local.sh` | extension, cluster | In progress | 033 |
+| TASK-035 Extension rewrite: verifiers, limits, aliases (red vectors first) | extension | Todo | 034 |
+| TASK-036 Stand on a locally built jar: suite cases per id and alias, re-hash check; release extension 0.1.0 | cluster, extension | Todo | 035 |
+| TASK-037 Client: new `HashAlgorithm` cases, `PasswordDto` parameters, base64 salt; release 0.4.0 | client | Todo | 033 |
+| TASK-038 Bundle: `PasswordHashExporter` from the Symfony hasher map; release 0.5.0 | bundle | Todo | 037 |
+| TASK-039 Stand on client 0.4 and bundle 0.5 and the downloaded jar; extension README, migration guide; epic review | cluster, extension | Todo | 036, 038 |
+
+Task files for 034–039 are written when each task starts (flashlight rule).
