@@ -520,6 +520,8 @@ Milestones (target versions; flashlight: names and order only, no dates):
   reports `failed`, so waiting processes stop, but the next request may fetch. Red test first: after a failed
   warm-up the first request inside the interval verifies, without waiting, with one fetch. Client PR #36 pending
   owner approval; the stand moves to `^0.3.1` after the release.
+- Owner approved: client PR #36 and stand PR #21 merged, client 0.3.1 tagged and released. The stand requires
+  `^0.3.1`; the failed-warm-up scenario passes, `make demo` green, `make e2e` 46/46. TASK-031 done.
 
 ## Hardening backlog
 

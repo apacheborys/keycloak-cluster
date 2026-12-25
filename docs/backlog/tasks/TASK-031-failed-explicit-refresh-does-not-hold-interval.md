@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review 2026-12-25 |
+| Status | Done 2026-12-25 — client PR #36, release 0.3.1; stand on `^0.3.1` |
 | Epic | EPIC-004 |
 | Repo | keycloak-php-client, keycloak-cluster |
 | Depends on | TASK-025 (found it), ADR 0008 Addendum 2 (accepted 2026-12-25) |
@@ -26,7 +26,11 @@ A request-path failure is unchanged: it holds the interval, which is what bounds
   fetch, and that request's attempt then holds the interval (3 calls, not 2). Red on 0.3.0.
 - `testFailedExplicitRefreshStillStopsWaitingProcessesAtOnce`: the marker is still readable and says failed.
 
-## Then
+## Result
 
-After the release the stand moves to `^0.3.1`. The suite keeps refreshing the keys right after bootstrap: that is
+- Client 0.3.1 released. The stand requires `^0.3.1`.
+- On the stand with the released 0.3.1: refresh with nginx stopped fails, nginx starts, the JWT flow passes at
+  once (on 0.3.0 it got 401). `make demo` green, `make e2e` 46/46.
+
+The stand The suite keeps refreshing the keys right after bootstrap: that is
 the order a deploy should use anyway.
