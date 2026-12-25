@@ -572,6 +572,17 @@ Milestones (target versions; flashlight: names and order only, no dates):
 - Owner, 2026-12-25: support Symfony 8, shown by a second app on the stand running the same commands on
   Symfony 8 (next task).
 
+### 2026-12-25 — TASK-032: Symfony 8 (ADR 0010)
+
+- Owner decision: a second app `symfony8/` on the stand, a full copy at first and separate code from then on;
+  run by `make demo-sf8`, not by `make demo`. Recorded as ADR 0010 (Accepted).
+- Bundle: `^7.4 || ^8.0`; `eraseCredentials()` without `#[\Override]`; PHPStan 2 / Rector 2; CI PHP × Symfony
+  (6 lanes, green). Proposed release 0.4.2: nothing breaks for 7.4 users.
+- Stand: the copied flows passed on Symfony 8.2 unchanged (`monolog-bundle` ^4 was the only dependency change).
+  Found: recreating Postgres cuts Keycloak's connections (500); the compose change that caused it was removed.
+- Owner approved: client #39 and stand #26 merged (TASK-030 done); bundle #22 merged and 0.4.2 released. Both
+  stand apps on 0.4.2; from a fresh clone `make demo`, `make demo-sf8` green and `make e2e` 46/46.
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
@@ -581,9 +592,8 @@ Milestones (target versions; flashlight: names and order only, no dates):
       `0.1` is not maintained and fixes are not backported. Revisit when the first consumer appears.
 - [ ] ADR 0007 option C: the authenticator cross-checks `sub` with the persisted Keycloak id, as
       defense in depth. Decide together with step 4, where local copies carry `keycloakId`.
-- [ ] Bundle: support Symfony 8 (TASK-029). The bundle requires `^7.4`, and a new `symfony/skeleton` installs
-      8.2, so a new project cannot install it. Widen the constraints to `^7.4 || ^8.0`, run the bundle CI on both,
-      release a minor version. Owner decides when.
+- [ ] Bundle: support Symfony 8 (TASK-029 finding). Taken up by the owner on 2026-12-25 as TASK-032 (ADR 0010):
+      bundle on `^7.4 || ^8.0`, CI on both lines, and a Symfony 8 app on the stand.
 - [ ] Decision: should non-identifier mapped attributes (for example a first name) stay user-editable?
 - [ ] Client token parsing is stricter than OIDC (TASK-027 review): `JwtPayload` requires `acr`,
       `email_verified`, `preferred_username`, `resource_access.account` and a UUID `sub`. Lightweight access tokens,

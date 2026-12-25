@@ -17,8 +17,8 @@
   - gives its service account exactly the `realm-management` roles the bridge needs (see [Permissions the bridge needs](permissions.md)), never `admin` or `realm-admin`. It fails if one of them remains. On a stand bootstrapped before ADR 0009 it removes `admin` from the old service account in `master` and keeps the old client.
   - on an existing client it resets only the secret, `enabled` and the service account; flows (standard flow, direct access grants) set by hand are kept.
 - Client e2e against the running stand: `make e2e` (`./scripts/e2e-local.sh`). It installs a copy of the client's working tree in a container, so the checkout's `vendor/` and lock file are not used.
-- Library CI locally (instead of GitHub Actions): `make test` (both libraries) or `make test REPO=keycloak-php-client`; directly: `./scripts/ci-local.sh ../keycloak-php-client` or `../symfony-keycloak-bundle` runs the library's `ci.yml` steps on PHP 8.4, 8.5 and 8.6 in Docker (`PHP_VERSIONS="8.6"` to pick versions). It checks the working tree, including uncommitted files, without touching the host `vendor/`.
-- Stop: `docker compose down`.
+- Library CI locally (instead of GitHub Actions): `make test` (both libraries) or `make test REPO=keycloak-php-client`; directly: `./scripts/ci-local.sh ../keycloak-php-client` or `../symfony-keycloak-bundle` runs the library's `ci.yml` steps in Docker on PHP 8.4, 8.5 and 8.6 (`PHP_VERSIONS="8.6"` to pick) and, for the bundle, on Symfony 7.4 and 8.2 (`SYMFONY_VERSIONS="8.2"` to pick). It checks the working tree, including uncommitted files, without touching the host `vendor/`.
+- Stop: `docker compose --profile sf8 down` (with the profile, so the Symfony 8 app stops too).
 - What `make demo` runs and checks: see [Checks and flows](checks.md#what-make-demo-checks).
 
 ## Access
@@ -31,6 +31,17 @@
 - Local SQL client examples:
   - Keycloak DB: `postgresql://keycloak:keycloak@localhost:5433/keycloak`
   - Symfony DB: `postgresql://symfony:symfony@localhost:5433/symfony`
+
+## Symfony 8 app
+
+- `./symfony8` is the same demo on Symfony 8.2: started as a copy of `./symfony`, from now on its own code (ADR 0010).
+- `make demo-sf8` brings up the stand if needed, then the `symfony8` service (compose profile `sf8`), creates its
+  database `symfony8`, runs its migrations and its advanced suite. `make up-sf8` and `make suite-sf8` do the parts.
+- http://localhost:8008 (`SYMFONY8_PORT` to change it); the endpoints and console commands are those of the 7.4
+  app, e.g. `docker compose exec symfony8 composer run keycloak:jwt-flow`.
+- Plain `docker compose up -d` and `make demo` leave it out; stop it with `docker compose --profile sf8 down` or
+  `docker compose stop symfony8`.
+- A change to a flow is made in both apps, unless a Symfony line needs it to differ.
 
 ## Symfony service
 

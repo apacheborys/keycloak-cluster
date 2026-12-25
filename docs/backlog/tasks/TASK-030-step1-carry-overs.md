@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review |
+| Status | Done 2026-12-25 — client PR #39, stand PR #26 |
 | Epic | EPIC-004 |
 | Repo | keycloak-php-client, keycloak-cluster |
 | Depends on | — |

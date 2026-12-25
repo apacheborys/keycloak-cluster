@@ -10,11 +10,16 @@
 # throwaway container; the host repository and its vendor/ are not touched. Steps mirror
 # .github/workflows/ci.yml of the libraries: composer install, consumer install (when
 # .github/consumer exists), phpcs, phpstan, rector (dry-run), phpunit with deprecations.
+# If ci.yml has a `symfony: ['7.4', '8.2']` matrix, every PHP version runs once per Symfony line, with every
+# symfony/* constraint of composer.json pinned to it (SYMFONY_VERSIONS="8.2" to pick lines).
 set -euo pipefail
 
 repo="${1:?usage: $0 <path-to-library> }"
 repo="$(cd "$repo" && pwd)"
 versions="${PHP_VERSIONS:-8.4 8.5 8.6}"
+workflow="$repo/.github/workflows/ci.yml"
+symfony_matrix="$(sed -nE "s/^ *symfony: *\[(.*)\].*/\1/p" "$workflow" 2>/dev/null | tr -d "'" | tr ',' ' ' | head -n1 || true)"
+symfony_versions="${SYMFONY_VERSIONS:-$symfony_matrix}"
 
 image_for() {
     local version="$1" image="keycloak-ci-php:$1"
@@ -48,6 +53,10 @@ step() { printf "\n--- %s\n" "$1"; }
 for f in composer.json .github/consumer/composer.json; do
   [ -f "$f" ] && sed -i "s/\"type\": *\"vcs\",/\"type\": \"vcs\", \"no-api\": true,/" "$f"
 done
+if [ -n "$SYMFONY_PIN" ]; then
+  step "pin Symfony $SYMFONY_PIN"
+  sed -i -E "s#\"(symfony/[a-z-]+)\": \"[^\"]+\"#\"\\1\": \"$SYMFONY_PIN.*\"#" composer.json
+fi
 step "composer install";  composer install --no-interaction --prefer-dist --no-progress -q
 if [ -f .github/consumer/composer.json ]; then
   step "install as a dependency"
@@ -63,14 +72,18 @@ declare -a results=()
 status=0
 for version in $versions; do
     image="$(image_for "$version")"
-    echo "=== PHP $version: $(basename "$repo")"
-    if working_tree_tar | docker run --rm -i -e COMPOSER_HOME=/composer \
-        -v keycloak-ci-composer-cache:/composer "$image" sh -c "$steps"; then
-        results+=("PHP $version: OK")
-    else
-        results+=("PHP $version: FAILED")
-        status=1
-    fi
+    for symfony in ${symfony_versions:-default}; do
+        [ "$symfony" = default ] && symfony=""
+        lane="PHP $version${symfony:+, Symfony $symfony}"
+        echo "=== $lane: $(basename "$repo")"
+        if working_tree_tar | docker run --rm -i -e COMPOSER_HOME=/composer -e SYMFONY_PIN="$symfony" \
+            -v keycloak-ci-composer-cache:/composer "$image" sh -c "$steps"; then
+            results+=("$lane: OK")
+        else
+            results+=("$lane: FAILED")
+            status=1
+        fi
+    done
 done
 
 printf '\n=== %s\n' "$(basename "$repo")"

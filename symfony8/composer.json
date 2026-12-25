@@ -1,0 +1,112 @@
+{
+    "type": "project",
+    "license": "proprietary",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require": {
+        "php": "^8.4",
+        "ext-ctype": "*",
+        "ext-iconv": "*",
+        "ext-openssl": "*",
+        "apacheborys/keycloak-php-client": "^0.4",
+        "apacheborys/symfony-keycloak-bundle": "^0.4.2",
+        "doctrine/doctrine-bundle": "^3.4.2",
+        "doctrine/doctrine-migrations-bundle": "^4.0.1",
+        "doctrine/orm": "^3.8",
+        "nyholm/psr7": "^1.8.3",
+        "symfony/console": "8.2.*",
+        "symfony/dotenv": "8.2.*",
+        "symfony/flex": "^2.12",
+        "symfony/framework-bundle": "8.2.*",
+        "symfony/http-client": "8.2.*",
+        "symfony/monolog-bundle": "^4.1",
+        "symfony/runtime": "8.2.*",
+        "symfony/security-bundle": "8.2.*",
+        "symfony/validator": "8.2.*",
+        "symfony/yaml": "8.2.*"
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": true,
+            "symfony/flex": true,
+            "symfony/runtime": true
+        },
+        "bump-after-update": true,
+        "sort-packages": true
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "App\\Tests\\": "tests/"
+        }
+    },
+    "replace": {
+        "symfony/polyfill-ctype": "*",
+        "symfony/polyfill-iconv": "*",
+        "symfony/polyfill-php72": "*",
+        "symfony/polyfill-php73": "*",
+        "symfony/polyfill-php74": "*",
+        "symfony/polyfill-php80": "*",
+        "symfony/polyfill-php81": "*",
+        "symfony/polyfill-php82": "*"
+    },
+    "scripts": {
+        "auto-scripts": {
+            "cache:clear": "symfony-cmd",
+            "assets:install %PUBLIC_DIR%": "symfony-cmd"
+        },
+        "keycloak:role-flow": "php bin/console keycloak:role-management:flow",
+        "keycloak:jwt-flow": "php bin/console keycloak:jwt-authorization:flow",
+        "keycloak:authenticator-failure-flow": "php bin/console keycloak:authenticator-failure:flow",
+        "keycloak:mapper-flow": "php bin/console keycloak:custom-mapper:flow",
+        "keycloak:local-id-fallback-flow": "php bin/console keycloak:local-id-fallback:flow",
+        "keycloak:advanced-suite": [
+            "@keycloak:bootstrap",
+            "@keycloak:signing-keys-refresh",
+            "@keycloak:identifier-check",
+            "@keycloak:jwt-policy",
+            "@keycloak:functional-suite",
+            "@keycloak:role-flow",
+            "@keycloak:jwt-flow",
+            "@keycloak:authenticator-failure-flow",
+            "@keycloak:mapper-flow",
+            "@keycloak:local-id-fallback-flow"
+        ],
+        "keycloak:functional-suite": "php bin/console keycloak:functional-suite",
+        "keycloak:signing-keys-refresh": "php bin/console keycloak:signing-keys:refresh",
+        "post-install-cmd": [
+            "@auto-scripts"
+        ],
+        "post-update-cmd": [
+            "@auto-scripts"
+        ],
+        "keycloak:jwt-policy": "php bin/console keycloak:jwt-policy:demo",
+        "keycloak:bootstrap": "php bin/console keycloak:bootstrap",
+        "keycloak:identifier-check": "php bin/console keycloak:identifier-attribute:check"
+    },
+    "conflict": {
+        "symfony/symfony": "*"
+    },
+    "extra": {
+        "symfony": {
+            "allow-contrib": false,
+            "require": "8.2.*"
+        }
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "no-api": true,
+            "url": "https://github.com/apacheborys/keycloak-php-client"
+        },
+        {
+            "type": "vcs",
+            "no-api": true,
+            "url": "https://github.com/apacheborys/symfony-keycloak-bundle"
+        }
+    ]
+}

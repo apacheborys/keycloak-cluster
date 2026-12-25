@@ -9,8 +9,10 @@ LIBRARIES ?= keycloak-php-client symfony-keycloak-bundle
 REPO ?=
 CLIENT ?=
 WAIT_SECONDS ?= 300
+SYMFONY8_PORT ?= 8008
+export SYMFONY8_PORT
 
-.PHONY: help demo up wait bootstrap migrate suite jwt-policy test e2e
+.PHONY: help demo up wait bootstrap migrate suite jwt-policy test e2e demo-sf8 up-sf8 suite-sf8
 
 help: ## List the targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{ printf "  make %-12s %s\n", $$1, $$2 }'
@@ -52,6 +54,25 @@ jwt-policy: ## JWT issuer/audience policy checks in isolation (Python unittest)
 
 test: ## Library CI locally on PHP 8.4/8.5/8.6 (REPO=<name> for one library)
 	@for repo in $(or $(REPO),$(LIBRARIES)); do ./scripts/ci-local.sh "../$$repo" || exit 1; done
+
+demo-sf8: .env up wait bootstrap up-sf8 suite-sf8 ## The same demo on the Symfony 8 app (./symfony8, port 8008 or SYMFONY8_PORT; ADR 0010)
+	@echo "Symfony 8 demo is green."
+
+up-sf8: .env ## Build and start the Symfony 8 app, create its database, run its migrations
+	docker compose --profile sf8 up -d --build symfony8
+	@# The init script runs only on a new Postgres volume; it is idempotent, so run it for older volumes too.
+	docker compose exec -T postgres bash /docker-entrypoint-initdb.d/02-symfony-db.sh
+	@# The container installs vendor/ on first start, then serves on $(SYMFONY8_PORT).
+	@deadline=$$(( $$(date +%s) + $(WAIT_SECONDS) )); \
+	until curl -s -o /dev/null http://localhost:$(SYMFONY8_PORT)/; do \
+	  (( $$(date +%s) < deadline )) || { echo "timeout waiting for the Symfony 8 app" >&2; exit 1; }; \
+	  sleep 3; \
+	done; echo "ready: http://localhost:$(SYMFONY8_PORT)"
+	docker compose exec -T symfony8 php bin/console doctrine:migrations:migrate --no-interaction
+
+suite-sf8: ## Advanced suite on the Symfony 8 app
+	docker compose exec -T symfony8 php bin/console cache:pool:clear cache.app --quiet
+	docker compose exec -T symfony8 composer run keycloak:advanced-suite
 
 e2e: ## Client e2e against the running stand (CLIENT=<path>, default ../keycloak-php-client)
 	./scripts/e2e-local.sh $(CLIENT)
