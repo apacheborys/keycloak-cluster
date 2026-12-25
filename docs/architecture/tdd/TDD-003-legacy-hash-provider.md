@@ -255,6 +255,20 @@ the first differing byte.
   example `m=1048576`): the verifier rejects it before any work, so the stand never computes a 1 GiB argon2. The jar is the same for both stand
   apps, so `make demo-sf8` runs the suite as it is.
 
+### 4.9 Admin console (ADR 0011 Addendum 1)
+
+- `LegacyHashProviderFactory` implements `ServerInfoAwareProviderFactory`. `getOperationalInfo()` returns `version`
+  (read from a filtered `version.properties`), `self-test`, `mode`, `alias-of` (aliases only) and every limit
+  option with its value.
+- `SelfTest` holds one known hash per canonical id, made by PHP 8.4 and Symfony 8.2 (password
+  `legacy-hash self-test`).
+  - `postInit` runs it once per canonical id. It checks that the known password verifies and a wrong one does not,
+    with the default limits.
+  - A failure is logged as ERROR and shown as `FAILED: <reason>`. A `LinkageError`, such as a BouncyCastle class
+    missing in some Keycloak, counts as a failure too.
+- Keycloak exposes the same data at `GET /admin/serverinfo` (`providers.password-hashing.providers.<id>.operationalInfo`);
+  the stand checks it there.
+
 ## 5. Test plan (test pyramid)
 
 | Level | What | Where |
@@ -264,7 +278,8 @@ the first differing byte.
 | Unit (PHP) | `PasswordDto` named constructors and validation; credential JSON shape (list values, base64 salt) | client |
 | Unit (PHP) | exporter resolution per hasher config; the compiler pass reads the map on Symfony 7.4 and 8.2 | bundle, both CI lanes |
 | e2e | a salted message-digest credential round-trips through the admin API and logs in | client e2e against the stand (`make e2e`) |
-| Stand | every id and alias logs in and is re-hashed; the over-limit hash is rejected | `make demo`, `make demo-sf8` |
+| Unit (Java) | operational info per id: version, self-test OK, alias-of, limits; the self-test ignores strict operator limits | extension |
+| Stand | every id and alias logs in and is re-hashed; rejections stay; `/admin/serverinfo` reports self-test OK per id | `make legacy-hash` (part of `make demo`) |
 
 Red first: the vector tests are written before the verifiers. The stand cases for `php-argon2` and
 `symfony-message-digest` fail against the 0.0.1 jar.

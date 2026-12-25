@@ -63,8 +63,17 @@
 
 ## Extensions
 
-- Place your JARs/extension folders into `extensions/` (mounted to `/opt/keycloak/providers` on both nodes).
-- After changing `extensions/`: `docker compose restart keycloak-1 keycloak-2`.
+- `extensions/` is mounted to `/opt/keycloak/providers` on both nodes. After changing it, run
+  `docker compose restart keycloak-1 keycloak-2`.
+- The legacy password hash provider is not committed. `make up` (and so `make demo`) runs `make extension`. That
+  downloads the pinned release `EXTENSION_VERSION` and checks it against `EXTENSION_SHA256`; both are set in the
+  Makefile.
+- `make extension-local` builds the provider from the sibling checkout `EXTENSION_SRC` instead, installs it and
+  restarts Keycloak. It leaves `extensions/.local-build` behind, so that `make extension` keeps the local jar; delete
+  the file to return to the release.
+- To see that the provider is installed and working, open the admin console and go to
+  **Server info → Provider info → password-hashing → Show more**. Each of its ids shows a version, `self-test: OK`
+  and its limits.
 
 ## Cluster notes
 

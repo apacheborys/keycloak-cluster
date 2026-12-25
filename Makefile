@@ -11,20 +11,27 @@ CLIENT ?=
 WAIT_SECONDS ?= 300
 SYMFONY8_PORT ?= 8008
 export SYMFONY8_PORT
+# Legacy password hash provider (ADR 0011): a pinned release, checked against a checksum kept here, never one
+# downloaded next to the jar. `make extension-local` builds EXTENSION_SRC instead, for unreleased changes.
+EXTENSION_VERSION ?= 0.1.0
+EXTENSION_SHA256 ?= 819b720bc6c33127cf95935ba56ad57dd8f603ac81352098ce7eacc432259c6b
+EXTENSION_SRC ?= ../standalone-keycloak-password-hashprovider-extension
+EXTENSION_URL = https://github.com/apacheborys/keycloak-legacy-password-hash-provider-extension/releases/download/v$(EXTENSION_VERSION)/keycloak-legacy-hash-$(EXTENSION_VERSION).jar
+EXTENSION_JAR = extensions/keycloak-legacy-hash.jar
 
-.PHONY: help demo up wait bootstrap migrate suite jwt-policy test e2e demo-sf8 up-sf8 suite-sf8
+.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local test e2e demo-sf8 up-sf8 suite-sf8
 
 help: ## List the targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{ printf "  make %-12s %s\n", $$1, $$2 }'
 
-demo: .env up wait bootstrap migrate suite jwt-policy ## Fresh clone to a green stand: up, wait, bootstrap, migrate, suites
+demo: .env up wait bootstrap migrate suite jwt-policy legacy-hash ## Fresh clone to a green stand: up, wait, bootstrap, migrate, suites
 	@echo "Demo stand is green."
 
 .env:
 	cp .env.example .env
 	@echo "Created .env from .env.example (demo credentials; edit it for anything beyond local use)."
 
-up: .env ## Build and start the stand
+up: .env extension ## Build and start the stand
 	docker compose up -d --build
 
 wait: ## Wait until both Keycloak nodes and nginx answer
@@ -51,6 +58,30 @@ suite: ## Advanced suite (bootstrap, identifier, keys, JWT policy, flows)
 
 jwt-policy: ## JWT issuer/audience policy checks in isolation (Python unittest)
 	python3 scripts/test-jwt-policy-demo.py
+
+legacy-hash: ## Legacy password hashes: every id and alias logs in and is re-hashed; admin console self-test
+	python3 scripts/test-legacy-hash.py
+
+extension: ## Get the pinned legacy-hash provider (EXTENSION_VERSION), checked against EXTENSION_SHA256
+	@rm -f extensions/extension-password-hashprovider-*.jar
+	@if [ -f extensions/.local-build ]; then \
+	  echo "extensions/: locally built provider in use (rm extensions/.local-build to return to $(EXTENSION_VERSION))"; exit 0; \
+	fi; \
+	if [ -f $(EXTENSION_JAR) ] && echo "$(EXTENSION_SHA256)  $(EXTENSION_JAR)" | shasum -a 256 -c --status; then exit 0; fi; \
+	tmp=$$(mktemp) || exit 1; \
+	curl -fsSL "$(EXTENSION_URL)" -o "$$tmp" || { rm -f "$$tmp"; echo "download failed: $(EXTENSION_URL)" >&2; exit 1; }; \
+	echo "$(EXTENSION_SHA256)  $$tmp" | shasum -a 256 -c --status \
+	  || { rm -f "$$tmp"; echo "checksum mismatch for $(EXTENSION_URL)" >&2; exit 1; }; \
+	mv "$$tmp" $(EXTENSION_JAR) && chmod 644 $(EXTENSION_JAR) && echo "extensions/: keycloak-legacy-hash $(EXTENSION_VERSION)"
+
+extension-local: ## Build the provider from EXTENSION_SRC (unreleased changes), install it, restart Keycloak
+	docker run --rm -v "$(abspath $(EXTENSION_SRC)):/w" -w /w -v keycloak-ci-m2:/root/.m2 maven:3-eclipse-temurin-17 \
+	  mvn -B -q -ntp -DskipTests package
+	@rm -f extensions/extension-password-hashprovider-*.jar
+	cp "$$(ls -t "$(EXTENSION_SRC)"/target/keycloak-legacy-hash-*.jar | head -n1)" $(EXTENSION_JAR)
+	touch extensions/.local-build
+	docker compose restart keycloak-1 keycloak-2
+	$(MAKE) wait
 
 test: ## Library CI locally: PHP 8.4/8.5/8.6, or Maven per Keycloak version for the extension (REPO=<name> for one)
 	@for repo in $(or $(REPO),$(LIBRARIES)); do ./scripts/ci-local.sh "../$$repo" || exit 1; done

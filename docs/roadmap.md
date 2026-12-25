@@ -178,6 +178,8 @@ passwords; non-constant-time MD5 compare; no Symfony legacy hashers; no cost lim
 - [ ] Bundle: map the app's configured Symfony password hasher to a Keycloak algorithm id
       automatically (no manual algorithm choice for the common case).
 - [ ] Stand: functional suite covers all ids + aliases + "rehash after first login" check.
+      TASK-036: `make legacy-hash` (58 cases through the admin API); PHP flows on client 0.4 / bundle 0.5 in TASK-039.
+- [ ] Admin console shows each id's version, self-test and limits (owner request, ADR 0011 Addendum 1; TASK-036).
 - [ ] Docs: rewrite README of the extension; migration guide for old ids.
 
 ## Step 3b — bulk user migration command
@@ -659,6 +661,19 @@ Milestones (target versions; flashlight: names and order only, no dates):
   - Grower: the README now states ids, parameters, limits and the first-login re-hash; the migration guide follows
     in TASK-039.
   - Prototyper: nothing.
+
+### 2026-12-25 — TASK-036: admin console info, stand checks per id
+
+- Owner approved; extension PR #4 and stand PR #30 merged; TASK-035 Done.
+- Owner request: a modest UI in Keycloak that shows the provider is installed and working. The owner chose Server
+  info + self-test over a realm status page or a verify form (ADR 0011 Addendum 1).
+- Extension PR #5: operational info per id and a startup self-test; 130 tests green on 26.0.5 and 26.8.4; checked
+  in the admin console of both.
+- Stand:
+  - `make legacy-hash` runs 58 cases plus the server-info check, green; it is red with the 0.0.1 jar;
+  - `make extension` downloads a pinned, checksummed jar, and `make extension-local` builds the sibling checkout;
+  - the committed jar is gone.
+- Waiting for the owner: merge PR #5, then release 0.1.0; the stand PR is finished with the checksum after that.
 
 ## Hardening backlog
 

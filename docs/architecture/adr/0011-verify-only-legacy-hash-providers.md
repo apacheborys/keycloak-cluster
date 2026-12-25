@@ -112,6 +112,30 @@ exhaust Keycloak.
 - Manual: the reviewer checks that the extension's jar contains only `io/github/apacheborys/**` and
   `META-INF/**`, on every release.
 
+## Addendum 1 (2026-12-25): the admin console shows that the providers work
+
+Accepted by the owner on 2026-12-25. The owner asked for a modest UI in Keycloak that shows the extension is
+installed and working, and chose the smallest option.
+
+9. **Server info.** Each factory implements `ServerInfoAwareProviderFactory`. Under **Server info → Provider info
+   → password-hashing**, the admin console shows for each id:
+   - its version;
+   - its self-test result;
+   - its mode (verify-only);
+   - its canonical id, for an alias;
+   - the limits in force.
+10. **Self-test at startup.** Each algorithm verifies a known password, made by real PHP and Symfony, and rejects a
+    wrong one. A failure is logged as ERROR and shown as `FAILED: <reason>`. The self-test uses the default limits,
+    because it checks the algorithm in this Keycloak (its BouncyCastle, its JCA), not the operator's configuration.
+
+Rejected options:
+- **A realm status page** (users still on each legacy algorithm). It needs a new admin endpoint. The count of legacy
+  credentials stays in the step 3b backlog.
+- **A "verify this hash" form.** It would be a password oracle.
+
+Compliance: the stand's `make legacy-hash` asserts `self-test: OK` and the version for every id through
+`/admin/serverinfo`, the data behind the admin console page.
+
 ## Notes
 
 - Author: Claude
@@ -119,4 +143,4 @@ exhaust Keycloak.
 - Approved by / date: Borys, 2026-12-25 (TYPO3 pre-hash dropped; Maven coordinates confirmed; argon2 concurrency cap deferred)
 - Related: roadmap step 3a; [TDD-003](../tdd/TDD-003-legacy-hash-provider.md);
   [EPIC-005](../../backlog/epics/EPIC-005-legacy-password-hash-provider.md); ADR 0005 (versioning), ADR 0006 (e2e)
-- Last modified: 2026-12-25
+- Last modified: 2026-12-25 (Addendum 1)
