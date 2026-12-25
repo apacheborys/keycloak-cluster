@@ -51,6 +51,6 @@ provider (step 3a).
 | TASK-028 Packagist; drop the `vcs` repositories | cluster | Dropped from EPIC-004 (owner, 2026-12-25: publish when the libraries are ready) | — |
 | TASK-029 README quickstart first | cluster, client, bundle | Todo | 022 |
 | TASK-030 Step 1 carry-overs | client, cluster | Todo | — |
-| [TASK-031](../tasks/TASK-031-failed-explicit-refresh-does-not-hold-interval.md) Client 0.3.1: a failed explicit refresh does not hold the interval (ADR 0008 Addendum 2) | client, cluster | In review | 025 |
+| [TASK-031](../tasks/TASK-031-failed-explicit-refresh-does-not-hold-interval.md) Client 0.3.1: a failed explicit refresh does not hold the interval (ADR 0008 Addendum 2) | client, cluster | Done | 025 |
 
 Task files for 024–030 are written when each task starts (flashlight rule).
