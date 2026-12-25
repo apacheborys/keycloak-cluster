@@ -11,7 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 TEST_ENV = {
     "APP_ENV": "test",
     "APP_SECRET": "jwt-policy-test-only",
-    "XDEBUG_MODE": "off",
     "DATABASE_URL": "postgresql://jwt_policy_test:no_access@127.0.0.1:1/jwt_policy_test?serverVersion=15",
     "KEYCLOAK_BASE_URL": "https://unused.invalid",
     "KEYCLOAK_BRIDGE_BASE_URL": "https://unused.invalid",

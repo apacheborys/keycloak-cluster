@@ -14,7 +14,7 @@ RUN apt-get update \
         pie install xdebug/xdebug; \
       fi \
     && { \
-        echo "xdebug.mode=debug,develop"; \
+        echo "xdebug.mode=off"; \
         echo "xdebug.start_with_request=yes"; \
         echo "xdebug.client_host=host.docker.internal"; \
         echo "xdebug.client_port=9003"; \

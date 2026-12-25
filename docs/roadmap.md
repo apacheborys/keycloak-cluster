@@ -79,7 +79,9 @@ replaced `?AttributeRequiredDto $required` + `bool $reconcileRequired` with one 
 
 ## Step 2 — stand hardening, CI, Packagist, commit
 
-- [ ] `bootstrap-keycloak.sh`: set flow flags (`standardFlowEnabled`, etc.) only on create,
+In progress as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-ci.md) (2026-12-25).
+
+- [x] `bootstrap-keycloak.sh`: set flow flags (`standardFlowEnabled`, etc.) only on create,
       never overwrite an existing client's flows; only secret/service-account are reconciled.
 - [ ] Move demo users out of `master` into a dedicated realm (`demo`); give the service
       account least-privilege `realm-management` roles (manage-users, view-users, query-users,
@@ -90,13 +92,13 @@ replaced `?AttributeRequiredDto $required` + `bool $reconcileRequired` with one 
       and the user profile.
 - [ ] Bootstrap entity list: the bundle ships `keycloak-bridge:bootstrap` that iterates all
       configured `user_entities`; remove the demo's hardcoded `KeycloakBootstrapCommand`.
-- [ ] Xdebug off by default (`XDEBUG_MODE=off` in compose, opt-in via env); drop the
+- [x] Xdebug off by default (`XDEBUG_MODE=off` in compose, opt-in via env); drop the
       per-script `XDEBUG_MODE=off` prefixes.
 - [ ] Keycloak image: latest 26.x (check current release at implementation time); keep
       26.0.x in CI matrix as the oldest supported.
-- [ ] One command for a fresh clone: `make demo` (up → wait healthy → bootstrap → migrate →
+- [x] One command for a fresh clone: `make demo` (up → wait healthy → bootstrap → migrate →
       advanced-suite). `make test` for library suites inside the PHP image.
-- [ ] CI without Actions minutes (audit 2026-12-24): `make test` wraps `scripts/ci-local.sh`;
+- [x] CI without Actions minutes (audit 2026-12-24): `make test` wraps `scripts/ci-local.sh`;
       `make e2e` runs the client e2e against the stand (`--network container:…`, base URL
       `localhost:8080`); `make demo` covers the stand suite and `scripts/test-jwt-policy-demo.py`.
 - [ ] Library workflows: switch `on: push` to `pull_request` + `workflow_dispatch`. Today every push
@@ -408,7 +410,7 @@ Milestones (target versions; flashlight: names and order only, no dates):
 | Milestone | Content | Releases |
 |---|---|---|
 | M1 ✓ | Step 1 + EPIC-002 | client 0.1.1/0.2.0, bundle 0.1.2/0.2.0 |
-| M2 | H1 key cache hardening (owner: next, 2026-12-24) | client 0.3.0 (TTL/config change), bundle 0.3.0 (default cache pool); no backports (0.1 not maintained) |
+| M2 ✓ | H1 key cache hardening (EPIC-003, closed 2026-12-25) | client 0.3.0 (TTL/config change), bundle 0.3.0 (default cache pool); no backports (0.1 not maintained) |
 | M3 | Step 2: stand hardening, Packagist, local CI | stand only + library docs; library patch releases if code changes |
 | M4 | Step 3a + 3b: new hash provider, bulk migration | extension 1.0 (new ids), client/bundle minor |
 | M5 | Step 4: events | extension minor, client/bundle minor |
@@ -470,10 +472,32 @@ Milestones (target versions; flashlight: names and order only, no dates):
     filesystem pool);
   - the new backlog item narrows the race.
 
+### 2026-12-25 — EPIC-003 closed; step 2 (M3) started
+
+- The owner merged stand PR #17 and closed EPIC-003. Option A (distributed lock) stays deferred; narrowing the
+  cold-start race stays in the hardening backlog.
+- Next by the order of work: step 2 (stand hardening, local CI, Packagist) as EPIC-004.
+
+### 2026-12-25 — EPIC-004: TASK-021…023 (Xdebug off, make targets, bootstrap keeps flows)
+
+- Xdebug is off by default and can be turned on via env. `make demo` / `make test` / `make e2e` cover the stand,
+  the library CI and the client e2e without Actions minutes. Bootstrap resets only the secret and the service
+  account of an existing client.
+- Fresh project with empty volumes: `make demo` green twice in a row (create path, then update path); `make e2e`
+  46/46; `make test` green.
+- Skill review (five roles):
+  - macOS GNU make 3.81 ignores `.SHELLFLAGS`, so `make test` hid a failed library behind a passing one; each
+    loop step now stops on failure (checked);
+  - `make demo` creates `.env` from the example on a fresh clone;
+  - the README lists make, curl and Python 3;
+  - the generated `symfony/config/reference.php` changes with the last-built environment and is not committed.
+- Leftover volumes of the temporary projects: `kc-fresh_postgres-data`, `kc-demo_postgres-data`. They are for
+  the owner to remove (`docker volume rm`).
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
-      entries. Delivered as M2 (client and bundle 0.3.0); epic closing waits for the owner: [EPIC-003](backlog/epics/EPIC-003-signing-key-cache-hardening.md),
+      entries. Delivered as M2 (client and bundle 0.3.0); EPIC-003 closed by the owner 2026-12-25: [EPIC-003](backlog/epics/EPIC-003-signing-key-cache-hardening.md),
       ADR 0008 (Accepted 2026-12-24), TDD-002.
 - [x] Support policy for maintenance branches. Owner decision, 2026-12-24: the libraries have no users yet, so
       `0.1` is not maintained and fixes are not backported. Revisit when the first consumer appears.

@@ -55,22 +55,26 @@ kcadm update "realms/$REALM" -s sslRequired=none
 
 existing=$(kcadm get clients -r "$REALM" -q clientId="$CLIENT_ID" --fields id --format csv --noquotes | head -n1 | tr -d '\r')
 
-client_fields=(
+# Reconciled on every run: the client must exist, be enabled, use the configured secret and keep its service
+# account. Flows are set on create only, so an operator's change to an existing client is never undone.
+reconciled_fields=(
   -s enabled=true
   -s publicClient=false
   -s clientAuthenticatorType=client-secret
   -s "secret=$CLIENT_SECRET"
   -s serviceAccountsEnabled=true
+)
+initial_flow_fields=(
   -s directAccessGrantsEnabled=true
   -s standardFlowEnabled=false
 )
 
 if [ -z "$existing" ]; then
   echo "Creating client $CLIENT_ID"
-  kcadm create clients -r "$REALM" -s "clientId=$CLIENT_ID" "${client_fields[@]}" >/dev/null
+  kcadm create clients -r "$REALM" -s "clientId=$CLIENT_ID" "${reconciled_fields[@]}" "${initial_flow_fields[@]}" >/dev/null
 else
-  echo "Updating client $CLIENT_ID ($existing)"
-  kcadm update "clients/$existing" -r "$REALM" "${client_fields[@]}"
+  echo "Updating client $CLIENT_ID ($existing): secret and service account; flows are left as they are"
+  kcadm update "clients/$existing" -r "$REALM" "${reconciled_fields[@]}"
 fi
 
 echo "Granting realm role 'admin' to service-account-$CLIENT_ID"

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Ready to close — all tasks done; closing waits for the owner to accept the load-run conclusion |
+| Status | Done 2026-12-25 — closed by the owner. Option A stays deferred; narrowing the cold-start race is in the roadmap hardening backlog |
 | Roadmap | H1 / milestone M2 |
 | Decision | [ADR 0008](../../architecture/adr/0008-signing-keys-cached-as-a-set-with-bounded-refresh.md) (Accepted) |
 | Design | [TDD-002](../../architecture/tdd/TDD-002-signing-key-cache.md) |

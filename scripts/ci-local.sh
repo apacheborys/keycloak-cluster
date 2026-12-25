@@ -64,7 +64,7 @@ status=0
 for version in $versions; do
     image="$(image_for "$version")"
     echo "=== PHP $version: $(basename "$repo")"
-    if working_tree_tar | docker run --rm -i -e XDEBUG_MODE=off -e COMPOSER_HOME=/composer \
+    if working_tree_tar | docker run --rm -i -e COMPOSER_HOME=/composer \
         -v keycloak-ci-composer-cache:/composer "$image" sh -c "$steps"; then
         results+=("PHP $version: OK")
     else

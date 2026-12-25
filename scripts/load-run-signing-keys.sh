@@ -16,7 +16,7 @@ workers="${1:-8}"
 duration="${2:-300}"
 ttl=60
 interval=5
-console=(docker compose exec -T -e XDEBUG_MODE=off symfony php bin/console --env=loadrun)
+console=(docker compose exec -T symfony php bin/console --env=loadrun)
 
 "${console[@]}" cache:clear --no-warmup -q
 "${console[@]}" cache:pool:clear cache.app -q
