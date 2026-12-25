@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
@@ -69,7 +69,7 @@ We will build option C, a separate extension (`keycloak-event-webhook`):
 
 - Author: Claude (for the owner)
 - Created: 2026-12-25
-- Approved by / date: —
+- Approved by / date: Borys, 2026-12-25
 - Related: roadmap step 4 (M6), EPIC-008; supersedes the "async bounded executor" in the step 4 plan.
 - To verify in the spike before the TDD:
   - which events Keycloak fires outside a running transaction (for example some login errors), and how to

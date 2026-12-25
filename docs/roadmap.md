@@ -36,9 +36,9 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | H1 | Key cache hardening (owner: next milestone, 2026-12-24) — [EPIC-003](backlog/epics/EPIC-003-signing-key-cache-hardening.md) | client, bundle | 1 |
 | 2 | Stand hardening, CI, Packagist, commit | stand, client, bundle | 1 |
 | 3a | Rewrite the legacy password hash provider | extension, client, bundle | 2 |
-| Q | Quality baseline across all repositories (M5) — [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md) (Proposed) | all | 3a |
+| Q | Quality baseline across all repositories (M5) — [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md) (In progress) | all | 3a |
 | 3b | Bulk user migration and a safe cut-over — [EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md) (Deferred: safeguards come step by step) | bundle, client, stand | 3a |
-| 4 | Keycloak events → PHP sync (M6) — [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md), [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (both Proposed) | new extension, client, bundle, stand | Q |
+| 4 | Keycloak events → PHP sync (M6) — [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md), [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (ADR Accepted) | new extension, client, bundle, stand | Q |
 | 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (Proposed) | new packages, stand | Q; webhooks after 4 |
 
 ---
@@ -810,11 +810,8 @@ Still open for the owner, unchanged:
   dead service never slows down Keycloak. ADR 0012 (Proposed) chooses a transactional outbox in Keycloak's
   database with a cluster-aware background dispatcher. It replaces the async-executor idea of the step 4 plan.
   EPIC-008 (M6) holds the scope.
-- Waiting for the owner:
-  - ADR 0012;
-  - the order M5 → M6 → M7;
-  - creating the new repositories when their epics start;
-  - merging extension PR #7 and this docs PR.
+- The owner approved ADR 0012 and the order M5 → M6 → M7, merged extension PR #7 and this docs PR, and started M5.
+  The new repositories are created when their epics start, after the owner agrees.
 
 ## Hardening backlog
 

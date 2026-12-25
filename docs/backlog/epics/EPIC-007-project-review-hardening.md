@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Proposed — the owner's focus after M4 (2026-12-25): cleaning and the quality of the code and of the solution |
+| Status | In progress — approved by the owner 2026-12-25 (milestone M5) |
 | Roadmap | Milestone M5 |
 | Repos | keycloak-php-client, symfony-keycloak-bundle, keycloak-legacy-hash, keycloak-cluster |
 

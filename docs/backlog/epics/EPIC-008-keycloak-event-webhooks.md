@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Proposed — waits for ADR 0012 |
+| Status | Todo — ADR 0012 accepted by the owner 2026-12-25; starts after M5 |
 | Roadmap | Step 4 / milestone M6 |
-| Decision | [ADR 0012](../../architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (Proposed) |
+| Decision | [ADR 0012](../../architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (Accepted) |
 | Repos | new `keycloak-event-webhook` (Java), keycloak-php-client, symfony-keycloak-bundle, keycloak-cluster |
 
 ## Goal
