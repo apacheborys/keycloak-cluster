@@ -112,7 +112,7 @@ In progress as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-c
       `apacheborys/symfony-keycloak-bundle` (owner action), then drop the `vcs` repositories
       from the stand's `composer.json`. Audit: anonymous installs from GitHub VCS hit the API
       limit (403) and need `no-api`, so every consumer pays for the missing Packagist entry.
-- [ ] README: quickstart first (≤ 15 lines), details moved to `docs/`.
+- [x] README: quickstart first (≤ 15 lines), details moved to `docs/` (TASK-029).
 - [ ] Carry-overs from step 1 (audit 2026-12-24):
   - client: move the duplicated e2e helpers `profileScopeId()` / `identifierMappers()` into
     `E2ETestCase`. Deferred in TASK-011 to TASK-005, but never done;
@@ -547,6 +547,23 @@ Milestones (target versions; flashlight: names and order only, no dates):
 - Owner approved all four steps: extension PR #2 and client PR #37 merged, client 0.4.0 and bundle 0.4.1 released,
   stand on them. The main stand upgraded in place to 26.8.4: `make demo` green, `make e2e` 46/46. TASK-027 done.
 
+### 2026-12-25 — TASK-029: README quickstart first
+
+- Stand, client and bundle READMEs open with a quickstart of at most 15 lines; the rest moved to `docs/` (stand:
+  new `docs/stand/`). The stand's README and `docs/README.md` named client 0.1.0 / bundle 0.1.1; now the
+  composer constraints.
+- Each quickstart was run as written: the stand from a fresh clone of the branch (`make demo` green, `make e2e`
+  46/46); the client's script in an empty project lists the `demo` realm's users; the bundle in an empty
+  Symfony 7.4 skeleton, `keycloak:bootstrap` OK.
+- Found: a plain `composer config repositories.x vcs <url>` fails without a GitHub token (Composer falls back to
+  SSH). The quickstarts and the bundle's install docs use `"no-api": true`, as the stand does.
+- Found: the bundle requires Symfony `^7.4`; a new `symfony/skeleton` installs 8.2, where `composer require`
+  fails. Documented as a requirement; Symfony 8 support added to the hardening backlog for the owner.
+- Five-role review: Sweeper removed a duplicated suite one-liner in `docs/stand/checks.md`; Grower replaced the
+  bare `/api/protected/me` hint (no way to get a token) with a link to the endpoints doc. Maintainer: the demo
+  secret shown in the quickstarts is the public `.env.example` value and is named "not-for-production"; the bundle
+  quickstart keeps it in `.env.local`. No other findings.
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
@@ -556,6 +573,9 @@ Milestones (target versions; flashlight: names and order only, no dates):
       `0.1` is not maintained and fixes are not backported. Revisit when the first consumer appears.
 - [ ] ADR 0007 option C: the authenticator cross-checks `sub` with the persisted Keycloak id, as
       defense in depth. Decide together with step 4, where local copies carry `keycloakId`.
+- [ ] Bundle: support Symfony 8 (TASK-029). The bundle requires `^7.4`, and a new `symfony/skeleton` installs
+      8.2, so a new project cannot install it. Widen the constraints to `^7.4 || ^8.0`, run the bundle CI on both,
+      release a minor version. Owner decides when.
 - [ ] Decision: should non-identifier mapped attributes (for example a first name) stay user-editable?
 - [ ] Client token parsing is stricter than OIDC (TASK-027 review): `JwtPayload` requires `acr`,
       `email_verified`, `preferred_username`, `resource_access.account` and a UUID `sub`. Lightweight access tokens,
