@@ -90,7 +90,7 @@ In progress as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-c
       Carry over: `keycloak:identifier-attribute:check` must work there too. It uses the realm from
       `KEYCLOAK_BRIDGE_USER_REALM` and `admin-cli`, and its service account needs view/manage of users
       and the user profile.
-- [ ] Bootstrap entity list: the bundle ships `keycloak-bridge:bootstrap` that iterates all
+- [x] Bootstrap entity list: the bundle ships `keycloak-bridge:bootstrap` that iterates all
       configured `user_entities`; remove the demo's hardcoded `KeycloakBootstrapCommand`. TASK-026: named
       `keycloak:bootstrap`, like the bundle's `keycloak:signing-keys:refresh`.
 - [x] Xdebug off by default (`XDEBUG_MODE=off` in compose, opt-in via env); drop the
@@ -535,6 +535,8 @@ Milestones (target versions; flashlight: names and order only, no dates):
 - Stand trap found: compose projects of one checkout share `symfony/var`, so `cache.app` carried the main
   stand's service-account token into an empty-volume project (401 on bootstrap). `make suite` now clears
   `cache.app` first.
+- Owner approved: stand #22 and bundle #18 merged, bundle 0.4.0 released; the stand requires `^0.4`
+  (`make demo` green, `make e2e` 46/46). TASK-026 done.
 
 ## Hardening backlog
 

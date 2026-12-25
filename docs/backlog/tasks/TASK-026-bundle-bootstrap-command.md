@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review 2026-12-25 |
+| Status | Done 2026-12-25 — bundle PR #18, release 0.4.0; stand PR #23 |
 | Epic | EPIC-004 |
 | Repo | symfony-keycloak-bundle, keycloak-cluster |
 | Depends on | TASK-025 |
@@ -31,7 +31,7 @@ Name: `keycloak:bootstrap`, not the roadmap's `keycloak-bridge:bootstrap`, to ma
 - Stand, with the bundle branch copied into `vendor`: `make demo` green, `make e2e` 46/46; on empty volumes
   (`COMPOSE_PROJECT_NAME=kc-t026`) the suite is green (13 OK).
 
-## Then
+## Result
 
-Bundle release (minor, proposed 0.4.0: a same-named application command would be shadowed); the stand moves
-to it and the `vcs` lock is updated.
+Bundle 0.4.0 released (minor: a same-named application command would be shadowed). The stand requires `^0.4`;
+with the released package `make demo` is green and `make e2e` 46/46.
