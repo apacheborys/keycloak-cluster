@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (2026-12-25)
+Accepted (2026-12-25)
 
 ## Context
 
@@ -42,10 +42,15 @@ The bridge uses the admin API of one realm (client 0.3.0):
 We will use option B:
 - Bootstrap creates the realm `demo` if it is missing; the client, the users and the trusted issuer move
   there (`KEYCLOAK_BRIDGE_CLIENT_REALM`, `_USER_REALM`, `_MAPPER_REALM`, `_TOKEN_ISSUER`).
-- The service account gets only roles of `demo`'s `realm-management` client. We start from the roadmap list
-  (`manage-users`, `view-users`, `query-users`, `manage-realm`, `view-realm`, `manage-clients`,
-  `query-clients`). TASK-025 removes the roles the advanced suite and the client e2e do not need, and records
-  the final set here.
+- The service account gets only roles of `demo`'s `realm-management` client. The minimal set, found by
+  TASK-025, is shown below. Each `manage-*` role also grants the matching view and query rights, so
+  `view-users`, `query-users`, `view-realm` and `query-clients` are not needed.
+
+  | Role | Needed for | Evidence (TASK-025) |
+  |---|---|---|
+  | `manage-users` | users and their roles | without it, creating a user returns 403 |
+  | `manage-clients` | client scopes and protocol mappers (the identifier claim) | without it, bootstrap fails on client scope `profile` |
+  | `manage-realm` | user profile, realm roles, default client scopes | on a fresh realm, bootstrap fails with an authorization error |
 - `admin` is no longer granted. On a stand bootstrapped before this ADR, the old client's service account in
   `master` loses `admin`, and bootstrap prints that it did. The old client is not deleted: it may hold an
   operator's settings, and removing it is the operator's call.
@@ -77,6 +82,6 @@ then affects one realm, within the listed permissions, not the whole server.
 
 - Author: Claude (for the owner)
 - Created: 2026-12-25
-- Approved by / date: —
+- Approved by / date: owner, 2026-12-25
 - Related: roadmap step 2, EPIC-004, TASK-025, TASK-026, ADR 0007 (the identifier stays admin-editable only)
-- Last modified: 2026-12-25
+- Last modified: 2026-12-25 (minimal role set recorded)

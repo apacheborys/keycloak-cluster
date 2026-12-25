@@ -78,7 +78,7 @@ final readonly class FixtureUserMapper implements LocalKeycloakUserBridgeMapperI
 {
     public function getRealm(KeycloakUserInterface $localUser): string
     {
-        return 'master';
+        return 'demo';
     }
 
     public function support(KeycloakUserInterface $localUser): bool

@@ -83,7 +83,7 @@ In progress as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-c
 
 - [x] `bootstrap-keycloak.sh`: set flow flags (`standardFlowEnabled`, etc.) only on create,
       never overwrite an existing client's flows; only secret/service-account are reconciled.
-- [ ] Move demo users out of `master` into a dedicated realm (`demo`); give the service
+- [x] Move demo users out of `master` into a dedicated realm (`demo`) — TASK-025, ADR 0009; give the service
       account least-privilege `realm-management` roles (manage-users, view-users, query-users,
       manage-realm, view-realm, manage-clients, query-clients) instead of realm `admin`.
       Update `.env.example` (issuer/realms) and docs.
@@ -101,12 +101,13 @@ In progress as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-c
 - [x] CI without Actions minutes (audit 2026-12-24): `make test` wraps `scripts/ci-local.sh`;
       `make e2e` runs the client e2e against the stand (`--network container:…`, base URL
       `localhost:8080`); `make demo` covers the stand suite and `scripts/test-jwt-policy-demo.py`.
-- [ ] Library workflows: `workflow_dispatch` only until minutes return (TASK-024, in review; `pull_request` would still
+- [x] Library workflows: `workflow_dispatch` only until minutes return (TASK-024; `pull_request` would still
       start a failing run on every PR). Was: switch `on: push` to `pull_request` + `workflow_dispatch`. Today every push
       and tag starts a run that fails for lack of minutes, which leaves a red mark on every PR.
 - [ ] When minutes return: `stand.yml` (compose up, bootstrap, advanced-suite, JWT policy script)
       and a client e2e job against a Keycloak service container. TDD-001 FF-1…FF-3 assumed this.
-- [ ] Packagist (do first in this step): register `apacheborys/keycloak-php-client` and
+- [ ] Packagist — **deferred by the owner (2026-12-25): publish when the libraries are reasonably complete**, not
+      in step 2. Until then the stand keeps the `vcs` repositories. Was: (do first in this step) register `apacheborys/keycloak-php-client` and
       `apacheborys/symfony-keycloak-bundle` (owner action), then drop the `vcs` repositories
       from the stand's `composer.json`. Audit: anonymous installs from GitHub VCS hit the API
       limit (403) and need `no-api`, so every consumer pays for the missing Packagist entry.
@@ -494,6 +495,23 @@ Milestones (target versions; flashlight: names and order only, no dates):
   - the generated `symfony/config/reference.php` changes with the last-built environment and is not committed.
 - Leftover volumes of the temporary projects: `kc-fresh_postgres-data`, `kc-demo_postgres-data`. They are for
   the owner to remove (`docker volume rm`).
+
+### 2026-12-25 — ADR 0009 accepted; TASK-024 merged; Packagist deferred
+
+- The owner accepted ADR 0009 and merged client #35, bundle #17, extension #1 (workflows manual-only) and stand #19.
+- Packagist: the owner prefers to publish when the libraries are reasonably complete. TASK-028 is out of
+  EPIC-004, and the stand keeps the `vcs` repositories.
+- TASK-025 started.
+
+### 2026-12-25 — TASK-025: `demo` realm, least-privilege service account
+
+- Minimal service-account roles: `manage-users`, `manage-clients`, `manage-realm` (ADR 0009 table). Bootstrap
+  reconciles them, removes `admin` from the old `master` service account, and fails on broad roles.
+- A real fresh clone found two older defects: placeholder credentials in `.env.example`, and `symfony/.env`
+  not committed. Both fixed. It also found a client 0.3.0 defect against the bundle docs: a failed warm-up
+  blocks key fetches for 30 s. ADR 0008 Addendum 2 is Proposed; the stand refreshes the keys after bootstrap
+  meanwhile.
+- The temporary project volume `kc-clone_postgres-data` is left for the owner to remove.
 
 ## Hardening backlog
 

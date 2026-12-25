@@ -165,6 +165,43 @@ Bottom line: B. A stays possible later if load tests on the stand show that B is
 - Holistic (stand, TASK-020): parallel workers against one shared pool; requests to the JWKS endpoint are
   counted. Unit tests run sequentially and cannot show a true race.
 
+## Addendum 2 (Proposed, 2026-12-25): a failed explicit refresh does not hold back requests
+
+### Context
+
+Rule 10 says that `refreshSigningKeys()` "starts the refresh interval", on failure too: it writes the refresh
+marker with `failed: true`. Requests that find no usable set then may not fetch for `refresh_interval` (30 s by
+default), and they fail closed.
+
+The bundle calls `refreshSigningKeys()` from the cache warmer, and the warmer runs where Keycloak is often not
+reachable yet: `composer install`, container start, deploy. The TASK-025 fresh clone showed it:
+1. the warmer ran before Keycloak was up;
+2. the first token verifications after bootstrap failed for 30 s.
+
+The bundle docs promise the opposite: "If Keycloak cannot be reached, it logs a warning, and requests fetch the
+keys themselves." So the warmer makes a cold start worse in exactly the case it exists for.
+
+The interval protects Keycloak from many request processes at once. An explicit refresh is one caller (cron,
+warm-up), so its failure is no stampede to guard against.
+
+### Decision (proposed)
+
+A failed `refreshSigningKeys()` writes a marker that still reports `failed`, so waiting processes stop at once
+(rule 9), but does not hold the interval: its time is set one interval back. The next request may claim the
+refresh and fetch. Success is unchanged: the set is stored and requests make no call.
+
+### Consequences
+
+- The warmer and the cron command can no longer block request paths. After a failed warm-up, the first request
+  fetches the keys (one fetch; further requests follow rules 2 and 9).
+- A failing cron run while Keycloak is down adds at most one request-path attempt per interval. That is the
+  same as without cron.
+- Client 0.3.1 (patch: behaviour fix, no API change). Rule 10's wording, TDD-002 §4.3 and the test
+  `testFailedScheduledRefreshThrowsAndKeepsTheLastGoodSet` change. A new red test covers the cold-start case:
+  a failed explicit refresh, then Keycloak is back, and a request within the interval verifies.
+- Until then the stand refreshes the keys right after bootstrap (`keycloak:signing-keys-refresh` is the
+  second step of the advanced suite). That is the order a deploy should use anyway.
+
 ## Notes
 
 - Author: Claude

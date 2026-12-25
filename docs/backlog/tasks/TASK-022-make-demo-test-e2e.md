@@ -40,3 +40,9 @@ The targets themselves: fresh-project `make demo` twice in a row, `make e2e`, `m
   `make test REPO=keycloak-php-client` green on 8.4/8.5/8.6.
 - JWT policy demo (step 1 carry-over): 2 of 2 runs passed after a fresh build; earlier record 1 failure after a
   rebuild. `make demo` keeps running it, so a recurrence shows up as a red step.
+
+## Correction (2026-12-25, TASK-025)
+
+The fresh-project run above used empty volumes, but also the existing checkout and its `.env`. A real
+`git clone` then found two defects that `make demo` hit on a fresh clone: placeholder credentials in
+`.env.example`, and `symfony/.env` not committed. TASK-025 fixed both and verified `make demo` from a clean clone.
