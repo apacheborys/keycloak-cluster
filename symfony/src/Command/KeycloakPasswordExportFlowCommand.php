@@ -64,7 +64,8 @@ final class KeycloakPasswordExportFlowCommand extends Command
 
             try {
                 // What the application has in its database: the hash and the salt, never the password.
-                $hasher = $this->hashers->getPasswordHasher(new LocalUser('probe', 'probe@example.com', passwordHasherName: $madeBy));
+                $probe = new LocalUser('probe', 'probe@example.com', passwordHasherName: $madeBy);
+                $hasher = $this->hashers->getPasswordHasher($probe);
                 $hash = $hasher->hash(self::PASSWORD, self::SALT);
                 $user = new LocalUser(
                     username: $username,
@@ -86,7 +87,9 @@ final class KeycloakPasswordExportFlowCommand extends Command
                         passwordDto: $passwordDto,
                         plainPasswordForLogin: self::PASSWORD,
                     ),
-                    reportStep: static fn (int $step, string $message) => $io->writeln(sprintf('  [%d/5] %s', $step, $message)),
+                    reportStep: static fn (int $step, string $message) => $io->writeln(
+                        sprintf('  [%d/5] %s', $step, $message),
+                    ),
                 );
                 $io->success(sprintf('Scenario "%s" passed.', $label));
             } catch (Throwable $e) {
