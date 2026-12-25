@@ -513,6 +513,14 @@ Milestones (target versions; flashlight: names and order only, no dates):
   meanwhile.
 - The temporary project volume `kc-clone_postgres-data` is left for the owner to remove.
 
+### 2026-12-25 — TASK-025 merged; ADR 0008 Addendum 2 accepted (TASK-031)
+
+- The owner merged stand PR #20 and accepted ADR 0008 Addendum 2.
+- TASK-031: client 0.3.1 dates the marker of a failed `refreshSigningKeys()` one interval back. It still
+  reports `failed`, so waiting processes stop, but the next request may fetch. Red test first: after a failed
+  warm-up the first request inside the interval verifies, without waiting, with one fetch. Client PR #36 pending
+  owner approval; the stand moves to `^0.3.1` after the release.
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log

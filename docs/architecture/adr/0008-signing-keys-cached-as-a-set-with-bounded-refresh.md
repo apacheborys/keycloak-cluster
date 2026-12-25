@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-24), including Addendum 1 (rules 8–10).
+Accepted (2026-12-24), including Addendum 1 (rules 8–10). Addendum 2 accepted 2026-12-25.
 
 ## Context
 
@@ -143,7 +143,7 @@ Bottom line: B. A stays possible later if load tests on the stand show that B is
    did, waiting stops at once, so an outage does not block every request for the full wait.
 10. **Scheduled refresh.** The client exposes `refreshSigningKeys(realm)`. It refetches discovery and the key
     set, stores both, starts the refresh interval, and throws when Keycloak cannot be reached. The last good
-    set stays in the pool. Frameworks wrap it in a command (the bundle: `keycloak:signing-keys:refresh`). Run
+    set stays in the pool, and a failed call does not hold the interval (Addendum 2). Frameworks wrap it in a command (the bundle: `keycloak:signing-keys:refresh`). Run
     every TTL / 2 or more often, so request paths never see an expired set. This only helps when the
     command and the web processes share the pool. APCu does not share memory between CLI and PHP-FPM.
 
@@ -165,7 +165,7 @@ Bottom line: B. A stays possible later if load tests on the stand show that B is
 - Holistic (stand, TASK-020): parallel workers against one shared pool; requests to the JWKS endpoint are
   counted. Unit tests run sequentially and cannot show a true race.
 
-## Addendum 2 (Proposed, 2026-12-25): a failed explicit refresh does not hold back requests
+## Addendum 2 (Accepted 2026-12-25): a failed explicit refresh does not hold back requests
 
 ### Context
 
@@ -184,7 +184,7 @@ keys themselves." So the warmer makes a cold start worse in exactly the case it 
 The interval protects Keycloak from many request processes at once. An explicit refresh is one caller (cron,
 warm-up), so its failure is no stampede to guard against.
 
-### Decision (proposed)
+### Decision
 
 A failed `refreshSigningKeys()` writes a marker that still reports `failed`, so waiting processes stop at once
 (rule 9), but does not hold the interval: its time is set one interval back. The next request may claim the
