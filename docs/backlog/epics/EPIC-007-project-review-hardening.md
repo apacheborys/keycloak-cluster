@@ -31,7 +31,7 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
    - remove the global ignore; each remaining inline ignore gets a reason.
 2. **Rector quality sets** ([TASK-041](../tasks/TASK-041-rector-quality-sets.md), done) (`deadCode`, `codeQuality`, `typeDeclaration`, `earlyReturn`, `privatization`; the
    Symfony set for the bundle) on `src` and `tests`, applied once, then enforced with `--dry-run`.
-3. **The same style rules in both libraries** ([TASK-042](../tasks/TASK-042-shared-code-style-and-tool-versions.md), in review), `tests` included, stricter than bare PSR-12 (PER-CS 2.0 plus a
+3. **The same style rules in both libraries** ([TASK-042](../tasks/TASK-042-shared-code-style-and-tool-versions.md), done: bundle 0.5.2), `tests` included, stricter than bare PSR-12 (PER-CS 2.0 plus a
    fixer, so the style is applied rather than only reported). Today both run phpcs PSR-12, the client on `src`
    only. Align the dev tool versions too: the bundle has PHPUnit `^11` and
    PHP_CodeSniffer `^3.10`, the client `^13.5` and `^4.0`.

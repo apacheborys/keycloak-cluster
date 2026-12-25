@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-php-client#43, symfony-keycloak-bundle#27 |
+| Status | Done 2026-12-25 — keycloak-php-client#43 and symfony-keycloak-bundle#27 merged; bundle released as 0.5.2; stand apps on `^0.5.2` (suite, suite-sf8, legacy-hash green) |
 | Epic | EPIC-007, item 3 |
 | Repos | keycloak-php-client, symfony-keycloak-bundle, keycloak-cluster (`scripts/ci-local.sh`) |
 | Size | S |

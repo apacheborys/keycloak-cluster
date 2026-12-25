@@ -843,7 +843,9 @@ Still open for the owner, unchanged:
   - `composer cs:check` and `composer cs:fix`; `scripts/ci-local.sh` follows;
   - the bundle moves to PHPUnit `^13.5` and PHP_CodeSniffer `^4.0`, as the client has.
 - Found on the way: the bundle's password-export error called the user class a "hasher". It is fixed, and the fix
-  ships with the next bundle patch.
+  ships in bundle 0.5.2.
+- Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
+  and `make legacy-hash` green). Next: item 4 (coverage floor).
 
 ## Hardening backlog
 
