@@ -113,16 +113,13 @@ In progress as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-c
       from the stand's `composer.json`. Audit: anonymous installs from GitHub VCS hit the API
       limit (403) and need `no-api`, so every consumer pays for the missing Packagist entry.
 - [x] README: quickstart first (≤ 15 lines), details moved to `docs/` (TASK-029).
-- [ ] Carry-overs from step 1 (audit 2026-12-24):
-  - client: move the duplicated e2e helpers `profileScopeId()` / `identifierMappers()` into
-    `E2ETestCase`. Deferred in TASK-011 to TASK-005, but never done;
-  - client: add the e2e network note (Keycloak container network, `localhost:8080`) to
+- [x] Carry-overs from step 1 (audit 2026-12-24), TASK-030:
+  - client: the duplicated e2e helpers `profileScopeId()` / `identifierMappers()` moved into `E2ETestCase`;
+  - client: e2e network note (base URL = published issuer; join the Keycloak container's network) in
     `docs/e2e-testing.md`;
-  - client CHANGELOG: the admin-only edit applies to every attribute ensured through the service,
-    not only the identifier;
-  - stand: `JWT policy demo` failed once after a rebuild. Record pass/fail over repeated runs in
-    `make demo`, and fix it if it recurs;
-  - stand: Xdebug 3.6 alpha on PHP 8.6. Make 8.6 the default when a stable Xdebug supports it.
+  - client CHANGELOG: the admin-only edit applies to every attribute ensured through the service;
+  - stand: `JWT policy demo` 24/24 over 3 forced rebuilds, not reproduced; now a watch in the trigger list;
+  - stand: Xdebug on PHP 8.6 rechecked 2026-12-25 (no stable release); now a trigger in the trigger list.
 - [ ] Branch + PR(s); merge after review.
 
 ## Step 3a — rewrite the legacy password hash provider
@@ -563,6 +560,17 @@ Milestones (target versions; flashlight: names and order only, no dates):
   bare `/api/protected/me` hint (no way to get a token) with a link to the endpoints doc. Maintainer: the demo
   secret shown in the quickstarts is the public `.env.example` value and is named "not-for-production"; the bundle
   quickstart keeps it in `.env.local`. No other findings.
+- Owner approved: client #38, bundle #21, stand #25 merged. TASK-029 done.
+
+### 2026-12-25 — TASK-030: step 1 carry-overs
+
+- Client: e2e helpers moved into `E2ETestCase`; e2e network note; CHANGELOG clarifies that the admin-only edit
+  covers every ensured attribute (the bundle ensures each synced `attributes_map` entry). Client CI 8.4/8.5/8.6
+  green, `make e2e` 46/46. Docs and tests only, no release.
+- Stand: `JWT policy demo` 24/24 over 3 forced rebuilds; Xdebug still has no stable release for PHP 8.6. Both
+  moved to the trigger list.
+- Owner, 2026-12-25: support Symfony 8, shown by a second app on the stand running the same commands on
+  Symfony 8 (next task).
 
 ## Hardening backlog
 
@@ -613,4 +621,7 @@ Milestones (target versions; flashlight: names and order only, no dates):
   - client `AttributeDto`: fold `withRequired()` / `withPermissions()` into a private `copy()` when
     a third such wither appears (TASK-002);
   - stand: an HTTP helper is duplicated across flow services. Extract it when a fourth service
-    needs it (TASK-009).
+    needs it (TASK-009);
+  - stand: if `JWT policy demo` fails again, keep the output and fix it (TASK-030: 24/24, not reproduced);
+  - stand: make PHP 8.6 the default when a stable Xdebug supports it (TASK-030: 3.6.0alpha1 only on
+    2026-12-25).
