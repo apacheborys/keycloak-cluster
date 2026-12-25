@@ -101,7 +101,8 @@ In progress as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-c
 - [x] CI without Actions minutes (audit 2026-12-24): `make test` wraps `scripts/ci-local.sh`;
       `make e2e` runs the client e2e against the stand (`--network container:…`, base URL
       `localhost:8080`); `make demo` covers the stand suite and `scripts/test-jwt-policy-demo.py`.
-- [ ] Library workflows: switch `on: push` to `pull_request` + `workflow_dispatch`. Today every push
+- [ ] Library workflows: `workflow_dispatch` only until minutes return (TASK-024, in review; `pull_request` would still
+      start a failing run on every PR). Was: switch `on: push` to `pull_request` + `workflow_dispatch`. Today every push
       and tag starts a run that fails for lack of minutes, which leaves a red mark on every PR.
 - [ ] When minutes return: `stand.yml` (compose up, bootstrap, advanced-suite, JWT policy script)
       and a client e2e job against a Keycloak service container. TDD-001 FF-1…FF-3 assumed this.

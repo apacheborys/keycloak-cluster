@@ -56,6 +56,7 @@ Architecture" anti-pattern: one place per decision).
 | [0006](adr/0006-prove-keycloak-semantics-with-e2e.md) | Prove Keycloak-dependent behavior with e2e tests against a real Keycloak | Accepted |
 | [0007](adr/0007-identifier-attribute-admin-editable-only.md) | The identifier attribute is editable only by administrators | Accepted |
 | [0008](adr/0008-signing-keys-cached-as-a-set-with-bounded-refresh.md) | Signing keys are cached as a set, with a short TTL and bounded refresh | Accepted |
+| [0009](adr/0009-demo-realm-and-least-privilege-service-account.md) | Demo users live in a `demo` realm; the bridge's service account has least privilege | Proposed |
 
 ### Technical design docs
 
