@@ -41,7 +41,7 @@ final class KeycloakCreateUserWithHashedPasswordCommand extends Command
             ->addArgument('username', InputArgument::REQUIRED, 'Username')
             ->addArgument('email', InputArgument::REQUIRED, 'Email')
             ->addArgument('password', InputArgument::REQUIRED, 'Plain password (used to build hash and for login)')
-            ->addArgument('algorithm', InputArgument::REQUIRED, 'Hash algorithm: argon, bcrypt, md5')
+            ->addArgument('algorithm', InputArgument::REQUIRED, 'Hash algorithm: php-argon2, php-bcrypt, symfony-message-digest, symfony-pbkdf2, md5')
             ->addOption('first-name', null, InputOption::VALUE_OPTIONAL, 'First name', 'Test')
             ->addOption('last-name', null, InputOption::VALUE_OPTIONAL, 'Last name', 'User')
             ->addOption('email-verified', null, InputOption::VALUE_NONE, 'Mark email as verified')

@@ -64,8 +64,10 @@ final class KeycloakRunFunctionalSuiteCommand extends Command
 
         $scenarios = [
             ['label' => 'plain', 'algorithm' => null],
-            ['label' => 'argon', 'algorithm' => HashAlgorithm::ARGON],
-            ['label' => 'bcrypt', 'algorithm' => HashAlgorithm::BCRYPT],
+            ['label' => 'php-argon2', 'algorithm' => HashAlgorithm::PHP_ARGON2],
+            ['label' => 'php-bcrypt', 'algorithm' => HashAlgorithm::PHP_BCRYPT],
+            ['label' => 'symfony-message-digest', 'algorithm' => HashAlgorithm::SYMFONY_MESSAGE_DIGEST],
+            ['label' => 'symfony-pbkdf2', 'algorithm' => HashAlgorithm::SYMFONY_PBKDF2],
             ['label' => 'md5', 'algorithm' => HashAlgorithm::MD5],
         ];
 

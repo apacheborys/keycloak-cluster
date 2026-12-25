@@ -35,10 +35,18 @@ The users are named `legacy-hash-check-*` and are deleted afterwards.
 - Plain password flow:
   - `docker compose exec symfony php bin/console keycloak:create-user-with-plain-password username email@example.com StrongPass123 --first-name=John --last-name=Doe --email-verified`
 - Hashed password flow:
-  - `docker compose exec symfony php bin/console keycloak:create-user-with-hashed-password username email@example.com StrongPass123 argon --first-name=John --last-name=Doe --email-verified`
-  - Supported algorithms: `argon`, `bcrypt`, `md5`.
-- Full suite (plain + all hashed algorithms) with step-by-step output:
+  - `docker compose exec symfony php bin/console keycloak:create-user-with-hashed-password username email@example.com StrongPass123 php-argon2 --first-name=John --last-name=Doe --email-verified`
+  - Algorithms: the provider ids `php-argon2`, `php-bcrypt`, `symfony-message-digest`, `symfony-pbkdf2`, `md5`.
+    The old names `argon` and `bcrypt` are accepted too.
+- Full suite with step-by-step output: one user with a plain password, then one per provider id, each built with
+  the client's named constructors.
   - `docker compose exec symfony composer run keycloak:functional-suite`
+- Password export flow: users move with the hashes the stand's `security.yaml` hashers made, through the bundle's
+  `PasswordHashExporter`.
+  - The scenarios: `auto`, legacy `sha512` with a salt, legacy `pbkdf2` with a salt, and `migrate_from` before the
+    re-hash.
+  - A user without a hash is refused with `UnsupportedPasswordHasher`.
+  - `docker compose exec symfony composer run keycloak:password-export-flow`
 
 ## Advanced Keycloak flows
 
@@ -52,7 +60,7 @@ The users are named `legacy-hash-check-*` and are deleted afterwards.
   - `docker compose exec symfony composer run keycloak:mapper-flow`
 - Local-id fallback flow (operate with `keycloakId=null`, verify fallback find/update/delete + callsigned JWT identifier):
   - `docker compose exec symfony composer run keycloak:local-id-fallback-flow`
-- Run the full all-in-one suite (functional suite + role/jwt/authenticator-failure/mapper/local-id-fallback flows):
+- Run the full all-in-one suite (functional suite + role/jwt/authenticator-failure/mapper/local-id-fallback/password-export flows):
   - `docker compose exec symfony composer run keycloak:advanced-suite`
 
 By default, flows clean up both:

@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3a53717ef686dbb5f7088e96ca9dc82a",
+    "content-hash": "d44e1d6d2796f7af40419bb11dd58116",
     "packages": [
         {
             "name": "apacheborys/keycloak-php-client",
-            "version": "0.4.0",
+            "version": "0.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/keycloak-php-client",
-                "reference": "1a5b609f498b045696b9c1c77abf7d61f27e503c"
+                "reference": "b456e7029b05efcf30b593986086cbccca94f448"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/keycloak-php-client/zipball/1a5b609f498b045696b9c1c77abf7d61f27e503c",
-                "reference": "1a5b609f498b045696b9c1c77abf7d61f27e503c",
+                "url": "https://api.github.com/repos/apacheborys/keycloak-php-client/zipball/b456e7029b05efcf30b593986086cbccca94f448",
+                "reference": "b456e7029b05efcf30b593986086cbccca94f448",
                 "shasum": ""
             },
             "require": {
@@ -91,24 +91,24 @@
                 }
             ],
             "description": "This bundle helps to communicate your PHP application with Keycloak",
-            "time": "2026-12-25T11:28:31+00:00"
+            "time": "2026-12-25T16:52:54+00:00"
         },
         {
             "name": "apacheborys/symfony-keycloak-bundle",
-            "version": "0.4.2",
+            "version": "0.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/symfony-keycloak-bundle",
-                "reference": "8d5d8cb69035789d56ea8c1962c15e10d16f9031"
+                "reference": "e4a002a8bde713e6f911237f7debb5d66660ee18"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/symfony-keycloak-bundle/zipball/8d5d8cb69035789d56ea8c1962c15e10d16f9031",
-                "reference": "8d5d8cb69035789d56ea8c1962c15e10d16f9031",
+                "url": "https://api.github.com/repos/apacheborys/symfony-keycloak-bundle/zipball/e4a002a8bde713e6f911237f7debb5d66660ee18",
+                "reference": "e4a002a8bde713e6f911237f7debb5d66660ee18",
                 "shasum": ""
             },
             "require": {
-                "apacheborys/keycloak-php-client": "^0.4",
+                "apacheborys/keycloak-php-client": "^0.5",
                 "php": "^8.4",
                 "psr/log": "^3.0",
                 "symfony/config": "^7.4 || ^8.0",
@@ -125,7 +125,8 @@
                 "phpstan/phpstan": "^2.1",
                 "phpunit/phpunit": "^11.0",
                 "rector/rector": "^2.0",
-                "squizlabs/php_codesniffer": "^3.10"
+                "squizlabs/php_codesniffer": "^3.10",
+                "symfony/security-bundle": "^7.4 || ^8.0"
             },
             "type": "symfony-bundle",
             "autoload": {
@@ -162,7 +163,7 @@
                 "MIT"
             ],
             "description": "Symfony bundle that bridges Keycloak PHP client into Symfony applications.",
-            "time": "2026-12-25T13:36:33+00:00"
+            "time": "2026-12-25T17:15:14+00:00"
         },
         {
             "name": "beberlei/assert",

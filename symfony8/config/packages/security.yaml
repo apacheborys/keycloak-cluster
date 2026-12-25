@@ -1,4 +1,16 @@
 security:
+  # The hashers of the stand's local users (password export flow, TASK-039). PasswordHashExporter reads what
+  # SecurityBundle resolves from here; legacy_* stand for hashers an older application used.
+  password_hashers:
+    App\Keycloak\LocalUser: auto
+    legacy_sha512:
+      algorithm: sha512
+    legacy_pbkdf2:
+      algorithm: pbkdf2
+    migrating:
+      algorithm: auto
+      migrate_from: [legacy_sha512]
+
   firewalls:
     dev:
       pattern: ^/(_(profiler|wdt)|css|images|js)/
