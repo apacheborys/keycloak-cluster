@@ -813,6 +813,18 @@ Still open for the owner, unchanged:
 - The owner approved ADR 0012 and the order M5 → M6 → M7, merged extension PR #7 and this docs PR, and started M5.
   The new repositories are created when their epics start, after the owner agrees.
 
+### 2026-12-25 — M5 started: TASK-040, PHPStan at max
+
+- The owner accepted ADR 0012 and the order M5 → M6 → M7. Extension PR #7 and stand PR #36 are merged, and EPIC-007
+  is in progress.
+- TASK-040 (EPIC-007 item 1) is in review as client #41 and bundle #25:
+  - PHPStan runs at `max` with strict rules on `src` and `tests`;
+  - the client keeps a shrink-only baseline of 214 test errors;
+  - fixes found on the way: `JwtPayload` checks every claim it maps, object endpoints reject a list, and the
+    bundle exception checks the data it unserializes.
+- Local CI is green on 9 lanes, and the client e2e passes 47/47.
+- Waiting for the owner: merge both, then patch releases 0.5.1 of the client and the bundle.
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
