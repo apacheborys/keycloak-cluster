@@ -1,0 +1,112 @@
+# Running the stand
+
+## How to run
+
+- Requirements: Docker + Docker Compose, GNU make, curl and Python 3 (for `make demo`).
+- Copy `.env.example` to `.env` and adjust credentials if needed (`make demo` creates it from the example when it is missing).
+- One command, from a fresh clone to a green stand: `make demo` (build and start, wait for both Keycloak nodes and
+  nginx, bootstrap, migrate, advanced suite, JWT policy checks). It is idempotent; run it again at any time.
+  `make help` lists all targets.
+- Start only: `docker compose up -d` (or `make up`).
+- Keycloak version: 26.8.4 by default. `KEYCLOAK_VERSION=26.0.5` starts the oldest supported version; it needs empty
+  volumes, because Keycloak does not migrate a database back.
+- PHP version of the `symfony` container: `SYMFONY_PHP_VERSION` (8.4 by default; 8.5 and 8.6 work), e.g. `SYMFONY_PHP_VERSION=8.6 docker compose up -d --build symfony`. On 8.6 Xdebug is a pre-release (3.6 alpha): no stable Xdebug supports 8.6 yet.
+- Prepare Keycloak once per fresh database (idempotent): `./scripts/bootstrap-keycloak.sh`
+  - creates the realm `demo` (`KEYCLOAK_BRIDGE_CLIENT_REALM`) if it is missing and sets `sslRequired=none` there and in `master`;
+  - creates the confidential client from `KEYCLOAK_BRIDGE_CLIENT_ID` / `KEYCLOAK_BRIDGE_CLIENT_SECRET` (service account + direct access grants) in that realm;
+  - gives its service account exactly the `realm-management` roles the bridge needs (see [Permissions the bridge needs](permissions.md)), never `admin` or `realm-admin`. It fails if one of them remains. On a stand bootstrapped before ADR 0009 it removes `admin` from the old service account in `master` and keeps the old client.
+  - on an existing client it resets only the secret, `enabled` and the service account; flows (standard flow, direct access grants) set by hand are kept.
+- Client e2e against the running stand: `make e2e` (`./scripts/e2e-local.sh`). It installs a copy of the client's working tree in a container, so the checkout's `vendor/` and lock file are not used.
+- Library CI locally (instead of GitHub Actions): `make test` (both libraries) or `make test REPO=keycloak-php-client`; directly: `./scripts/ci-local.sh ../keycloak-php-client` or `../symfony-keycloak-bundle` runs the library's `ci.yml` steps on PHP 8.4, 8.5 and 8.6 in Docker (`PHP_VERSIONS="8.6"` to pick versions). It checks the working tree, including uncommitted files, without touching the host `vendor/`.
+- Stop: `docker compose down`.
+- What `make demo` runs and checks: see [Checks and flows](checks.md#what-make-demo-checks).
+
+## Access
+
+- Admin: `admin` / `admin` (set via `KC_BOOTSTRAP_ADMIN_*` in `.env`).
+- Nginx load balancer: http://localhost:8080 (routes to both nodes)
+- Direct access (if needed): http://localhost:8081, http://localhost:8082
+- Symfony app: http://localhost:8000
+- PostgreSQL (external): `localhost:5433` (maps to container port `5432`)
+- Local SQL client examples:
+  - Keycloak DB: `postgresql://keycloak:keycloak@localhost:5433/keycloak`
+  - Symfony DB: `postgresql://symfony:symfony@localhost:5433/symfony`
+
+## Symfony service
+
+- Image built from `symfony.Dockerfile` (PHP 8.4 CLI with Composer, Symfony CLI, pdo_pgsql).
+- Code lives in `./symfony` (mounted into the container).
+- Database for Symfony uses the same Postgres server but a separate DB (`POSTGRES_DB_SYM`), created on first init via `postgres-init/02-symfony-db.sh`.
+- Auto-bootstrap on container start:
+  - If `composer.json` is missing in `./symfony`, a Symfony skeleton is created.
+  - If `vendor/` is missing, `composer install` runs.
+  - A local proxy `127.0.0.1:8080 -> host.docker.internal:8080` can be started (controlled by `KEYCLOAK_LOCALHOST_PROXY*` env vars) so JWT verification works when Keycloak publishes `localhost:8080` in OIDC metadata.
+  - PHP built-in server starts in foreground on `0.0.0.0:8000` with docroot `public/`.
+- Doctrine:
+  - Fixture storage now uses ORM (`Entity + Repository`) with migrations.
+  - Run once on fresh install (or after dependency updates): `docker compose exec symfony php bin/console doctrine:migrations:migrate --no-interaction`
+- Local bundle development:
+  - The default Composer lock installs approved library releases from GitHub, independently of local unpublished library changes.
+  - `BUNDLE_PATH` / `CLIENT_PATH` still mount sibling checkouts at `/app/symfony-keycloak-bundle` and `/app/keycloak-php-client`.
+  - To work against these checkouts, explicitly add path repositories to the application's Composer configuration and assign accurate versions in each repository's `options.versions`. Restore the committed Composer configuration/lock to return to the reproducible demo.
+
+## Extensions
+
+- Place your JARs/extension folders into `extensions/` (mounted to `/opt/keycloak/providers` on both nodes).
+- After changing `extensions/`: `docker compose restart keycloak-1 keycloak-2`.
+
+## Cluster notes
+
+- Cache stack `tcp` with TCPPING discovery: nodes communicate directly over the Docker network.
+- Starting with plain `start`; hostname strict modes are disabled for local convenience. Hostname is set via `KC_HOSTNAME_URL` / `KC_HOSTNAME_ADMIN_URL` for the reverse proxy on :8080.
+- Nginx uses `least_conn` balancing.
+- Nginx waits until both Keycloak nodes open port 8080 (simple `nc` wait) to avoid early 502s.
+- If you see “HTTPS required” from Keycloak when using HTTP, set Realm Settings → Require SSL to `none` (or run `kcadm.sh update realms/demo -s sslRequired=none` inside a Keycloak container; bootstrap does it for `master` and the demo realm).
+
+## Non-obvious implementation details
+
+- Why `socat` is installed in `symfony.Dockerfile`:
+  - Keycloak metadata may publish `issuer` / `jwks_uri` as `http://localhost:8080/...`.
+  - Inside a container, `localhost` points to the container itself, not your host.
+  - `symfony-entrypoint.sh` starts a local TCP proxy `127.0.0.1:8080 -> host.docker.internal:8080` (controlled by `KEYCLOAK_LOCALHOST_PROXY*`) so JWT verification works consistently.
+  - To disable it, set `KEYCLOAK_LOCALHOST_PROXY=0`.
+- Why Nginx startup uses `nc` wait:
+  - Keycloak nodes take time to bootstrap on first run.
+  - Waiting for both node ports reduces initial `502 Bad Gateway` responses.
+- Why Keycloak clustering uses `TCPPING`:
+  - This local setup prefers explicit static node discovery (`keycloak-1`, `keycloak-2`) on the Docker network.
+  - It avoids external discovery dependencies and is deterministic for local development.
+- Why `postgres-init/02-symfony-db.sh` might not run again:
+  - Docker entrypoint init scripts run only when the Postgres volume is initialized for the first time.
+  - If you already have an existing volume, new DB/user env changes are not re-applied automatically.
+  - In that case either recreate the volume (`docker compose down -v`) or create DB/user manually.
+- Why Xdebug is off by default:
+  - Flow commands are integration checks and should run fast and without noise.
+  - Xdebug stays installed; it only connects to your IDE when you turn it on (see below).
+
+## Xdebug (VS Code)
+
+- Xdebug is installed but off. Turn it on for the stand with
+  `XDEBUG_MODE=debug,develop docker compose up -d symfony`; plain `docker compose up -d symfony` turns it off again.
+  For one command: `docker compose exec -e XDEBUG_MODE=debug symfony php bin/console …`.
+- Rebuild and restart the Symfony container after changes:
+  - `docker compose build symfony`
+  - `docker compose up -d symfony`
+- Xdebug listens on port `9003` and connects back to your host (uses `host.docker.internal`).
+- Example VS Code launch config:
+  ```json
+  {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Listen for Xdebug",
+        "type": "php",
+        "request": "launch",
+        "port": 9003,
+        "pathMappings": {
+          "/app": "${workspaceFolder}/symfony"
+        }
+      }
+    ]
+  }
+  ```
