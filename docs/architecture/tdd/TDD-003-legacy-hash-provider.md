@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted 2026-12-25 — extension implemented (TASK-035); client, bundle and stand to follow |
+| Status | Implemented 2026-12-25 — extension 0.1.0, client 0.5.0, bundle 0.5.0, stand (EPIC-005) |
 | Epic | [EPIC-005](../../backlog/epics/EPIC-005-legacy-password-hash-provider.md) |
 | Decisions | [0011](../adr/0011-verify-only-legacy-hash-providers.md) (Accepted), [0005](../adr/0005-release-identifier-requirement-change-as-0-2-0.md) (versioning), [0006](../adr/0006-prove-keycloak-semantics-with-e2e.md) (e2e) |
 | Repos | extension (`keycloak-legacy-password-hash-provider-extension`), `keycloak-php-client`, `symfony-keycloak-bundle`, `keycloak-cluster` |

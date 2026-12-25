@@ -36,7 +36,8 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | H1 | Key cache hardening (owner: next milestone, 2026-12-24) — [EPIC-003](backlog/epics/EPIC-003-signing-key-cache-hardening.md) | client, bundle | 1 |
 | 2 | Stand hardening, CI, Packagist, commit | stand, client, bundle | 1 |
 | 3a | Rewrite the legacy password hash provider | extension, client, bundle | 2 |
-| 3b | Bulk user migration command | bundle, client, stand | 3a |
+| 3b | Bulk user migration and a safe cut-over — [EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md) (Proposed) | bundle, client, stand | 3a |
+| H2 | Hardening from the project review — [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md) (Proposed) | bundle, client, extension, stand | — |
 | 4 | Keycloak events → PHP sync | extension, client, bundle, stand | 2 (3b helpful) |
 | 5 | Other frameworks (Laravel, Yii3, PSR-15) | new packages, stand | 1–4 |
 
@@ -124,7 +125,7 @@ Done as M3: [EPIC-004](backlog/epics/EPIC-004-stand-hardening-and-local-ci.md), 
 
 ## Step 3a — rewrite the legacy password hash provider
 
-In progress as M4: [EPIC-005](backlog/epics/EPIC-005-legacy-password-hash-provider.md) (2026-12-25).
+Done as M4: [EPIC-005](backlog/epics/EPIC-005-legacy-password-hash-provider.md), closed by the owner 2026-12-25.
 [ADR 0011](architecture/adr/0011-verify-only-legacy-hash-providers.md) is Accepted (owner, 2026-12-25); the design is
 [TDD-003](architecture/tdd/TDD-003-legacy-hash-provider.md). TDD-003 replaces the design below where they
 differ. Corrections from the facts checked on 2026-12-25:
@@ -184,7 +185,9 @@ passwords; non-constant-time MD5 compare; no Symfony legacy hashers; no cost lim
 
 ## Step 3b — bulk user migration command
 
-The stand proves one user at a time; real migrations need a batch tool.
+The stand proves one user at a time; real migrations need a batch tool. Planned as M5:
+[EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md) (Proposed). The project review of 2026-12-25 added
+the items below the original list.
 
 - [ ] Spike (Prototyper, throwaway): `POST /admin/realms/{realm}/partialImport` with
       credentials vs. per-user create — throughput, error reporting, how to read back ids.
@@ -196,6 +199,12 @@ The stand proves one user at a time; real migrations need a batch tool.
 - [ ] Client: partial import endpoint + DTOs if the spike picks it.
 - [ ] Stand: `keycloak:migration:flow` — seed N local users with mixed hashes, migrate,
       log in as a sample of them, re-run to prove idempotency.
+- [ ] Coexistence rule (review B1): a password changed in Symfony after export, including Symfony's own re-hash
+      on login, must not leave Keycloak with the old hash. Either re-export on change or block local changes;
+      record the decision first.
+- [ ] Cut-over runbook (review G1, B2): pre-flight, export, coexistence, cut-over, decommission, rollback.
+- [ ] Spike also measures the cut-over login storm: one legacy verification plus one argon2 hash per first login.
+- [ ] Legacy-credential report by algorithm id (moved here from the hardening backlog).
 
 ## Step 4 — Keycloak events → PHP sync
 
@@ -424,10 +433,15 @@ Milestones (target versions; flashlight: names and order only, no dates):
 |---|---|---|
 | M1 ✓ | Step 1 + EPIC-002 | client 0.1.1/0.2.0, bundle 0.1.2/0.2.0 |
 | M2 ✓ | H1 key cache hardening (EPIC-003, closed 2026-12-25) | client 0.3.0 (TTL/config change), bundle 0.3.0 (default cache pool); no backports (0.1 not maintained) |
-| M3 | Step 2: stand hardening, Packagist, local CI | stand only + library docs; library patch releases if code changes |
-| M4 | Step 3a + 3b: new hash provider, bulk migration | extension 1.0 (new ids), client/bundle minor |
-| M5 | Step 4: events | extension minor, client/bundle minor |
-| M6 | Step 5: other frameworks | core + Laravel/Yii3 packages 0.1 |
+| M3 ✓ | Step 2: stand hardening, local CI (Packagist deferred by the owner); EPIC-004, closed 2026-12-25 | stand; client 0.4.0, bundle 0.4.x (Keycloak 26.8, Symfony 8) |
+| M4 ✓ | Step 3a: new hash provider; EPIC-005, closed 2026-12-25 | extension 0.1.0, client 0.5.0, bundle 0.5.0 |
+| M5 | Step 3b: bulk migration and a safe cut-over (EPIC-006) | bundle minor, client minor if the spike needs it |
+| — | H2: hardening from the project review (EPIC-007), slotted by the owner | bundle minor (TLS guard), extension patch |
+| M6 | Step 4: events | extension minor, client/bundle minor |
+| M7 | Step 5: other frameworks | core + Laravel/Yii3 packages 0.1 |
+
+The 2026-12-25 project review split the old M4 (3a + 3b) into M4 and M5, and moved events and frameworks to M6 and
+M7. The extension shipped as 0.1.0, not 1.0: 1.0 waits for the first real cut-over.
 
 ### 2026-12-24 — ADR 0008 accepted; TDD-002 and EPIC-003 tasks (TASK-014 done)
 
@@ -720,6 +734,41 @@ Milestones (target versions; flashlight: names and order only, no dates):
 - The EPIC-005 review table is in the epic: all 8 criteria are met. Waiting for the owner: the stand PR, and closing
   EPIC-005 / M4.
 
+### 2026-12-25 — EPIC-005 / M4 closed; five-role review of the whole project
+
+- The owner approved: stand PR #34 merged, EPIC-005 closed, M4 closed. TDD-003 is Implemented.
+- The owner asked for a five-role review of the whole project before the next milestone, with plans updated
+  directly.
+- Checked on the stand while reviewing: with admin events and representations on, Keycloak 26.8.4 stores a created
+  user's representation without the imported hash (no `credentialData`, no `secretData`). This is not a risk; it is
+  re-checked on 26.0 in EPIC-006.
+
+| # | Role | Finding | Action |
+|---|------|---------|--------|
+| P1 | Prototyper | Bulk migration is still unproven: `partialImport` against per-user create, and the cut-over login storm (legacy verification plus an argon2 hash per first login) | EPIC-006 spike |
+| P2 | Prototyper | Could admin events leak imported hashes? | Checked: no, on 26.8.4; re-check on 26.0 in EPIC-006 |
+| B1 | Builder | Coexistence: a password changed in Symfony after export, even Symfony's re-hash on login, leaves Keycloak with the old hash; and the reverse | EPIC-006: decision record first, then re-export or block |
+| B2 | Builder | No rollback path after users have logged in to Keycloak | EPIC-006 runbook |
+| B3 | Builder | The bundle accepts an `http://` `base_url`; secrets, tokens and now hashes in clear | EPIC-007 item 1 (minor release) |
+| B4 | Builder | The two stand apps are copies with no drift check | EPIC-007 item 7 |
+| S1 | Sweeper | The milestone table was stale | Fixed here: M3 and M4 ticked, M5–M7 renumbered |
+| S2 | Sweeper | Old branches from before the revival | Still the owner's call (item 15 above) |
+| G1 | Grower | No cut-over runbook from pre-flight to decommission | EPIC-006 |
+| G2 | Grower | Operators cannot see migration progress | Legacy-credential report, now in EPIC-006 |
+| G3 | Grower | Three repositories with no stack page or compatibility matrix | EPIC-007 item 8 |
+| G4 | Grower | No Packagist blocks adoption | Recommend revisiting after M5 (backlog note) |
+| M1 | Maintainer | Offline JWT verification: disabled or logged-out users keep valid tokens until expiry, and this is undocumented | EPIC-007 item 2 |
+| M2 | Maintainer | The FIPS distribution of Keycloak cannot run the provider, and this is undocumented | EPIC-007 item 3 |
+| M3 | Maintainer | Locally built releases cannot be reproduced or verified by others | EPIC-007 item 4 |
+| M4 | Maintainer | No dependency audit in local CI | EPIC-007 item 5 |
+| M5 | Maintainer | Only two Keycloak versions are tested, and the supported range is unwritten | EPIC-007 item 6 |
+
+Still open for the owner, unchanged:
+- user-editable profile fields;
+- the strict `JwtPayload`;
+- old branches;
+- the identity key, which is now a prerequisite of EPIC-006.
+
 ## Hardening backlog
 
 - [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
@@ -768,7 +817,11 @@ Milestones (target versions; flashlight: names and order only, no dates):
       2026-12-25: the limits bound the cost of one login; revisit when a load test or a real cut-over shows heap
       pressure.
 - [ ] Step 3b: report how many users still have a legacy credential (by algorithm id), so operators know when the
-      migration is complete and when to expire the remaining hashes (TASK-033 review).
+      migration is complete and when to expire the remaining hashes (TASK-033 review). Now in EPIC-006.
+- [ ] H2: the project review hardening items (TLS guard, token revocation docs, FIPS, reproducible jar, dependency
+      audit, Keycloak support range, app drift check, stack page): [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md).
+- [ ] Packagist (owner deferral of 2026-12-25): the review recommends revisiting after M5. With bulk migration,
+      the libraries cover the core promise, and VCS installs cost every consumer GitHub API limits.
 - Trigger-based deferrals, picked up only when the trigger happens:
   - client `AttributeDto`: fold `withRequired()` / `withPermissions()` into a private `copy()` when
     a third such wither appears (TASK-002);
