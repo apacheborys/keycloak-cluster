@@ -26,7 +26,8 @@ symfony_matrix="$(sed -nE "s/^ *symfony: *\[(.*)\].*/\1/p" "$workflow" 2>/dev/nu
 symfony_versions="${SYMFONY_VERSIONS:-$symfony_matrix}"
 
 image_for() {
-    local version="$1" image="keycloak-ci-php:$1"
+    # Bump the suffix whenever the Dockerfile below changes, so that cached images are rebuilt.
+    local version="$1" image="keycloak-ci-php:$1-2"
     if ! docker image inspect "$image" >/dev/null 2>&1; then
         echo "Building $image ..." >&2
         docker build -q -t "$image" - >/dev/null <<EOF
@@ -34,6 +35,7 @@ FROM php:${version}-cli
 RUN apt-get update \\
  && apt-get install -y --no-install-recommends git unzip libzip-dev libonig-dev libicu-dev \\
  && docker-php-ext-install mbstring intl zip \\
+ && { pecl install pcov && docker-php-ext-enable pcov || echo "no pcov for PHP ${version}: coverage is skipped there"; } \\
  && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \\
  && rm -rf /var/lib/apt/lists/*
 EOF
@@ -97,6 +99,14 @@ fi
 step "phpstan"; composer phpstan -- --no-progress
 step "rector";  composer rector
 step "phpunit"; vendor/bin/phpunit --display-phpunit-deprecations
+# Line-coverage floor (TASK-043) where pcov exists; the PHP 8.6 image has no pecl yet.
+if composer run-script --list 2>/dev/null | grep -q "test:coverage"; then
+  if php -m | grep -qi "^pcov$"; then
+    step "coverage floor"; composer test:coverage
+  else
+    step "coverage floor: skipped, no pcov on this PHP"
+  fi
+fi
 '
 
 declare -a results=()
