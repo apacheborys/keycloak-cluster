@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — extension PR #5 merged, 0.1.0 released (PR #6, tag `v0.1.0`); stand PR #31 pinned to it |
+| Status | Done 2026-12-25 — extension PR #5 and #6 merged, 0.1.0 released (tag `v0.1.0`), stand PR #31 merged |
 | Epic | EPIC-005 |
 | Repo | extension, keycloak-cluster |
 | Depends on | TASK-035 |
@@ -48,6 +48,9 @@ After the owner approves:
 - With the 0.0.1 jar, `make legacy-hash` fails (it was red before the change).
 - The advanced suite stays green: the `argon`, `bcrypt` and `md5` scenarios now run through the aliases.
 - From a fresh clone, `make demo` downloads the pinned jar, checks it and is green (after the release).
+
+  Result: the fresh clone with a separate project name passed `make demo` and `make demo-sf8`. A wrong checksum stops
+  `make extension` and keeps the installed jar.
 
 ## Tests
 
