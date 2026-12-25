@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress — e2e and changelog done; merge and tag wait for the owner |
+| Status | Done 2026-12-24 — client 0.3.0 released (PR #34, tag 0.3.0) |
 | Epic | EPIC-003 |
 | Repo | keycloak-php-client |
 | Depends on | TASK-015…017 |

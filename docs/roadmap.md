@@ -444,16 +444,46 @@ Milestones (target versions; flashlight: names and order only, no dates):
   start costs up to twice the wait, short HTTP timeouts recommended). A true parallel race cannot be
   shown by sequential unit tests: stand load run added to TASK-020.
 
+### 2026-12-24 — client 0.3.0 released; bundle TASK-019 in review (PR #16)
+
+- Owner approved Addendum 1; client PR #34 merged, tag and release 0.3.0; stand docs PR #16 merged.
+- Bundle: `cache_pool` defaults to `cache.app`, `signing_keys` options, `keycloak:signing-keys:refresh`, and a cache
+  warmer on `cache:warmup` / `cache:clear` (owner's idea). Checked on the stand before release.
+- Skill review: build-log warning when the pool is APCu (CLI and FPM do not share it), verified in a real
+  build. Details in TASK-019.
+
+### 2026-12-24 — TASK-020: stand on 0.3, fresh-volume run, load run; bundle 0.3.0 released
+
+- Owner approved bundle PR #16, which was merged; tag and release 0.3.0 followed. The stand requires client and
+  bundle `^0.3.0`, and the advanced suite runs `keycloak:signing-keys:refresh`.
+- Fresh-volume run in a separate compose project (the stand's volumes untouched): advanced suite and client
+  e2e 46/46 green. The temporary project's volume `kc-fresh_postgres-data` is left for the owner to remove;
+  deleting volumes is not done without the owner's request.
+- Load run (`scripts/load-run-signing-keys.sh`): steady state is exactly one fetch per refresh-ahead cycle, with
+  no 401 across ~150 000 verifications. A synchronised cold start fetches 3–8 times out of 8 processes; the warmer
+  avoids it. Details and the recommendation are in TASK-020.
+- Skill review (five roles):
+  - an invented figure in the first draft of the results was replaced with measured runs;
+  - the token file is removed on failure too;
+  - the script's labels were corrected;
+  - the cold-start claim ("rare" race) was corrected and the measurement limits recorded (one host,
+    filesystem pool);
+  - the new backlog item narrows the race.
+
 ## Hardening backlog
 
-- [ ] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
-      entry. In progress as M2: [EPIC-003](backlog/epics/EPIC-003-signing-key-cache-hardening.md),
+- [x] H1 Key cache hardening (keycloak-php-client, bundle config): see the 2026-12-24 review-log
+      entries. Delivered as M2 (client and bundle 0.3.0); epic closing waits for the owner: [EPIC-003](backlog/epics/EPIC-003-signing-key-cache-hardening.md),
       ADR 0008 (Accepted 2026-12-24), TDD-002.
 - [x] Support policy for maintenance branches. Owner decision, 2026-12-24: the libraries have no users yet, so
       `0.1` is not maintained and fixes are not backported. Revisit when the first consumer appears.
 - [ ] ADR 0007 option C: the authenticator cross-checks `sub` with the persisted Keycloak id, as
       defense in depth. Decide together with step 4, where local copies carry `keycloakId`.
 - [ ] Decision: should non-identifier mapped attributes (for example a first name) stay user-editable?
+- [ ] Narrow the cold-start refresh race (ADR 0008 residual). TASK-020 load run: 3–8 of 8 processes that start
+      in the same millisecond fetch JWKS or discovery once; steady state is exact. Option: write a unique
+      marker, re-read it after a short random delay, refresh only if still ours (needs an ADR 0008 addendum).
+      Deferred: the cache warmer removes the cold start on deploy; option A (distributed lock) stays deferred.
 - [ ] Low-level `KeycloakJwtVerificationService` derives the realm from the token's `iss`: unbounded realm names
       (one discovery request and cache entry each). Older than ADR 0008; the acceptance path and the bundle
       check the issuer allowlist first. Option: an optional allowlist of realms in the verifier. Found in the

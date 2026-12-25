@@ -8,8 +8,8 @@
         "ext-ctype": "*",
         "ext-iconv": "*",
         "ext-openssl": "*",
-        "apacheborys/keycloak-php-client": "^0.2",
-        "apacheborys/symfony-keycloak-bundle": "^0.2",
+        "apacheborys/keycloak-php-client": "^0.3",
+        "apacheborys/symfony-keycloak-bundle": "^0.3",
         "doctrine/doctrine-bundle": "^3.2",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.6",
@@ -67,6 +67,7 @@
         "keycloak:advanced-suite": [
             "@keycloak:bootstrap",
             "@keycloak:identifier-check",
+            "@keycloak:signing-keys-refresh",
             "@keycloak:jwt-policy",
             "@keycloak:functional-suite",
             "@keycloak:role-flow",
@@ -76,6 +77,7 @@
             "@keycloak:local-id-fallback-flow"
         ],
         "keycloak:functional-suite": "XDEBUG_MODE=off php bin/console keycloak:functional-suite",
+        "keycloak:signing-keys-refresh": "XDEBUG_MODE=off php bin/console keycloak:signing-keys:refresh",
         "post-install-cmd": [
             "@auto-scripts"
         ],

@@ -123,6 +123,17 @@ Use `--help` for URL, realm, interval and timeout settings. The script requires
 Bash and curl; it reads no credentials and changes no application data.
 It exits with code 1 if any load balancer check failed during the run.
 
+## Signing-key load run
+
+`./scripts/load-run-signing-keys.sh [--warm] [workers] [duration]` checks the signing-key cache of
+client/bundle 0.3 under concurrency (ADR 0008 Addendum 1). Parallel PHP processes verify real tokens for
+`duration` seconds (default 8 workers, 300 s). They use the `loadrun` environment: TTL 60 s, refresh interval
+5 s, an empty pool at the start. With `--warm` the pool is filled first, as the cache warmer does on deploy.
+The script then counts JWKS and discovery requests in the nginx log. It reports the fetches at the start,
+the scheduled refreshes against a budget, and duplicate refreshes. It exits 1 if a valid token was not
+accepted, if there were more refreshes than the budget, or if a later refresh was duplicated. Do not run the
+cluster monitor at the same time.
+
 ## Extensions
 - Place your JARs/extension folders into `extensions/` (mounted to `/opt/keycloak/providers` on both nodes).
 - After changing `extensions/`: `docker compose restart keycloak-1 keycloak-2`.

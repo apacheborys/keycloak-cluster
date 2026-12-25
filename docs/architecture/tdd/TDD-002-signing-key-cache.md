@@ -160,7 +160,10 @@ keycloak_bridge:
 - Command `keycloak:signing-keys:refresh [--realm=...]` calls `refreshSigningKeys()` for every realm
   derived from `security.allowed_issuers` (or the given ones). It exits non-zero if any realm failed,
   so cron reports it.
-- A compiler pass handles the no-pool case. If the pool is the default `cache.app` and it is not
+- Cache warmer (owner's request, 2026-12-24): with `signing_keys.warm_up: true` (default), `cache:warmup` and
+  `cache:clear` call `refreshSigningKeys()` for the same realms. The warmer is optional and never fails. Failures are
+  logged, and requests then fetch the keys themselves. It is skipped with a warning when there is no pool.
+- A compiler pass handles the no-pool case, and warns when the pool is APCu (not shared by the CLI and PHP-FPM). If the pool is the default `cache.app` and it is not
   defined, the pass falls back to no pool. When there is no pool, explicit `null` included, it writes
   a warning to the container build log. The message names the effect: under PHP-FPM, keys are cached
   for one request only.
