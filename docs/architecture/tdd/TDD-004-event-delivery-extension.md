@@ -78,12 +78,14 @@ The cloud jars depend on `core` with `provided` scope. An operator copies `core`
 
 `DeliveryEventListener.onEvent(Event)` and `onEvent(AdminEvent, boolean)`:
 
-1. **Read the realm's settings.** These come from a per-node cache keyed by realm id and invalidated when the
-   component changes (§4.5). If delivery is off or the event type is not selected, return. This is the hot path
-   and costs one map lookup.
+1. **Read the realm's settings.** Event types outside the mapping table return first, before anything is read.
+   The settings are then read from the realm's settings component, which Keycloak's realm cache already holds
+   and invalidates across the cluster, so the extension keeps no cache of its own (TASK-058). If delivery is
+   off or the event type is not selected, return.
 2. **Map the event** to an envelope (§4.6). Unmapped types return.
 3. **Enlist an after-completion transaction.** Its `commitImpl` runs only if the change committed. It opens its own
-   transaction with `KeycloakModelUtils.runJobInTransaction` and inserts the row.
+   transaction with `KeycloakModelUtils.runJobInTransaction` and inserts the row with native SQL (no JPA entity is
+   mapped). Without an active request transaction the row is written at once, still in its own transaction.
    - The outbox transaction sets a statement and lock timeout. The default is 200 ms, as the SPI option
      `outbox-timeout-ms`. On Postgres this is `SET LOCAL lock_timeout` and `statement_timeout`; on other databases
      the JPA query timeout hint. The mechanism per database is listed in the module README.
@@ -117,7 +119,7 @@ data.
 - **Claim.** A short transaction selects up to `batch-size` (default 50) rows:
   - `STATUS = PENDING`, `NEXT_ATTEMPT_AT <= now`, and no live lease;
   - `REALM_ID` not among the realms whose delivery is off or whose circuit is open on this node (the list comes
-    from the settings cache), so such rows are never sent;
+    from the realms' settings components), so such rows are never sent;
   - locked with `PESSIMISTIC_WRITE` and lock timeout -2, which is `SKIP LOCKED`;
   - then `LEASE_OWNER` = node and `LEASE_UNTIL` = now + `lease` (default 60 s) are set, and the transaction
     commits.
@@ -188,8 +190,9 @@ uses `HttpsURLConnection` with a fixed resolver, or records the gap as a residua
 
 ### 4.5 Realm settings (admin console and Admin REST API)
 
-- **One component per realm.** Its provider type is `org.keycloak.services.ui.extend.UiTabProvider` and its id is
-  `event-delivery`; the tab title is "Event delivery", in Realm settings, `?tab=event-delivery`.
+- **One component per realm.** Its provider type is `org.keycloak.services.ui.extend.UiTabProvider` and its
+  provider id is `Event delivery`, because the console shows the id as the tab title; in Realm settings,
+  `?tab=event-delivery`. A second component in a realm is refused on save.
 - **Fields:**
   - `enabled`;
   - `transport`: a list of the transports installed on the server;
@@ -207,8 +210,15 @@ uses `HttpsURLConnection` with a fixed resolver, or records the gap as a residua
 - **Visibility.** The tab appears when the operator enables `declarative-ui`. Without it, the same component is
   managed over the Admin REST API (`/admin/realms/{realm}/components`), realm import, or Terraform. The README
   shows both.
-- **Cache.** The node's settings cache listens for component updates (`ProviderEvent` for the component) and
-  reloads the realm's entry. A cluster-wide invalidation message reaches the other nodes.
+- **No cache of its own** (changed in TASK-058). The component lives in Keycloak's realm cache, which is
+  invalidated across the cluster on every change, so a read per mapped event is a lookup in memory.
+- **Listener registration.** On 26.8 the listener is global (`isGlobal`), so it runs for every realm. 26.0 has no
+  global listeners and calls only the listeners a realm names, so enabling delivery there adds `event-delivery`
+  to the realm's event listeners (TASK-058).
+- **Operator policy.** Each transport declares its policy options in `getConfigMetadata()`, as Keycloak SPIs do.
+  Their values, from `spi-event-delivery-transport-<id>-*`, are read at start and passed to `validate`.
+- **Validation messages.** Keycloak formats a validation message with `MessageFormat`, so a transport's message
+  is passed as a parameter, and braces or quotes in it are shown as written.
 - **Secret on export** (checked in TASK-057 on 26.0.5 and 26.8.4):
   - the Admin API and partial export mask the secret;
   - a full `kc.sh export` writes it in clear.
@@ -369,11 +379,12 @@ Tasks, in order. Each is a PR with local CI and a five-role review; releases wai
 1. **TASK-057.** Repository skeleton: multi-module build, gates, CI file with SHA-pinned actions, an empty SPI and
    module READMEs. Check the secret-export behaviour (§4.5) and Micrometer on both versions (§4.3).
 2. **TASK-058.** Core recording: settings component and tab, envelope mapping, listener, after-commit insert with
-   timeout, Liquibase table. Stand: the profile, bootstrap, the broken-table test. README: install, uninstall (the
-   table stays until dropped by hand), and settings over the REST API.
+   timeout, Liquibase table. README: install, uninstall (the table stays until dropped by hand), and settings
+   over the REST API. The stand part moved to TASK-060: delivery needs an installed transport.
 3. **TASK-059.** Dispatcher: claim with lease and `SKIP LOCKED`, settle, backoff, circuit breaker, retention, bound.
    Two-node tests.
-4. **TASK-060.** `http` transport and operator policy. Shared signature vectors.
+4. **TASK-060.** `http` transport and operator policy. Shared signature vectors. Stand: the profile, bootstrap,
+   and the broken-table and locked-table tests in `make events-e2e` (moved from TASK-058).
 5. **TASK-061.** Client 0.8.0: verifier, parser, the stored-event mapper with the shared vectors, and
    `KeycloakEventFeed` (ADR 0015). Release after the owner approves.
 6. **TASK-062.** Bundle: route, handler, dedupe, events, catch-up, reconcile. Release after the owner approves.
