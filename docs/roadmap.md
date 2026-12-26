@@ -863,8 +863,8 @@ Still open for the owner, unchanged:
   - the PHP verifier and parser (client 0.8.0), and the route, dedupe, events and reconcile (bundle);
   - the stand profile and fitness functions;
   - the rollout as TASK-057 to TASK-065.
-- Open for the owner: whether `user.locked` stays; renaming the repository to `keycloak-event-delivery`; the
-  defaults.
+- The owner accepted TDD-004 with its proposals: `user.locked` stays, the repository is renamed to
+  `keycloak-event-delivery`, and the defaults stand.
 
 ### 2026-12-26 — Releases client 0.7.0 and bundle 0.5.4; transports spike (TASK-056), ADR 0014 proposed
 

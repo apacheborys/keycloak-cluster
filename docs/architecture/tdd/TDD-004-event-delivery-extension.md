@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Proposed 2026-12-26 — waits for the owner's approval |
+| Status | Accepted 2026-12-26 by the owner, with the proposals in §9 |
 | Epic | [EPIC-008](../../backlog/epics/EPIC-008-keycloak-event-webhooks.md) (milestone M6) |
 | Decisions | [0012](../adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (outbox, dispatcher), [0013](../adr/0013-outbox-row-in-its-own-transaction-after-commit.md) (row after commit, own transaction), [0014](../adr/0014-pluggable-delivery-transports-and-realm-settings.md) (transports, realm settings), [0006](../adr/0006-prove-keycloak-semantics-with-e2e.md) (e2e) |
 | Evidence | [TASK-055](../../backlog/tasks/TASK-055-outbox-spike.md) (outbox, timer, JPA), [TASK-056](../../backlog/tasks/TASK-056-transports-and-realm-settings-spike.md) (SQS, Pub/Sub, admin tab) |
@@ -391,7 +391,7 @@ HTTP delivery (steps 1–7) is useful on its own. The cloud transports follow wi
 
 ## 9. Open questions
 
-For the owner:
+Decided by the owner on 2026-12-26, as proposed:
 
 1. **Login events.** None are delivered (non-goal). Should `user.locked` stay, as the only security-flavoured
    event? Proposal: yes.
