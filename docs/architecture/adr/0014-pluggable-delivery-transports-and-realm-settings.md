@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
@@ -23,7 +23,7 @@ Proposed
 | Pub/Sub client | A. Official gRPC client (large, gRPC and Netty). B. **REST publish with `java.net.http`, plus `google-auth-library` for credentials** | B: a 6.5 MB jar, and no gRPC inside Keycloak |
 | Where settings live | A. SPI options (server-wide, needs a restart). B. Realm attributes (no form, no validation). C. **One component per realm, shown as a realm-settings tab (`UiTabProvider`)** | C: per realm, validated on save, editable over the Admin REST API and realm import too |
 
-## Decision (proposed)
+## Decision
 
 1. **Transport SPI.**
    - The extension defines an `event-delivery-transport` SPI.
@@ -91,7 +91,7 @@ Proposed
 
 - Author: Claude (for the owner)
 - Created: 2026-12-26
-- Approved by / date: pending
+- Approved by / date: Borys, 2026-12-26 (as proposed: one transport per realm; the tab needs `declarative-ui`)
 - Related: ADR 0012, ADR 0013, EPIC-008, TASK-056 (spike).
 - For the owner:
   - one transport per realm (as asked), or several destinations per realm later;

@@ -861,7 +861,7 @@ Still open for the owner, unchanged:
   - a `UiTabProvider` stores one component per realm, with validation and a masked secret;
   - the console shows the tab only with the experimental `declarative-ui` feature. The settings work over the
     Admin REST API without it.
-- [ADR 0014](architecture/adr/0014-pluggable-delivery-transports-and-realm-settings.md) is Proposed:
+- [ADR 0014](architecture/adr/0014-pluggable-delivery-transports-and-realm-settings.md), accepted by the owner the same day as proposed:
   - a transport SPI, with `http` in the core and the cloud transports in optional jars;
   - one realm component for the settings;
   - cloud credentials from the default chains;

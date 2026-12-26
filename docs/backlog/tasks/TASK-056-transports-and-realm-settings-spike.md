@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Done 2026-12-26 — findings below; the design goes to ADR 0014 (Proposed) |
+| Status | Done 2026-12-26 — findings below; the design went to ADR 0014, accepted by the owner |
 | Epic | [EPIC-008](../epics/EPIC-008-keycloak-event-webhooks.md) |
 | Repos | none (throwaway code, not kept) |
 | Size | S |
@@ -62,5 +62,8 @@ and whether the admin console can show our settings.
     else's queue. The operator's server-wide allowlist bounds this;
   - cloud credentials stay out of realm settings (default chains), and the secret is masked or kept in the vault;
   - the spike stand is stopped, with its volumes left for the owner.
-- **Deferred to the TDD:** realm export of the secret field; FIFO and ordering behaviour under retries; IAM
-  policies to document.
+- **Deferred to the TDD:**
+  - realm export of the secret field;
+  - FIFO and ordering behaviour under retries;
+  - what happens to rows already in the outbox when a realm switches transport or is disabled;
+  - the IAM policies to document.
