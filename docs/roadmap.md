@@ -847,6 +847,27 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — Five-role audit of the whole codebase after M5
+
+The owner asked for an audit of all four repositories before M6, and made it a rule: every milestone ends with
+one. Read: the client's JWT, token, cache and HTTP paths; the bundle's authenticator, user and wiring; the
+extension's verifiers and provider; the stand's compose file. Checked on the stand (Keycloak 26.8.4) with a
+temporary user, removed afterwards.
+
+| # | Role | Finding | Action |
+|---|------|---------|--------|
+| A1 | Builder | The token type is never checked. A Keycloak ID token (`typ` "ID", `aud` = the client) is signed with the same key and issuer. On the stand it is rejected only because it has no `scope` claim, which `JwtPayload` happens to require. Once that strictness is relaxed (backlog), or a mapper adds `scope` to ID tokens, an app whose allowed audiences include its own client id accepts ID tokens as access tokens | Backlog: acceptance requires `typ` "Bearer". Must land before the `JwtPayload` relaxation |
+| A2 | Builder | Admin token cache: a cached token is kept until 1 s before `expires_in`, and a 401 from the Admin API does not evict it. Clock skew or a revoked token gives 401s until the cached copy expires | Backlog: on a 401, drop the cached token and retry once; a wider default skew |
+| A3 | Maintainer | The admin access token (manage-users power) is cached in plain text in the application's cache pool, `cache.app` by default, which may be a shared filesystem or Redis | Backlog: a separate pool option for the admin token, and a rule in `docs/stack.md` |
+| A4 | Grower | Roles from every client in `resource_access` become Symfony roles: a user who is `admin` in another client is `admin` here unless the callsign prefix is set. Keycloak's own roles (`offline_access`, `uma_authorization`, `default-roles-*`) also arrive | Backlog: an option listing the clients whose roles count (default: all, as today), and a warning in the bundle's security doc |
+| A5 | Maintainer | The stand publishes Postgres, both Keycloak nodes, Nginx and the apps on all interfaces, with the well-known passwords of `.env` (`admin`/`admin`) | Backlog: bind the stand's ports to `127.0.0.1` by default |
+| A6 | Builder | The realm is put into Admin and OIDC paths without URL encoding (role names are encoded). It comes from configuration, except in the low-level verifier, which takes it from the token | Folded into the existing realm-allowlist item of the hardening backlog |
+| A7 | Sweeper | The "token parsing is stricter than OIDC" backlog item still listed `resource_access.account`, accepted since client 0.6.0 | Fixed here |
+| A8 | Prototyper | Bulk migration and cut-over are still unproven, and so is the load on Keycloak of a webhook outbox | Unchanged: EPIC-006 (later); M6 starts with its own spike (EPIC-008) |
+
+No new dead code (TASK-051 was the sweep). The extension's checks hold: constant-time comparisons, cost limits
+checked before any work, buffers cleared, and hashing refused (verify-only).
+
 ### 2026-12-26 — M5 closed: client 0.6.0, bundle 0.5.3
 
 - The owner approved: stand #50 and the README links (client #51, bundle #33, extension #8) merged; EPIC-007 and
@@ -979,10 +1000,21 @@ Still open for the owner, unchanged:
 - [ ] Bundle: support Symfony 8 (TASK-029 finding). Taken up by the owner on 2026-12-25 as TASK-032 (ADR 0010):
       bundle on `^7.4 || ^8.0`, CI on both lines, and a Symfony 8 app on the stand.
 - [ ] Decision: should non-identifier mapped attributes (for example a first name) stay user-editable?
-- [ ] Client token parsing is stricter than OIDC (TASK-027 review): `JwtPayload` requires `acr`,
-      `email_verified`, `preferred_username`, `resource_access.account` and a UUID `sub`. Lightweight access tokens,
+- [ ] Client token parsing is stricter than OIDC (TASK-027 review): `JwtPayload` requires `acr`, `scope`,
+      `email_verified`, `preferred_username` and a UUID `sub` (`resource_access.account` is optional since client
+      0.6.0). Prerequisite: the `typ` check of audit finding A1. Today the required `scope` is what rejects ID
+      tokens. Lightweight access tokens,
       clients without the `account` audience, or transient federated users (non-UUID `sub`) would fail to parse.
       Relax to what the library actually uses; needs a decision on the public getters' types.
+- [ ] Audit A1: the acceptance path (client `KeycloakService::verifyJwt()`, bundle authenticator) requires `typ`
+      "Bearer", so an ID token is never accepted as an access token. Client minor, with an upgrade note.
+- [ ] Audit A2: the admin token provider drops its cached token on a 401 from the Admin API and retries once.
+      The default safety skew grows from 1 s to about 30 s.
+- [ ] Audit A3: the admin access token gets its own cache option in the bundle (default: no cache, or a pool
+      named by the application). `docs/stack.md` states where it lives.
+- [ ] Audit A4: a bundle option listing the clients whose `resource_access` roles count (default: all, as
+      today), and a warning in `docs/security.md`.
+- [ ] Audit A5: the stand binds its published ports to `127.0.0.1` by default; one variable opens them.
 - [ ] Narrow the cold-start refresh race (ADR 0008 residual). TASK-020 load run: 3–8 of 8 processes that start
       in the same millisecond fetch JWKS or discovery once; steady state is exact. Option: write a unique
       marker, re-read it after a short random delay, refresh only if still ours (needs an ADR 0008 addendum).
@@ -990,7 +1022,7 @@ Still open for the owner, unchanged:
 - [ ] Low-level `KeycloakJwtVerificationService` derives the realm from the token's `iss`: unbounded realm names
       (one discovery request and cache entry each). Older than ADR 0008; the acceptance path and the bundle
       check the issuer allowlist first. Option: an optional allowlist of realms in the verifier. Found in the
-      TASK-015 review, 2026-12-24.
+      TASK-015 review, 2026-12-24. The same change should URL-encode the realm in every path (audit A6).
       Bootstrap makes every ensured attribute admin-editable only (since client 0.1.1 / bundle
       0.1.2). That is safe, but users can no longer edit their profile in the Account Console.
       Owner decides. Implement in step 2 if it changes.
