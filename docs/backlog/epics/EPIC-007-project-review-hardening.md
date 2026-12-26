@@ -40,7 +40,7 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
    verification and acceptance, the signing-key cache, credential building, `PasswordHashExporter`.
 6. **Dependency hygiene:** ([TASK-045](../tasks/TASK-045-dependency-hygiene.md), done) `composer audit`, `composer-dependency-analyser` (unused or missing dependencies),
    `composer normalize`.
-7. **Stand:** ([TASK-046](../tasks/TASK-046-stand-lint.md), in review) `ruff` for the Python scripts, `shellcheck` for `scripts/*.sh`, `hadolint` for the Dockerfile, a
+7. **Stand:** ([TASK-046](../tasks/TASK-046-stand-lint.md), done) `ruff` for the Python scripts, `shellcheck` for `scripts/*.sh`, `hadolint` for the Dockerfile, a
    drift check between `symfony/src` and `symfony8/src`. All of it in `make test REPO=keycloak-cluster`, or in a new
    `make lint`.
 8. **Extension: Java gates and a reproducible build.** In review as extension PR #7.
@@ -49,7 +49,8 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
    - stale docs;
    - the stand's duplicated HTTP helper (trigger reached?);
    - the old branches (owner);
-   - clear the client's PHPStan test baseline (214 entries at TASK-040);
+   - clear the client's PHPStan test baseline (214 entries at TASK-040)
+     ([TASK-047](../tasks/TASK-047-clear-phpstan-test-baseline.md), in review);
    - decide whether `JwtPayload` should accept a token without `resource_access.account` (TASK-040 finding);
    - drop the bundle's duplicate role-type checks once it requires client 0.5.1.
 10. **Cheap documentation** of the review's safeguard gaps (no code), so that operators know the rules the services

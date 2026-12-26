@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-cluster#45 |
+| Status | Done 2026-12-26 — keycloak-cluster#45 merged |
 | Epic | EPIC-007, item 7 |
 | Repos | keycloak-cluster |
 | Size | S |
