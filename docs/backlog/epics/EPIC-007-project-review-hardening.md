@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress — approved by the owner 2026-12-25 (milestone M5) |
+| Status | Done — closed by the owner 2026-12-26 (milestone M5) |
 | Roadmap | Milestone M5 |
 | Repos | keycloak-php-client, symfony-keycloak-bundle, keycloak-legacy-hash, keycloak-cluster |
 
@@ -57,7 +57,7 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
      ([TASK-050](../tasks/TASK-050-optional-role-claims.md), done: yes, missing role claims mean no roles);
    - drop the bundle's duplicate role-type checks once it requires client 0.5.1
      ([TASK-048](../tasks/TASK-048-bundle-role-checks.md), done).
-10. **Cheap documentation** ([TASK-052](../tasks/TASK-052-stack-page-and-operating-rules.md), in review) of the review's safeguard gaps (no code), so that operators know the rules the services
+10. **Cheap documentation** ([TASK-052](../tasks/TASK-052-stack-page-and-operating-rules.md), done) of the review's safeguard gaps (no code), so that operators know the rules the services
     must follow by discipline:
     - TLS for `base_url`;
     - offline JWTs stay valid until they expire;
@@ -72,3 +72,12 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
 - The gates are part of the Definition of Done (`docs/backlog/README.md`).
 - Library releases that change only tooling or internals are patch releases; any public API change is a minor
   release with an upgrade note.
+
+Checked 2026-12-26 at closing:
+- local CI is green in all four repositories (client 3 lanes, bundle 6, extension 2, stand `make lint`), with no
+  PHPStan baseline. Every inline ignore states its reason; the last three without one got it in the release PRs.
+  The hadolint and dependency-analyser ignores give theirs in their config files;
+- the Definition of Done lists the gates;
+- releases: client 0.5.1 and 0.5.2 (patches), client 0.6.0 (minor: `php-http/discovery` dropped, tokens without
+  role claims accepted, Internal namespaces `@internal`; upgrade notes), bundle 0.5.3 (patch: works with client
+  0.5.2 and 0.6, deprecations only; upgrade notes).

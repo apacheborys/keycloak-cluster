@@ -8,8 +8,8 @@ come later, one at a time, as the owner decided on 2026-12-25.
 
 | Repository | What it is | Latest release (2026-12-26) |
 |---|---|---|
-| [keycloak-php-client](https://github.com/apacheborys/keycloak-php-client) | PHP client for the Keycloak Admin API and OIDC: users, roles, user profile, JWT verification, password-hash import | 0.5.2 |
-| [symfony-keycloak-bundle](https://github.com/apacheborys/symfony-keycloak-bundle) | Symfony bundle: service wiring, JWT authenticator, password-hash export | 0.5.2 |
+| [keycloak-php-client](https://github.com/apacheborys/keycloak-php-client) | PHP client for the Keycloak Admin API and OIDC: users, roles, user profile, JWT verification, password-hash import | 0.6.0 |
+| [symfony-keycloak-bundle](https://github.com/apacheborys/symfony-keycloak-bundle) | Symfony bundle: service wiring, JWT authenticator, password-hash export | 0.5.3 |
 | [keycloak-legacy-password-hash-provider-extension](https://github.com/apacheborys/keycloak-legacy-password-hash-provider-extension) | Keycloak extension: verifies imported PHP and Symfony hashes on first login, then Keycloak re-hashes | v0.1.0 |
 | keycloak-cluster (this repository) | Demo stand: two Keycloak nodes, Postgres, Nginx, Symfony 7.4 and 8 apps; the docs of record | — |
 
@@ -26,8 +26,8 @@ None of them is on Packagist yet. Install them from GitHub as each README shows.
 | Java (extension) | built for Java 17; runs in Keycloak's own JVM | JDK 17 build |
 | Keycloak FIPS distribution | **not supported** | — |
 
-The client needs 0.5.2 or newer for tokens with `acr` "0" (SSO-cookie sessions). The bundle requires it from its
-next release.
+Bundle 0.5.3 works with client 0.5.2 and 0.6. Client 0.5.2 or newer is needed for tokens with `acr` "0"
+(SSO-cookie sessions); 0.6.0 also accepts tokens without role claims. The stand runs client 0.6.0 and bundle 0.5.3.
 
 ## Rules the services follow by themselves
 

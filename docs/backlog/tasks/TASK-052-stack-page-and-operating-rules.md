@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-cluster#50; README links: keycloak-php-client#51, symfony-keycloak-bundle#33, extension#8 |
+| Status | Done 2026-12-26 — keycloak-cluster#50; README links: keycloak-php-client#51, symfony-keycloak-bundle#33, extension#8 |
 | Epic | EPIC-007, item 10 |
 | Repos | keycloak-cluster (page), client, bundle, extension (one-line links) |
 | Size | S |
