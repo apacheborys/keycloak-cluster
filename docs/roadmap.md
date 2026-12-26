@@ -847,9 +847,28 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — TASK-059: event dispatcher (keycloak-event-delivery PR #3)
+
+- The owner merged keycloak-event-delivery #2 and stand #59 (TASK-058).
+- [TASK-059](backlog/tasks/TASK-059-event-dispatcher.md) in review: claim with a lease and `SKIP LOCKED`, send
+  outside transactions on a bounded pool, settle with backoff and dead rows, a circuit breaker per realm, and
+  housekeeping (retention, deleted realms, the per-realm bound, the depth gauge).
+- Checked by hand on two clustered nodes, 26.8.4 and 26.0.5:
+  - every event was sent exactly once, and the two nodes shared the work;
+  - retry, the circuit breaker and dead rows behaved as designed;
+  - when a node was killed mid-send, the other node sent the event after the lease expired;
+  - the bound and the cleanup of deleted realms worked.
+- TDD-004 amended:
+  - every node ticks, with no cluster-aware runner;
+  - the time budget is per realm send;
+  - housekeeping runs every minute;
+  - new option `send-timeout-ms`.
+- Review: the per-tick query of due realms is to be measured in the fitness runs (TASK-063), and TASK-060 keeps
+  response bodies out of `LAST_ERROR`.
+
 ### 2026-12-26 — TASK-058: event recording (keycloak-event-delivery PR #2)
 
-- [TASK-058](backlog/tasks/TASK-058-event-recording.md) in review: realm settings component and tab, envelope v1
+- [TASK-058](backlog/tasks/TASK-058-event-recording.md): realm settings component and tab, envelope v1
   with Keycloak's event id, the `event-delivery` listener (global on 26.8), and the outbox insert after commit
   with a 200 ms timeout.
 - Checked by hand on 26.0.5 and 26.8.4 with PostgreSQL:

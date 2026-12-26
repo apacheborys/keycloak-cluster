@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review 2026-12-26 — keycloak-event-delivery PR #2 |
+| Status | Done 2026-12-26 — keycloak-event-delivery PR #2, merged by the owner |
 | Epic | [EPIC-008](../epics/EPIC-008-keycloak-event-webhooks.md) |
 | Design | [TDD-004](../../architecture/tdd/TDD-004-event-delivery-extension.md) §4.2, §4.5, §4.6, rollout step 2; [ADR 0013](../../architecture/adr/0013-outbox-row-in-its-own-transaction-after-commit.md); [ADR 0015](../../architecture/adr/0015-catch-up-through-keycloak-stored-events.md) (event id) |
 | Repos | `keycloak-event-delivery` |
