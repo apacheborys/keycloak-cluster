@@ -847,6 +847,32 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — GitHub repository hardening; new repository keycloak-event-webhook
+
+- The owner accepted ADR 0013 and allowed a new public repository. `apacheborys/keycloak-event-webhook` was
+  created with the same policy files as the extension (MIT, SECURITY, code of conduct, contributing, templates,
+  code owners) and the same `main` ruleset as the client.
+- Audit of the GitHub settings of all repositories, done at the owner's request.
+  - Already right: the owner is the only collaborator; there are no deploy keys, webhooks or Actions secrets; the
+    workflow token is read-only and cannot approve PRs.
+  - Gaps found: tags unprotected everywhere, although Composer installs by tag; no `main` ruleset on the
+    extension; `SECURITY.md` asking for private reports while private reporting was off (bundle, extension,
+    stand); secret scanning and push protection off (extension, stand); Dependabot alerts off; third-party
+    actions referenced by tag, with any action allowed; fork workflows approved only for first-time contributors;
+    no LICENSE, SECURITY or CODEOWNERS in the stand; unused wikis; branches not deleted after merge.
+- Applied with the owner's approval, on all five repositories:
+  - a `tags` ruleset: no deletion, update or force-push, and creation by admins only, who bypass it to release;
+  - a `main` ruleset on the extension;
+  - private vulnerability reporting, secret scanning with push protection, and Dependabot alerts (alerts only,
+    no automatic PRs, so no Actions minutes);
+  - approval for workflows from every external contributor;
+  - only GitHub-owned actions and `shivammathur/setup-php` allowed;
+  - delete-branch-on-merge on, and wikis off on the client and bundle.
+- In PRs: actions pinned by SHA with `permissions: contents: read` in each workflow (client #54, bundle #36,
+  extension #9, which also adds CODEOWNERS); MIT LICENSE, SECURITY.md and CODEOWNERS for the stand (this PR).
+  After that, the stand's ruleset also requires code-owner review.
+- Signed commits are not required: with merge commits and local CI they add friction for little gain.
+
 ### 2026-12-26 — M6 opened: outbox spike (TASK-055), ADR 0013 proposed
 
 - The owner merged client #53, bundle #35 and stand #53 (TASK-053, TASK-054) and opened M6. Client 0.7.0 and the
