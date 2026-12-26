@@ -847,6 +847,30 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — Releases client 0.7.0 and bundle 0.5.4; transports spike (TASK-056), ADR 0014 proposed
+
+- Approved by the owner and released:
+  - client 0.7.0: only access tokens are accepted;
+  - bundle 0.5.4: works with client 0.5.2, 0.6 and 0.7.
+  - The new tag ruleset did not get in the way: admins bypass it.
+- The stand apps run client 0.7.0 and bundle 0.5.4. The suites, jwt-policy, legacy-hash and `make lint` are green.
+- The owner asked for an extensible extension that also delivers to AWS SQS and GCP Pub/Sub, with one set of
+  settings per realm in the admin console. Spike (TASK-056) on 26.0.5 and 26.8.4:
+  - the shaded SQS (5.1 MB) and Pub/Sub (6.5 MB) jars load together and deliver to ElasticMQ and the Pub/Sub
+    emulator;
+  - a `UiTabProvider` stores one component per realm, with validation and a masked secret;
+  - the console shows the tab only with the experimental `declarative-ui` feature. The settings work over the
+    Admin REST API without it.
+- [ADR 0014](architecture/adr/0014-pluggable-delivery-transports-and-realm-settings.md) is Proposed:
+  - a transport SPI, with `http` in the core and the cloud transports in optional jars;
+  - one realm component for the settings;
+  - cloud credentials from the default chains;
+  - an operator allowlist against SSRF.
+- Residual risks of the GitHub hardening, as promised:
+  - the admin bypass means a stolen admin token can still move tags. The owner should keep 2FA on, and keep the
+    local `gh` token's scopes in mind (`repo`, `workflow`);
+  - SHA-pinned actions do not update themselves, so they are refreshed at the audit after each milestone.
+
 ### 2026-12-26 — GitHub repository hardening; new repository keycloak-event-webhook
 
 - The owner accepted ADR 0013 and allowed a new public repository. `apacheborys/keycloak-event-webhook` was

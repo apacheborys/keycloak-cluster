@@ -4,8 +4,8 @@
 |---|---|
 | Status | In progress — M6 opened 2026-12-26; spike done ([TASK-055](../tasks/TASK-055-outbox-spike.md)); ADR 0013 accepted by the owner 2026-12-26 |
 | Roadmap | Step 4 / milestone M6 |
-| Decision | [ADR 0012](../../architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (Accepted); [ADR 0013](../../architecture/adr/0013-outbox-row-in-its-own-transaction-after-commit.md) (Accepted: the row after commit, in its own transaction) |
-| Repos | new `keycloak-event-webhook` (Java), keycloak-php-client, symfony-keycloak-bundle, keycloak-cluster |
+| Decision | [ADR 0012](../../architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (Accepted); [ADR 0013](../../architecture/adr/0013-outbox-row-in-its-own-transaction-after-commit.md) (Accepted: the row after commit, in its own transaction); [ADR 0014](../../architecture/adr/0014-pluggable-delivery-transports-and-realm-settings.md) (Proposed: transports and realm settings) |
+| Repos | `keycloak-event-webhook` (Java; created 2026-12-26), keycloak-php-client, symfony-keycloak-bundle, keycloak-cluster |
 
 ## Goal
 
@@ -16,6 +16,8 @@ Keycloak or a login.
 
 In:
 - A spike to settle the three open questions of ADR 0012 (done: TASK-055).
+- Extensible delivery (owner, 2026-12-26): a transport SPI with `http` in the core, and optional AWS SQS and GCP
+  Pub/Sub jars. One set of settings per realm, in the admin console. Spike done (TASK-056); design in ADR 0014.
 - A TDD.
 - The Java extension, in a new repository: outbox entity and changelog, the listener, a cluster-aware dispatcher,
   retention, signing. It has the quality gates of EPIC-007 from the first commit.
