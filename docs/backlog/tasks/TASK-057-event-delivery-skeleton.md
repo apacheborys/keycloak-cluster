@@ -59,4 +59,6 @@
   - the plain-text secret in full exports is documented, with the vault as the remedy;
   - the gauge pitfall is recorded for TASK-059;
   - actions are pinned and the workflow token is read-only;
+  - found in review and fixed: `mvnw` downloaded Maven without checking it. It now verifies
+    `distributionSha256Sum`, which was taken from a download matching Maven Central's published SHA-512;
   - the throwaway stands are stopped, with their volumes left for the owner.
