@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-php-client#49 (behaviour change: the owner decides at merge) |
+| Status | Done 2026-12-26 — approved by the owner; keycloak-php-client#49 merged |
 | Epic | EPIC-007, item 9 (TASK-040 finding) |
 | Repos | keycloak-php-client |
 | Size | S |

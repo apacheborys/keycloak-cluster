@@ -847,6 +847,18 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — TASK-051: library sweep (last part of item 9)
+
+- TASK-050 was approved by the owner and merged (client #49, stand #48).
+- TASK-051 is in review as client #50 and bundle #32.
+  - Client: the Internal namespaces are marked `@internal` and documented as outside the public API, and the dead
+    `KeycloakHttpCore::decodeJson()` is removed. The quality commands in the docs are current.
+  - Bundle: the signature-failure reason it no longer emits is deprecated, to be removed in 0.6, and the
+    quick-start asks for client ^0.5.2.
+- With this, every part of item 9 is done or in review. Next: item 10, documenting the safeguard gaps.
+- Pending release: client 0.6.0, which collects the changes since 0.5.2. Two of them are breaking: dropping
+  `php-http/discovery`, and accepting tokens without role claims. Then bundle 0.5.3 or 0.6.0, owner's call.
+
 ### 2026-12-26 — TASK-050: role claims optional
 
 - TASK-049 is merged (#47).
