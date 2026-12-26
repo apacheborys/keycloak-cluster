@@ -847,6 +847,36 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — TASK-057: event delivery skeleton (keycloak-event-delivery PR #1)
+
+- [TASK-057](backlog/tasks/TASK-057-event-delivery-skeleton.md) in review:
+  - a multi-module build with the legacy-hash extension's gates;
+  - the transport SPI contract in `core`;
+  - a script-only wrapper, and a CI file with pinned actions.
+- Local CI is green on 26.0.5 and 26.8.4.
+- Checked in Keycloak:
+  - the jar loads;
+  - Micrometer counters reach `/metrics`, but a gauge needs a strong reference;
+  - a component secret is masked by the API and partial export, and written in clear by `kc.sh export`. The
+    README will recommend a vault reference.
+
+### 2026-12-26 — TDD-004 accepted; repository renamed; catch-up checked (TASK-066), ADR 0015 proposed
+
+- TDD-004 is accepted (stand #57 merged), and the repository is renamed to `apacheborys/keycloak-event-delivery`.
+  GitHub redirects the old name.
+- The owner asked for a way for offline consumers to catch up, and assumed Keycloak's Admin API serves stored
+  events. TASK-066 confirmed it on 26.0.5 and 26.8.4:
+  - `/events` and `/admin-events` exist, and `view-events` is enough. On 26.8 the client also needs `kc-admin-api`;
+  - storage is off by default and keeps events forever once on;
+  - a usable cursor (`id`, epoch `dateFrom`, `direction=asc`) exists on 26.8.4 only;
+  - the listener sees the same event id that Keycloak stores;
+  - stored user events carry IP addresses and changed values.
+- [ADR 0015](architecture/adr/0015-catch-up-through-keycloak-stored-events.md) is Proposed:
+  - catch-up through that API, with the envelope id equal to Keycloak's id, so push and pull deduplicate;
+  - the mapping in PHP too, kept in step by shared vectors;
+  - newer Keycloak only;
+  - the full reconcile stays as the last resort.
+
 ### 2026-12-26 — TDD-004 proposed (event delivery)
 
 - The owner accepted ADR 0014 as proposed: one transport per realm, and the tab needs `declarative-ui`. Stand #56

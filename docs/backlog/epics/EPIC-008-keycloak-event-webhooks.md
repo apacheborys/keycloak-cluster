@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | In progress — M6 opened 2026-12-26; spike done ([TASK-055](../tasks/TASK-055-outbox-spike.md)); ADR 0013 accepted by the owner 2026-12-26 |
+| Status | In progress — M6 opened 2026-12-26; spike done ([TASK-055](../tasks/TASK-055-outbox-spike.md)); ADR 0013 accepted by the owner 2026-12-26; TDD-004 accepted; [TASK-057](../tasks/TASK-057-event-delivery-skeleton.md) (skeleton) in review |
 | Roadmap | Step 4 / milestone M6 |
 | Design | [TDD-004](../../architecture/tdd/TDD-004-event-delivery-extension.md) (Accepted) |
-| Decision | [ADR 0012](../../architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (Accepted); [ADR 0013](../../architecture/adr/0013-outbox-row-in-its-own-transaction-after-commit.md) (Accepted: the row after commit, in its own transaction); [ADR 0014](../../architecture/adr/0014-pluggable-delivery-transports-and-realm-settings.md) (Accepted: transports and realm settings) |
-| Repos | `keycloak-event-webhook` (Java; created 2026-12-26), keycloak-php-client, symfony-keycloak-bundle, keycloak-cluster |
+| Decision | [ADR 0012](../../architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (Accepted); [ADR 0013](../../architecture/adr/0013-outbox-row-in-its-own-transaction-after-commit.md) (Accepted: the row after commit, in its own transaction); [ADR 0014](../../architecture/adr/0014-pluggable-delivery-transports-and-realm-settings.md) (Accepted: transports and realm settings); [ADR 0015](../../architecture/adr/0015-catch-up-through-keycloak-stored-events.md) (Proposed: catch-up through Keycloak's stored events) |
+| Repos | `keycloak-event-delivery` (Java; created 2026-12-26 as `keycloak-event-webhook`, renamed the same day), keycloak-php-client, symfony-keycloak-bundle, keycloak-cluster |
 
 ## Goal
 
@@ -19,6 +19,8 @@ In:
 - A spike to settle the three open questions of ADR 0012 (done: TASK-055).
 - Extensible delivery (owner, 2026-12-26): a transport SPI with `http` in the core, and optional AWS SQS and GCP
   Pub/Sub jars. One set of settings per realm, in the admin console. Spike done (TASK-056); design in ADR 0014.
+- Catch-up for consumers that were offline (owner, 2026-12-26): Keycloak's stored-events Admin API, checked in
+  TASK-066; design in ADR 0015.
 - A TDD.
 - The Java extension, in a new repository: outbox entity and changelog, the listener, a cluster-aware dispatcher,
   retention, signing. It has the quality gates of EPIC-007 from the first commit.
