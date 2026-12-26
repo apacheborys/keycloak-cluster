@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — symfony-keycloak-bundle#31 |
+| Status | Done 2026-12-26 — symfony-keycloak-bundle#31 merged |
 | Epic | EPIC-007, item 9 (sweeper pass) |
 | Repos | symfony-keycloak-bundle (decision recorded for keycloak-php-client) |
 | Size | S |

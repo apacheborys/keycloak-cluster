@@ -847,6 +847,18 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — TASK-049: stand sweep
+
+- In review. Composer now comes from the official image in the stand and local CI images (CI tag `-3`). The unused
+  Symfony CLI is gone, and with it both installers piped from `curl` (the TASK-046 deferral is closed).
+- Stale stand docs fixed: library versions, the image contents, the Python version.
+- The HTTP helper trigger is not reached (2 services, trigger 4).
+- Old branches, approved by the owner: 62 deleted (60 merged, plus the two `0.1` release lines, whose heads are
+  recorded in TASK-049). The old local CI images were removed. TASK-047 and TASK-048 are merged (client #48,
+  bundle #31, stand #46).
+- Item 9 still open: dead code and over-wide public API in the libraries, stale library docs, and the
+  `resource_access.account` decision (TASK-040 finding).
+
 ### 2026-12-26 — TASK-047: client PHPStan test baseline cleared
 
 - TASK-046 is merged (#45). EPIC-007 item 9 starts, split into tasks by repository.
