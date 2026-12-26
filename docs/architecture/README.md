@@ -60,6 +60,7 @@ Architecture" anti-pattern: one place per decision).
 | [0010](adr/0010-symfony-8-app-on-the-stand.md) | The stand proves each supported Symfony line with its own app | Accepted |
 | [0011](adr/0011-verify-only-legacy-hash-providers.md) | Legacy passwords are verified by own verify-only providers with canonical ids | Accepted (Addendum 1) |
 | [0012](adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) | Keycloak sends webhooks through a transactional outbox, never from the request thread | Accepted |
+| [0013](adr/0013-outbox-row-in-its-own-transaction-after-commit.md) | The outbox row is written after the change commits, in its own transaction (amends 0012 rule 1) | Accepted |
 
 ### Technical design docs
 

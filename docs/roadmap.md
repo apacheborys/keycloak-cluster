@@ -209,8 +209,8 @@ the items below the original list.
 
 ## Step 4 — Keycloak events → PHP sync
 
-Planned as M6: [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md). [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md)
-(Proposed) replaces the "async bounded executor" below with a transactional outbox, at the owner's request
+M6, in progress: [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md). [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md)
+(Accepted; rule 1 amended by ADR 0013, accepted 2026-12-26) replaces the "async bounded executor" below with a transactional outbox, at the owner's request
 (2026-12-25): a dead endpoint must never slow down Keycloak. The plan below stays as history until the TDD is
 written.
 
@@ -846,6 +846,24 @@ Still open for the owner, unchanged:
   ships in bundle 0.5.2.
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
+
+### 2026-12-26 — M6 opened: outbox spike (TASK-055), ADR 0013 proposed
+
+- The owner merged client #53, bundle #35 and stand #53 (TASK-053, TASK-054) and opened M6. Client 0.7.0 and the
+  bundle release still wait for the owner's go-ahead.
+- Spike on throwaway two-node clusters, 26.0.5 and 26.8.4 (details in TASK-055):
+  - every event tested arrives inside an active transaction;
+  - admin events reach listeners without `adminEventsEnabled`;
+  - `ClusterAwareScheduledTaskRunner` only prevents concurrent runs, so a row lease is required;
+  - a JPA entity needs `keycloak-model-jpa` at compile time only;
+  - both SPIs are flagged internal.
+- New finding: an outbox insert that fails in the same transaction fails the login (500) and rolls back admin
+  changes. In its own transaction after commit it costs 2–3 ms instead of 30–90 µs and never fails the request.
+  [ADR 0013](architecture/adr/0013-outbox-row-in-its-own-transaction-after-commit.md) proposes that, and makes
+  reconcile part of the contract. The owner accepted it the same day, and allowed a new public repository for the
+  extension, with the same policies as the other Keycloak repositories.
+- Next: audit the GitHub settings of every repository (owner's request), create the new repository with the same
+  settings, then TDD-004.
 
 ### 2026-12-26 — Before M6: TASK-053 (access tokens only) and TASK-054 (stand on loopback)
 
