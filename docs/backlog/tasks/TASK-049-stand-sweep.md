@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-cluster#47 |
+| Status | Done 2026-12-26 — keycloak-cluster#47 merged |
 | Epic | EPIC-007, item 9 (sweeper pass) |
 | Repos | keycloak-cluster |
 | Size | S |
