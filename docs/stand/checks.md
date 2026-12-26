@@ -141,8 +141,8 @@ Keycloak infrastructure failure mapping:
 
 ## What the stand shows about the libraries
 
-The stand installs the releases pinned in `symfony/composer.json` and `symfony/composer.lock` (client `^0.6`,
-bundle `^0.5.3`) from GitHub. Behaviour the flows rely on:
+The stand installs the releases pinned in `symfony/composer.json` and `symfony/composer.lock` (client `^0.7`,
+bundle `^0.5.4`) from GitHub. Behaviour the flows rely on:
 
 - Typed HTTP exceptions from the client: `KeycloakRateLimitException`, `KeycloakInvalidResponseException`,
   `KeycloakServerException`, `KeycloakTransportException`, `KeycloakAuthenticationException`,
