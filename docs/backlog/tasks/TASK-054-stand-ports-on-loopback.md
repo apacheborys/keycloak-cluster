@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-cluster PR (this branch) |
+| Status | In review — keycloak-cluster#53 |
 | Source | Post-M5 audit, finding A5 (2026-12-26); taken before M6 by the owner |
 | Repos | keycloak-cluster |
 | Size | XS |
