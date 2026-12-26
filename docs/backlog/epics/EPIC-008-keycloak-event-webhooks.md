@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | In progress — M6 opened 2026-12-26; spike done ([TASK-055](../tasks/TASK-055-outbox-spike.md)); ADR 0013 Proposed |
+| Status | In progress — M6 opened 2026-12-26; spike done ([TASK-055](../tasks/TASK-055-outbox-spike.md)); ADR 0013 accepted by the owner 2026-12-26 |
 | Roadmap | Step 4 / milestone M6 |
-| Decision | [ADR 0012](../../architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (Accepted); [ADR 0013](../../architecture/adr/0013-outbox-row-in-its-own-transaction-after-commit.md) (Proposed: the row after commit, in its own transaction) |
+| Decision | [ADR 0012](../../architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (Accepted); [ADR 0013](../../architecture/adr/0013-outbox-row-in-its-own-transaction-after-commit.md) (Accepted: the row after commit, in its own transaction) |
 | Repos | new `keycloak-event-webhook` (Java), keycloak-php-client, symfony-keycloak-bundle, keycloak-cluster |
 
 ## Goal

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Done 2026-12-26 — findings below; one of them needs an owner decision (ADR 0013, Proposed) |
+| Status | Done 2026-12-26 — findings below; ADR 0013 accepted by the owner the same day |
 | Epic | [EPIC-008](../epics/EPIC-008-keycloak-event-webhooks.md), first step of M6 |
 | Repos | none (throwaway code, not kept) |
 | Size | S |
@@ -66,8 +66,9 @@
 - Cost per event on the request thread: 30–90 µs in the same transaction, 2–3 ms in its own transaction.
 - Trade-off: an event is lost if the node dies between the two commits. The reconcile command of ADR 0012 rule 4
   closes that gap.
-- This changes ADR 0012 rule 1, so it is proposed as [ADR 0013](../../architecture/adr/0013-outbox-row-in-its-own-transaction-after-commit.md)
-  for the owner.
+- This changes ADR 0012 rule 1, so it became
+  [ADR 0013](../../architecture/adr/0013-outbox-row-in-its-own-transaction-after-commit.md), accepted by the owner
+  on 2026-12-26.
 
 ## Review (five roles)
 

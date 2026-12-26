@@ -210,7 +210,7 @@ the items below the original list.
 ## Step 4 — Keycloak events → PHP sync
 
 M6, in progress: [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md). [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md)
-(Accepted; rule 1 amended by the Proposed ADR 0013 if the owner approves) replaces the "async bounded executor" below with a transactional outbox, at the owner's request
+(Accepted; rule 1 amended by ADR 0013, accepted 2026-12-26) replaces the "async bounded executor" below with a transactional outbox, at the owner's request
 (2026-12-25): a dead endpoint must never slow down Keycloak. The plan below stays as history until the TDD is
 written.
 
@@ -860,9 +860,10 @@ Still open for the owner, unchanged:
 - New finding: an outbox insert that fails in the same transaction fails the login (500) and rolls back admin
   changes. In its own transaction after commit it costs 2–3 ms instead of 30–90 µs and never fails the request.
   [ADR 0013](architecture/adr/0013-outbox-row-in-its-own-transaction-after-commit.md) proposes that, and makes
-  reconcile part of the contract. It waits for the owner.
-- Next, after the owner's decision on ADR 0013: TDD-004 for the extension, then a new repository. Creating the
-  repository waits for the owner too.
+  reconcile part of the contract. The owner accepted it the same day, and allowed a new public repository for the
+  extension, with the same policies as the other Keycloak repositories.
+- Next: audit the GitHub settings of every repository (owner's request), create the new repository with the same
+  settings, then TDD-004.
 
 ### 2026-12-26 — Before M6: TASK-053 (access tokens only) and TASK-054 (stand on loopback)
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (amends rule 1 of ADR 0012)
+Accepted (amends rule 1 of ADR 0012)
 
 ## Context
 
@@ -24,7 +24,7 @@ Proposed (amends rule 1 of ADR 0012)
 | C. **After commit, own transaction** (`enlistAfterCompletion` + `runJobInTransaction`), failures logged and counted | A failing outbox never fails the user's request; a rolled-back change records nothing | 2–3 ms per event on the request thread; an event is lost if the node dies between the two commits |
 | D. After commit, handed to an in-memory queue | No added latency | ADR 0012 rejected this (option B there): lost on restart, heap growth |
 
-## Decision (proposed)
+## Decision
 
 - We will use option C. The listener enlists an after-completion transaction. Only when the change committed, it
   inserts the row in its own short transaction.
@@ -60,5 +60,5 @@ Proposed (amends rule 1 of ADR 0012)
 
 - Author: Claude (for the owner)
 - Created: 2026-12-26
-- Approved by / date: pending
+- Approved by / date: Borys, 2026-12-26
 - Related: ADR 0012, EPIC-008, TASK-055 (spike numbers).
