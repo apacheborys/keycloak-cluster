@@ -149,8 +149,10 @@ data.
   Claim); they age out by retention, or go out once delivery is on again.
 - **Metrics.** Counters for recorded, record failures, delivered, retried, dead and dropped, and a gauge for the
   outbox depth, all tagged by realm. They go to Micrometer's global registry, which Keycloak exposes on its
-  management port when `metrics-enabled` is on. TASK-057 checks that this works on 26.0 and 26.8; if it does not,
-  the same numbers go to the log every minute.
+  management port when `metrics-enabled` is on.
+  - Checked in TASK-057 on 26.0.5 and 26.8.4.
+  - Micrometer holds a gauge's object by a weak reference, so the dispatcher keeps a strong reference to the
+    depth it reports. Without it the gauge reads `NaN`.
 - **Changed settings.** Rows are delivered with the settings in force at send time. The admin tab says so.
 
 ### 4.4 Transport SPI
@@ -207,8 +209,11 @@ uses `HttpsURLConnection` with a fixed resolver, or records the gap as a residua
   shows both.
 - **Cache.** The node's settings cache listens for component updates (`ProviderEvent` for the component) and
   reloads the realm's entry. A cluster-wide invalidation message reaches the other nodes.
-- **Secret on export.** Keycloak exports component secrets masked unless the export includes secrets. The TDD's
-  first task checks this on both versions, and the README recommends the vault either way.
+- **Secret on export** (checked in TASK-057 on 26.0.5 and 26.8.4):
+  - the Admin API and partial export mask the secret;
+  - a full `kc.sh export` writes it in clear.
+  The README therefore tells operators to store a vault reference (`${vault.<key>}`), so an export holds only the
+  reference.
 
 ### 4.6 Envelope v1
 

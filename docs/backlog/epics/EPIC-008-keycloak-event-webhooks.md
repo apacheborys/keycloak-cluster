@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress — M6 opened 2026-12-26; spike done ([TASK-055](../tasks/TASK-055-outbox-spike.md)); ADR 0013 accepted by the owner 2026-12-26 |
+| Status | In progress — M6 opened 2026-12-26; spike done ([TASK-055](../tasks/TASK-055-outbox-spike.md)); ADR 0013 accepted by the owner 2026-12-26; TDD-004 accepted; [TASK-057](../tasks/TASK-057-event-delivery-skeleton.md) (skeleton) in review |
 | Roadmap | Step 4 / milestone M6 |
 | Design | [TDD-004](../../architecture/tdd/TDD-004-event-delivery-extension.md) (Accepted) |
 | Decision | [ADR 0012](../../architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (Accepted); [ADR 0013](../../architecture/adr/0013-outbox-row-in-its-own-transaction-after-commit.md) (Accepted: the row after commit, in its own transaction); [ADR 0014](../../architecture/adr/0014-pluggable-delivery-transports-and-realm-settings.md) (Accepted: transports and realm settings); [ADR 0015](../../architecture/adr/0015-catch-up-through-keycloak-stored-events.md) (Proposed: catch-up through Keycloak's stored events) |
