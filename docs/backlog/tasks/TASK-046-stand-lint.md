@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-cluster PR (this branch) |
+| Status | In review — keycloak-cluster#45 |
 | Epic | EPIC-007, item 7 |
 | Repos | keycloak-cluster |
 | Size | S |
