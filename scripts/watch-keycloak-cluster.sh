@@ -71,8 +71,8 @@ printf 'UP/DOWN = direct HTTP probes; each OK requires discovery + JWKS HTTP 200
 printf 'This checks HTTP failover; login/session replication is outside this check. Ctrl+C = summary.\n\n'
 
 while :; do
-    read -r n1_http n1_time n1_rc < <(probe "${NODE1_URL%/}${discovery_path}")
-    read -r n2_http n2_time n2_rc < <(probe "${NODE2_URL%/}${discovery_path}")
+    read -r n1_http _ n1_rc < <(probe "${NODE1_URL%/}${discovery_path}")
+    read -r n2_http _ n2_rc < <(probe "${NODE2_URL%/}${discovery_path}")
     read -r oidc_http oidc_time oidc_rc < <(probe "${BASE_URL%/}${discovery_path}")
     read -r jwks_http jwks_time jwks_rc < <(probe "${BASE_URL%/}${jwks_path}")
 

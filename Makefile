@@ -19,7 +19,7 @@ EXTENSION_SRC ?= ../standalone-keycloak-password-hashprovider-extension
 EXTENSION_URL = https://github.com/apacheborys/keycloak-legacy-password-hash-provider-extension/releases/download/v$(EXTENSION_VERSION)/keycloak-legacy-hash-$(EXTENSION_VERSION).jar
 EXTENSION_JAR = extensions/keycloak-legacy-hash.jar
 
-.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local test e2e demo-sf8 up-sf8 suite-sf8
+.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local test lint e2e demo-sf8 up-sf8 suite-sf8
 
 help: ## List the targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{ printf "  make %-12s %s\n", $$1, $$2 }'
@@ -85,6 +85,19 @@ extension-local: ## Build the provider from EXTENSION_SRC (unreleased changes), 
 
 test: ## Library CI locally: PHP 8.4/8.5/8.6, or Maven per Keycloak version for the extension (REPO=<name> for one)
 	@for repo in $(or $(REPO),$(LIBRARIES)); do ./scripts/ci-local.sh "../$$repo" || exit 1; done
+
+# Pinned linter images (TASK-046); raise a version on purpose, then fix what it finds.
+SHELLCHECK_IMAGE ?= koalaman/shellcheck:v0.12.0
+HADOLINT_IMAGE ?= hadolint/hadolint:v2.17.0
+RUFF_IMAGE ?= ghcr.io/astral-sh/ruff:0.17.8
+
+lint: ## Stand checks: shellcheck, hadolint, ruff (lint and format), the drift between symfony/ and symfony8/
+	docker run --rm -v "$(CURDIR):/mnt" -w /mnt $(SHELLCHECK_IMAGE) scripts/*.sh symfony-entrypoint.sh postgres-init/*.sh
+	docker run --rm -i -v "$(CURDIR)/.hadolint.yaml:/.config/hadolint.yaml:ro" $(HADOLINT_IMAGE) < symfony.Dockerfile
+	docker run --rm -v "$(CURDIR):/w" -w /w $(RUFF_IMAGE) check scripts/
+	docker run --rm -v "$(CURDIR):/w" -w /w $(RUFF_IMAGE) format --check scripts/
+	./scripts/check-app-drift.sh
+	@echo "Stand lint is green."
 
 demo-sf8: .env up wait bootstrap up-sf8 suite-sf8 ## The same demo on the Symfony 8 app (./symfony8, port 8008 or SYMFONY8_PORT; ADR 0010)
 	@echo "Symfony 8 demo is green."

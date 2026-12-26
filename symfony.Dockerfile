@@ -4,6 +4,11 @@ FROM php:${PHP_VERSION}-cli
 # PIE (successor of PECL, which PHP 8.6 images no longer ship) installs Xdebug.
 COPY --from=ghcr.io/php/pie:bin /pie /usr/local/bin/pie
 
+# Fail the build when any command of a pipe fails (the installers below are piped).
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+# $PHPIZE_DEPS is a list of packages: it is meant to split into words.
+# hadolint ignore=SC2086
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip libtool libpq-dev netcat-openbsd socat $PHPIZE_DEPS \
     && docker-php-ext-install pdo pdo_pgsql \
@@ -19,8 +24,8 @@ RUN apt-get update \
         echo "xdebug.client_host=host.docker.internal"; \
         echo "xdebug.client_port=9003"; \
       } > /usr/local/etc/php/conf.d/99-xdebug.ini \
-    && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
-    && curl -sS https://get.symfony.com/cli/installer | bash \
+    && curl -fsS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
+    && curl -fsS https://get.symfony.com/cli/installer | bash \
     && mv "$(find /root/.config/symfony-cli /root/.symfony5 /root/.symfony -path '*/bin/symfony' -type f 2>/dev/null | head -n1)" /usr/local/bin/symfony \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /root/.symfony* /root/.config/symfony-cli

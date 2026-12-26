@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Exercise the CLI in Docker with unusable, isolated DB/Keycloak credentials."""
+
 import base64
 import json
-from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST_ENV = {
@@ -35,7 +36,12 @@ class JwtPolicyDemoTest(unittest.TestCase):
     def run_demo(self, *args, token=None, status=0):
         process = subprocess.run(
             [*EXEC, "php", "bin/console", "keycloak:jwt-policy:demo", "--json", *args],
-            input=token, text=True, capture_output=True, cwd=ROOT, timeout=60,
+            input=token,
+            text=True,
+            capture_output=True,
+            cwd=ROOT,
+            timeout=60,
+            check=False,
         )
         self.assertEqual(status, process.returncode, process.stderr or process.stdout)
         report = json.loads(process.stdout)
@@ -46,7 +52,11 @@ class JwtPolicyDemoTest(unittest.TestCase):
     def test_shared_policy_is_injected_into_firewall_debug_and_cli(self):
         process = subprocess.run(
             [*EXEC, "php", "tests/JwtPolicy/shared-policy.php"],
-            text=True, capture_output=True, cwd=ROOT, timeout=60,
+            text=True,
+            capture_output=True,
+            cwd=ROOT,
+            timeout=60,
+            check=False,
         )
         self.assertEqual(0, process.returncode, process.stderr or process.stdout)
         self.assertTrue(json.loads(process.stdout)["shared_policy"])
@@ -58,10 +68,15 @@ class JwtPolicyDemoTest(unittest.TestCase):
     def test_invalid_claim_containers_are_not_echoed(self):
         secret = "nested-value-must-not-be-printed"
         payload = {
-            "iss": {"password": secret}, "aud": {"0": "orders-api", "credential": secret},
-            "azp": [secret], "email": secret,
+            "iss": {"password": secret},
+            "aud": {"0": "orders-api", "credential": secret},
+            "azp": [secret],
+            "email": secret,
         }
-        encode = lambda value: base64.urlsafe_b64encode(json.dumps(value).encode()).decode().rstrip("=")
+
+        def encode(value):
+            return base64.urlsafe_b64encode(json.dumps(value).encode()).decode().rstrip("=")
+
         token = encode({"alg": "RS256", "kid": "test"}) + "." + encode(payload) + ".signature"
         report = self.run_demo("--token-file=-", token=token, status=1)
         row = report["scenarios"][0]
@@ -72,13 +87,19 @@ class JwtPolicyDemoTest(unittest.TestCase):
         command = [*EXEC[:-1], "-e", "DATABASE_URL=postgresql://unsafe:no_access@postgres:5432/development", EXEC[-1]]
         process = subprocess.run(
             [*command, "php", "tests/JwtPolicy/shared-policy.php"],
-            text=True, capture_output=True, cwd=ROOT, timeout=60,
+            text=True,
+            capture_output=True,
+            cwd=ROOT,
+            timeout=60,
+            check=False,
         )
         self.assertNotEqual(0, process.returncode)
         self.assertIn("dedicated inaccessible test database", process.stdout + process.stderr)
 
     def test_regular_local_file_is_read(self):
-        with tempfile.NamedTemporaryFile(mode="w", dir=ROOT / "symfony/var", prefix="jwt policy ", delete=False) as file:
+        with tempfile.NamedTemporaryFile(
+            mode="w", dir=ROOT / "symfony/var", prefix="jwt policy ", delete=False
+        ) as file:
             file.write("local-file-private-fixture")
             path = Path(file.name)
         try:
@@ -89,8 +110,15 @@ class JwtPolicyDemoTest(unittest.TestCase):
             path.unlink()
 
     def test_numeric_key_audience_object_is_not_reported_as_an_array(self):
-        payload = {"iss": "https://unused.invalid/realms/jwt-policy-test", "aud": {"0": "orders-api"}, "azp": "frontend"}
-        encode = lambda value: base64.urlsafe_b64encode(json.dumps(value).encode()).decode().rstrip("=")
+        payload = {
+            "iss": "https://unused.invalid/realms/jwt-policy-test",
+            "aud": {"0": "orders-api"},
+            "azp": "frontend",
+        }
+
+        def encode(value):
+            return base64.urlsafe_b64encode(json.dumps(value).encode()).decode().rstrip("=")
+
         token = encode({"alg": "RS256", "kid": "test"}) + "." + encode(payload) + ".signature"
         report = self.run_demo("--token-file=-", token=token, status=1)
         row = report["scenarios"][0]
@@ -109,7 +137,9 @@ class JwtPolicyDemoTest(unittest.TestCase):
         self.assertFalse(tampered["accepted"])
 
     def test_multiple_token_and_configuration_audiences(self):
-        report = self.run_demo("--audience=account", "--audience=orders-api", "--allow-audience=billing-api", "--allow-audience=orders-api")
+        report = self.run_demo(
+            "--audience=account", "--audience=orders-api", "--allow-audience=billing-api", "--allow-audience=orders-api"
+        )
         row = report["scenarios"][0]
         self.assertEqual(["account", "orders-api"], row["claims"]["aud"])
         self.assertEqual(["billing-api", "orders-api"], row["allowed_audiences"])
@@ -127,7 +157,9 @@ class JwtPolicyDemoTest(unittest.TestCase):
         issuer = "https://jwt-demo.invalid/realms/other"
         rejected = self.run_demo(f"--issuer={issuer}", status=1)
         self.assertEqual("unsupported_issuer", rejected["scenarios"][0]["reason"])
-        accepted = self.run_demo(f"--issuer={issuer}", "--allow-issuer=https://jwt-demo.invalid/realms/trusted", f"--allow-issuer={issuer}")
+        accepted = self.run_demo(
+            f"--issuer={issuer}", "--allow-issuer=https://jwt-demo.invalid/realms/trusted", f"--allow-issuer={issuer}"
+        )
         self.assertEqual(200, accepted["scenarios"][0]["http"])
 
     def test_blank_configuration_fails(self):
@@ -136,8 +168,17 @@ class JwtPolicyDemoTest(unittest.TestCase):
 
     def test_stdin_uses_configured_policy_not_token_claims(self):
         process = subprocess.run(
-            [*EXEC, "php", "-r", 'require "vendor/autoload.php"; echo (new App\\JwtPolicy\\Demo\\SignedTokenProvider())->token();'],
-            text=True, capture_output=True, cwd=ROOT, timeout=60, check=True,
+            [
+                *EXEC,
+                "php",
+                "-r",
+                'require "vendor/autoload.php"; echo (new App\\JwtPolicy\\Demo\\SignedTokenProvider())->token();',
+            ],
+            text=True,
+            capture_output=True,
+            cwd=ROOT,
+            timeout=60,
+            check=True,
         )
         report = self.run_demo("--token-file=-", token=process.stdout, status=1)
         row = report["scenarios"][0]

@@ -38,9 +38,9 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
 4. **Coverage floor** ([TASK-043](../tasks/TASK-043-coverage-floor.md), done) in CI with pcov (measure first, then set a floor that only goes up).
 5. **Mutation testing** ([TASK-044](../tasks/TASK-044-mutation-testing.md), done) (Infection) on the code that guards security and correctness, with an MSI floor: JWT
    verification and acceptance, the signing-key cache, credential building, `PasswordHashExporter`.
-6. **Dependency hygiene:** ([TASK-045](../tasks/TASK-045-dependency-hygiene.md), in review) `composer audit`, `composer-dependency-analyser` (unused or missing dependencies),
+6. **Dependency hygiene:** ([TASK-045](../tasks/TASK-045-dependency-hygiene.md), done) `composer audit`, `composer-dependency-analyser` (unused or missing dependencies),
    `composer normalize`.
-7. **Stand:** `ruff` for the Python scripts, `shellcheck` for `scripts/*.sh`, `hadolint` for the Dockerfile, a
+7. **Stand:** ([TASK-046](../tasks/TASK-046-stand-lint.md), in review) `ruff` for the Python scripts, `shellcheck` for `scripts/*.sh`, `hadolint` for the Dockerfile, a
    drift check between `symfony/src` and `symfony8/src`. All of it in `make test REPO=keycloak-cluster`, or in a new
    `make lint`.
 8. **Extension: Java gates and a reproducible build.** In review as extension PR #7.

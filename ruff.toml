@@ -1,0 +1,6 @@
+# The stand's Python test scripts (TASK-046). They run on the host's python3 (macOS ships 3.9), standard library only.
+line-length = 120
+target-version = "py39"
+
+[lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4", "PLE", "PLW", "EXE", "RUF"]
