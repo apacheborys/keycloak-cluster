@@ -73,3 +73,10 @@ can return stored user and admin events.
     owner to accept;
   - storage needs an expiration and narrowed types, or Keycloak's tables grow;
   - the throwaway stand is stopped, with its volumes left for the owner.
+- **Review of ADR 0015, fixed in the draft:**
+  - a fixed 5-second overlap would miss events from slow transactions. It is now 60 s and configurable, the set of
+    seen ids is bounded, and reconcile covers what remains;
+  - the event expiration is also the realm's audit retention, so the extension never changes it;
+  - catch-up can replay events past the dedupe TTL, so handlers must be idempotent.
+- **Repository rename:** GitHub redirects the old name until a repository with that name is created again in
+  the account. The stand's living docs use the new name; history entries keep the old one.

@@ -52,8 +52,11 @@ Proposed
      keeps only ids and field names.
    - Shared test vectors keep the two in step: raw Keycloak event JSON in, envelope out.
 4. **Client and bundle.**
-   - The client gets a `KeycloakEventFeed`: it pages ascending from a cursor (`time`, `id`), re-reads a 5-second
-     overlap, and drops ids it has already seen.
+   - The client gets a `KeycloakEventFeed`. It pages ascending from a cursor (`time`, `id`).
+     - Each run re-reads an overlap before the cursor (60 s by default, configurable). This catches events that
+       committed late, because a request's transaction may commit after newer events.
+     - It drops ids it has already seen. Only the ids inside the overlap are kept, so the set stays small.
+     - A transaction that lasts longer than the overlap can still be missed. The full reconcile covers that.
    - The bundle gets `keycloak:events:catch-up`. It stores the cursor through an interface (a cache pool by
      default), runs the same parse, dedupe and dispatch as the webhook route, and is safe to run on a schedule.
 5. **Supported versions.**
@@ -65,7 +68,8 @@ Proposed
    - user and admin event storage on;
    - the stored user event types narrowed to the mapped ones, so login events do not fill the table;
    - an expiration for both event kinds, longer than the longest consumer outage to cover. Seven days is
-     suggested;
+     suggested. This setting is also the realm's audit retention, so the extension never sets it; the operator
+     chooses it;
    - "include representation" off.
 7. **The consumer's credentials.**
    - A dedicated service-account client holds only `view-events`, plus `kc-admin-api` on 26.8.
@@ -82,6 +86,8 @@ Proposed
   owner accepts it with this ADR, or picks option C.
 - The mapping lives in Java and PHP, kept in step by the shared vectors.
 - On Keycloak 26.0 there is no event-level catch-up, only the full reconcile.
+- Catch-up can replay events older than the bundle's dedupe TTL (4 days). Handlers must be idempotent, as TDD-004
+  already requires.
 
 ## Compliance
 
