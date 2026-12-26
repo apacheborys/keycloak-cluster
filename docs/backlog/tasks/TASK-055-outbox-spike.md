@@ -81,5 +81,9 @@
   - The spike ran on loopback ports only, with passwords used nowhere else, and did not touch the stand.
   - Its containers are removed. Their anonymous database volumes are left for the owner to delete.
   - Internal SPIs are the main upgrade risk, and the oldest/latest CI matrix covers it.
+- **Review finding, fixed in ADR 0013:**
+  - in its own transaction, a *locked* outbox table would still hold the request, because Postgres waits for
+    locks forever by default;
+  - ADR 0013 now asks for a short statement and lock timeout on that transaction, with a test.
 - **Deferred to the TDD:** the browser-flow events; `SKIP LOCKED` on MySQL, MariaDB, MSSQL and Oracle; a node
   crash during dispatch.

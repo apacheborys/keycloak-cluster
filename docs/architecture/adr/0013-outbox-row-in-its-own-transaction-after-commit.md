@@ -41,6 +41,10 @@ Proposed (amends rule 1 of ADR 0012)
   and reconcile catches up.
 - Each recorded event adds one short transaction, measured at 2–3 ms on the spike stand. The stand's fitness
   function measures the real figure against the no-listener baseline (EPIC-008, criterion 1).
+- The insert still runs on the request thread, after the response is decided but before it is sent. A locked
+  outbox table would make it wait, and Postgres has no lock timeout by default. The outbox transaction therefore
+  sets a short statement and lock timeout (about 200 ms; exact mechanism per database in the TDD). Hitting the
+  timeout counts as a failure: logged, counted, and the request carries on.
 - Reconcile is no longer optional: it is part of the contract, so it is built in M6, not later.
 
 ## Compliance
@@ -48,6 +52,8 @@ Proposed (amends rule 1 of ADR 0012)
 - **Integration test:** with the outbox table broken, login and admin user creation succeed, and an ERROR is
   logged.
 - **Integration test:** a rolled-back admin change records no row.
+- **Integration test:** with the outbox table locked by another session, login finishes within the timeout plus
+  its baseline.
 - **Fitness function:** login latency with the listener on stays within the no-listener baseline plus 10 %.
 
 ## Notes
