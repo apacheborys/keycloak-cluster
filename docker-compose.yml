@@ -13,7 +13,7 @@ services:
       - postgres-data:/var/lib/postgresql/data
       - ./postgres-init:/docker-entrypoint-initdb.d:ro
     ports:
-      - "5433:5432"
+      - "${STAND_BIND_ADDRESS:-127.0.0.1}:5433:5432"
     networks:
       - keycloak-net
 
@@ -43,7 +43,7 @@ services:
     volumes:
       - ./extensions:/opt/keycloak/providers
     ports:
-      - "8081:8080"
+      - "${STAND_BIND_ADDRESS:-127.0.0.1}:8081:8080"
     networks:
       - keycloak-net
     healthcheck:
@@ -86,7 +86,7 @@ services:
     volumes:
       - ./extensions:/opt/keycloak/providers
     ports:
-      - "8082:8080"
+      - "${STAND_BIND_ADDRESS:-127.0.0.1}:8082:8080"
     networks:
       - keycloak-net
     healthcheck:
@@ -120,7 +120,7 @@ services:
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
-      - "8080:80"
+      - "${STAND_BIND_ADDRESS:-127.0.0.1}:8080:80"
     networks:
       - keycloak-net
 
@@ -155,7 +155,7 @@ services:
       KEYCLOAK_BRIDGE_EXPOSE_INFRASTRUCTURE_FAILURE_STATUS: ${KEYCLOAK_BRIDGE_EXPOSE_INFRASTRUCTURE_FAILURE_STATUS:-1}
       KEYCLOAK_LOCALHOST_PROXY: ${KEYCLOAK_LOCALHOST_PROXY:-1}
       KEYCLOAK_LOCALHOST_PROXY_PORT: ${KEYCLOAK_LOCALHOST_PROXY_PORT:-8080}
-      KEYCLOAK_LOCALHOST_PROXY_TARGET: ${KEYCLOAK_LOCALHOST_PROXY_TARGET:-host.docker.internal:8080}
+      KEYCLOAK_LOCALHOST_PROXY_TARGET: ${KEYCLOAK_LOCALHOST_PROXY_TARGET:-nginx:80}
       XDEBUG_MODE: ${XDEBUG_MODE:-off}
       XDEBUG_START_WITH_REQUEST: "yes"
       XDEBUG_CLIENT_HOST: host.docker.internal
@@ -166,7 +166,7 @@ services:
       - ${BUNDLE_PATH:-../symfony-keycloak-bundle}:/app/symfony-keycloak-bundle:ro
       - ${CLIENT_PATH:-../keycloak-php-client}:/app/keycloak-php-client:ro
     ports:
-      - "8000:8000"
+      - "${STAND_BIND_ADDRESS:-127.0.0.1}:8000:8000"
     networks:
       - keycloak-net
 
@@ -191,7 +191,7 @@ services:
       - ${BUNDLE_PATH:-../symfony-keycloak-bundle}:/app/symfony-keycloak-bundle:ro
       - ${CLIENT_PATH:-../keycloak-php-client}:/app/keycloak-php-client:ro
     ports:
-      - "${SYMFONY8_PORT:-8008}:8000"
+      - "${STAND_BIND_ADDRESS:-127.0.0.1}:${SYMFONY8_PORT:-8008}:8000"
     networks:
       - keycloak-net
 

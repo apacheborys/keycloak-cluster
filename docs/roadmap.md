@@ -847,6 +847,19 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — Before M6: TASK-053 (access tokens only) and TASK-054 (stand on loopback)
+
+- The owner merged the audit (stand #52) and took A1 and A5 before M6. A2, A3 and A4 stay in the hardening
+  backlog.
+- TASK-053 is in review as client #53 and bundle #35:
+  - the client's acceptance path and the bundle's authenticator accept only `typ` "Bearer";
+  - on the stand an ID token had been kept out only by the missing `scope` claim;
+  - the client release will be 0.7.0.
+- TASK-054 is in review: the stand publishes its ports on `127.0.0.1` by default, and the Symfony containers'
+  localhost proxy goes to `nginx:80` on the compose network.
+- Checks: client ci-local on 3 lanes and e2e 47/47; bundle ci-local on 6 lanes; the stand suites, jwt-policy,
+  legacy-hash and `make lint`; port 8080 refused on the LAN address.
+
 ### 2026-12-26 — Five-role audit of the whole codebase after M5
 
 The owner asked for an audit of all four repositories before M6, and made it a rule: every milestone ends with
@@ -1006,7 +1019,7 @@ checked before any work, buffers cleared, and hashing refused (verify-only).
       tokens. Lightweight access tokens,
       clients without the `account` audience, or transient federated users (non-UUID `sub`) would fail to parse.
       Relax to what the library actually uses; needs a decision on the public getters' types.
-- [ ] Audit A1: the acceptance path (client `KeycloakService::verifyJwt()`, bundle authenticator) requires `typ`
+- [ ] Audit A1 ([TASK-053](backlog/tasks/TASK-053-accept-only-access-tokens.md), in review): the acceptance path (client `KeycloakService::verifyJwt()`, bundle authenticator) requires `typ`
       "Bearer", so an ID token is never accepted as an access token. Client minor, with an upgrade note.
 - [ ] Audit A2: the admin token provider drops its cached token on a 401 from the Admin API and retries once.
       The default safety skew grows from 1 s to about 30 s.
@@ -1014,7 +1027,7 @@ checked before any work, buffers cleared, and hashing refused (verify-only).
       named by the application). `docs/stack.md` states where it lives.
 - [ ] Audit A4: a bundle option listing the clients whose `resource_access` roles count (default: all, as
       today), and a warning in `docs/security.md`.
-- [ ] Audit A5: the stand binds its published ports to `127.0.0.1` by default; one variable opens them.
+- [ ] Audit A5 ([TASK-054](backlog/tasks/TASK-054-stand-ports-on-loopback.md), in review): the stand binds its published ports to `127.0.0.1` by default; one variable opens them.
 - [ ] Narrow the cold-start refresh race (ADR 0008 residual). TASK-020 load run: 3–8 of 8 processes that start
       in the same millisecond fetch JWKS or discovery once; steady state is exact. Option: write a unique
       marker, re-read it after a short random delay, refresh only if still ours (needs an ADR 0008 addendum).

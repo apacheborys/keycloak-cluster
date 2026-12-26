@@ -24,6 +24,8 @@
 ## Access
 
 - Admin: `admin` / `admin` (set via `KC_BOOTSTRAP_ADMIN_*` in `.env`).
+- Every port below is published on `127.0.0.1` only, because the passwords are well known. To reach the stand from
+  another machine, set `STAND_BIND_ADDRESS=0.0.0.0`, and change the passwords first.
 - Nginx load balancer: http://localhost:8080 (routes to both nodes)
 - Direct access (if needed): http://localhost:8081, http://localhost:8082
 - Symfony app: http://localhost:8000
@@ -51,7 +53,7 @@
 - Auto-bootstrap on container start:
   - If `composer.json` is missing in `./symfony`, a Symfony skeleton is created.
   - If `vendor/` is missing, `composer install` runs.
-  - A local proxy `127.0.0.1:8080 -> host.docker.internal:8080` can be started (controlled by `KEYCLOAK_LOCALHOST_PROXY*` env vars) so JWT verification works when Keycloak publishes `localhost:8080` in OIDC metadata.
+  - A local proxy `127.0.0.1:8080 -> nginx:80` can be started (controlled by `KEYCLOAK_LOCALHOST_PROXY*` env vars) so JWT verification works when Keycloak publishes `localhost:8080` in OIDC metadata.
   - PHP built-in server starts in foreground on `0.0.0.0:8000` with docroot `public/`.
 - Doctrine:
   - Fixture storage now uses ORM (`Entity + Repository`) with migrations.
@@ -88,7 +90,7 @@
 - Why `socat` is installed in `symfony.Dockerfile`:
   - Keycloak metadata may publish `issuer` / `jwks_uri` as `http://localhost:8080/...`.
   - Inside a container, `localhost` points to the container itself, not your host.
-  - `symfony-entrypoint.sh` starts a local TCP proxy `127.0.0.1:8080 -> host.docker.internal:8080` (controlled by `KEYCLOAK_LOCALHOST_PROXY*`) so JWT verification works consistently.
+  - `symfony-entrypoint.sh` starts a local TCP proxy `127.0.0.1:8080 -> nginx:80` (controlled by `KEYCLOAK_LOCALHOST_PROXY*`) so JWT verification works consistently.
   - To disable it, set `KEYCLOAK_LOCALHOST_PROXY=0`.
 - Why Nginx startup uses `nc` wait:
   - Keycloak nodes take time to bootstrap on first run.
