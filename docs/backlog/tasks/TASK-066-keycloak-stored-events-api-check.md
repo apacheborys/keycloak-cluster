@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Done 2026-12-26 — findings below; the design goes to ADR 0015 (Proposed) |
+| Status | Done 2026-12-26 — findings below; the design is ADR 0015 (Accepted) |
 | Epic | [EPIC-008](../epics/EPIC-008-keycloak-event-webhooks.md) |
 | Repos | none (throwaway scripts, not kept) |
 | Size | XS |

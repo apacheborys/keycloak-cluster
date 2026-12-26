@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
@@ -41,7 +41,7 @@ Proposed
 | B. **Keycloak's stored events through its Admin API** | Official and documented. Written by Keycloak, so it does not depend on our extension working. Same ids as our push | Storage must be on, with an expiration. The consumer reads personal data it does not need. Usable cursor only on newer Keycloak |
 | C. Our own feed: delivered rows kept in a journal, served by a custom REST endpoint | Our envelope, no personal data, works on 26.0 | Duplicates Keycloak's store. Shares the after-commit gap of ADR 0013. Needs another internal SPI (realm REST resource). A cursor by commit order is hard: rows commit out of sequence |
 
-## Decision (proposed)
+## Decision
 
 1. **Catch-up reads Keycloak's stored events** (option B). The full reconcile stays as the last resort, for when
    storage was off or the events expired.
@@ -83,7 +83,7 @@ Proposed
 - Event storage adds rows to Keycloak's own tables. Narrowing the event types and setting an expiration bounds
   them.
 - The consumer service holds a role that exposes personal data. This is the price of using the official API. The
-  owner accepts it with this ADR, or picks option C.
+  owner accepted it with this ADR.
 - The mapping lives in Java and PHP, kept in step by the shared vectors.
 - On Keycloak 26.0 there is no event-level catch-up, only the full reconcile.
 - Catch-up can replay events older than the bundle's dedupe TTL (4 days). Handlers must be idempotent, as TDD-004
@@ -101,7 +101,6 @@ Proposed
 
 - Author: Claude (for the owner)
 - Created: 2026-12-26
-- Approved by / date: pending
+- Approved by / date: Borys, 2026-12-26 (option B as proposed: the official API, its personal data exposure,
+  newer Keycloak only)
 - Related: ADR 0012, ADR 0013 (reconcile), TDD-004 (§4.2, §4.6, §4.9), TASK-066.
-- For the owner: option B as proposed (the official API, its personal data exposure, newer Keycloak only), or
-  option C (our own feed).

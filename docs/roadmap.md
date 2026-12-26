@@ -847,9 +847,17 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — ADR 0015 accepted; TASK-057 merged; TASK-058 started
+
+- The owner accepted [ADR 0015](architecture/adr/0015-catch-up-through-keycloak-stored-events.md) as proposed
+  (option B: Keycloak's stored events through the Admin API, with its personal data exposure, newer Keycloak only).
+- TDD-004 amended to match: the outbox `ID` and envelope `id` are Keycloak's event id (§4.2), the bundle gets
+  `keycloak:events:catch-up` (§4.9), and TASK-061/062 carry the feed, the stored-event mapper and the command.
+- The owner merged keycloak-event-delivery PR #1 (TASK-057) and this docs PR. Next: TASK-058 (core recording).
+
 ### 2026-12-26 — TASK-057: event delivery skeleton (keycloak-event-delivery PR #1)
 
-- [TASK-057](backlog/tasks/TASK-057-event-delivery-skeleton.md) in review:
+- [TASK-057](backlog/tasks/TASK-057-event-delivery-skeleton.md):
   - a multi-module build with the legacy-hash extension's gates;
   - the transport SPI contract in `core`;
   - a script-only wrapper, and a CI file with pinned actions.

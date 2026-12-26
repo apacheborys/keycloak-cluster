@@ -95,7 +95,7 @@ The cloud jars depend on `core` with `provided` scope. An operator copies `core`
 
 | Column | Type | Notes |
 |---|---|---|
-| `ID` | varchar(36) PK | the event id (UUID v4), also the idempotency key |
+| `ID` | varchar(36) PK | Keycloak's event id (ADR 0015), also the idempotency key and the envelope `id`. A new UUID only if Keycloak gave none (checked in TASK-058) |
 | `REALM_ID` | varchar(36) | no foreign key: deleting a realm must never fail because of us |
 | `USER_ID` | varchar(36) null | the ordering key |
 | `TYPE` | varchar(64) | envelope type, e.g. `user.updated` |
@@ -296,8 +296,12 @@ Cloud credentials come only from the default chains: AWS environment, web identi
     malformed body, 400. A handler that throws gives 500, so Keycloak retries.
 - **`KeycloakEventHandler` service** for SQS and Pub/Sub consumers that the application runs itself. It takes the
   body and runs the same parse, dedupe and dispatch.
-- **Catch-up from Keycloak's stored events:** proposed in [ADR 0015](../adr/0015-catch-up-through-keycloak-stored-events.md).
-  If accepted, it amends §4.2 (the envelope id becomes Keycloak's event id) and adds `keycloak:events:catch-up`.
+- **`keycloak:events:catch-up` command** ([ADR 0015](../adr/0015-catch-up-through-keycloak-stored-events.md)).
+  - It reads Keycloak's stored events through the client's `KeycloakEventFeed`: ascending from a cursor (`time`,
+    `id`), re-reading a 60 s overlap and dropping ids already seen.
+  - It stores the cursor through a `CatchUpCursorStore` interface (a cache pool by default) and runs the same
+    parse, dedupe and dispatch as the webhook route. It is safe to run on a schedule.
+  - On a Keycloak without the newer events API it stops with an "unsupported" error that points to the reconcile.
 - **`keycloak:events:reconcile` command.** ADR 0013 makes it part of the contract.
   - It pages through Keycloak users through the client and dispatches `KeycloakUserReconciled` for each, with
     `--since` limited to users created after a date where possible.
@@ -370,8 +374,9 @@ Tasks, in order. Each is a PR with local CI and a five-role review; releases wai
 3. **TASK-059.** Dispatcher: claim with lease and `SKIP LOCKED`, settle, backoff, circuit breaker, retention, bound.
    Two-node tests.
 4. **TASK-060.** `http` transport and operator policy. Shared signature vectors.
-5. **TASK-061.** Client 0.8.0: verifier and parser. Release after the owner approves.
-6. **TASK-062.** Bundle: route, handler, dedupe, events, reconcile. Release after the owner approves.
+5. **TASK-061.** Client 0.8.0: verifier, parser, the stored-event mapper with the shared vectors, and
+   `KeycloakEventFeed` (ADR 0015). Release after the owner approves.
+6. **TASK-062.** Bundle: route, handler, dedupe, events, catch-up, reconcile. Release after the owner approves.
 7. **TASK-063.** Stand: `keycloak:events:flow` over HTTP, and the fitness functions.
 8. **TASK-064.** `aws-sqs` transport, ElasticMQ in the flow, and a least-privilege IAM policy in the README
    (`sqs:SendMessage` on one queue).

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review 2026-12-26 — keycloak-event-delivery PR #1 |
+| Status | Done 2026-12-26 — keycloak-event-delivery PR #1, merged by the owner |
 | Epic | [EPIC-008](../epics/EPIC-008-keycloak-event-webhooks.md) |
 | Design | [TDD-004](../../architecture/tdd/TDD-004-event-delivery-extension.md) §4.1, §4.4, §4.11, rollout step 1 |
 | Repos | `keycloak-event-delivery` |
