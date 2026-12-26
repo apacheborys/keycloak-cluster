@@ -49,7 +49,7 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
    - stale docs (stand: [TASK-049](../tasks/TASK-049-stand-sweep.md), in review);
    - the stand's duplicated HTTP helper (trigger reached?) — not reached: 2 services, trigger 4
      ([TASK-049](../tasks/TASK-049-stand-sweep.md));
-   - the old branches (owner): counted in [TASK-049](../tasks/TASK-049-stand-sweep.md), 60 merged;
+   - the old branches (owner): 62 deleted with approval ([TASK-049](../tasks/TASK-049-stand-sweep.md));
    - clear the client's PHPStan test baseline (214 entries at TASK-040)
      ([TASK-047](../tasks/TASK-047-clear-phpstan-test-baseline.md), done);
    - decide whether `JwtPayload` should accept a token without `resource_access.account` (TASK-040 finding);

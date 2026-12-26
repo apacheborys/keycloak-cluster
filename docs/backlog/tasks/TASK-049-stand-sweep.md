@@ -31,8 +31,12 @@
   | symfony-keycloak-bundle | 16 | `0.1` (1 commit) |
   | extension | 6 | — |
 
-  The 60 merged branches can be deleted without losing work. The two `0.1` branches are old release lines, so
-  keeping or deleting them is the owner's call. Nothing is deleted here.
+  The owner approved deleting all of them, and on 2026-12-26 the 62 branches were deleted: the 60 merged ones and
+  the two `0.1` release lines. Each branch was checked again just before deletion. Each repository now has only
+  `main` and the branches of open PRs. The old local CI images (`keycloak-ci-php:8.x` and `:8.x-2`) were removed
+  too. The heads of the `0.1` lines, for recovery:
+  - client `0b434e1de230e2abb22789586a7d5bd19b29db88`;
+  - bundle `97add63adb59ed6ce7b2ea0eadedeba8549aaf18`.
 
 ## Checks
 
@@ -53,6 +57,4 @@
   - the build has one less network dependency that ran unverified code;
   - the Composer version is pinned to its minor (2.11);
   - no findings.
-- **Deferred:**
-  - deleting the merged branches, and deciding on the two `0.1` lines (owner);
-  - the stand's HTTP helper (trigger: a fourth service).
+- **Deferred:** the stand's HTTP helper (trigger: a fourth service).

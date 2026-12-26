@@ -853,8 +853,9 @@ Still open for the owner, unchanged:
   Symfony CLI is gone, and with it both installers piped from `curl` (the TASK-046 deferral is closed).
 - Stale stand docs fixed: library versions, the image contents, the Python version.
 - The HTTP helper trigger is not reached (2 services, trigger 4).
-- Old branches counted for the owner: 60 fully merged in the four repositories, plus two old `0.1` release lines in
-  the client and the bundle. Nothing is deleted.
+- Old branches, approved by the owner: 62 deleted (60 merged, plus the two `0.1` release lines, whose heads are
+  recorded in TASK-049). The old local CI images were removed. TASK-047 and TASK-048 are merged (client #48,
+  bundle #31, stand #46).
 - Item 9 still open: dead code and over-wide public API in the libraries, stale library docs, and the
   `resource_access.account` decision (TASK-040 finding).
 
