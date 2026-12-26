@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-php-client#48 |
+| Status | Done 2026-12-26 — keycloak-php-client#48 merged |
 | Epic | EPIC-007, item 9 (sweeper pass) |
 | Repos | keycloak-php-client |
 | Size | M |

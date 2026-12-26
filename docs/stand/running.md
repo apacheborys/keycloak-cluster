@@ -2,7 +2,7 @@
 
 ## How to run
 
-- Requirements: Docker + Docker Compose, GNU make, curl and Python 3 (for `make demo`).
+- Requirements: Docker + Docker Compose, GNU make, curl and Python 3.9 or newer (for `make demo`).
 - Copy `.env.example` to `.env` and adjust credentials if needed (`make demo` creates it from the example when it is missing).
 - One command, from a fresh clone to a green stand: `make demo` (build and start, wait for both Keycloak nodes and
   nginx, bootstrap, migrate, advanced suite, JWT policy checks). It is idempotent; run it again at any time.
@@ -45,7 +45,7 @@
 
 ## Symfony service
 
-- Image built from `symfony.Dockerfile` (PHP 8.4 CLI with Composer, Symfony CLI, pdo_pgsql).
+- Image built from `symfony.Dockerfile` (PHP 8.4 CLI with Composer from its official image, pdo_pgsql, Xdebug off).
 - Code lives in `./symfony` (mounted into the container).
 - Database for Symfony uses the same Postgres server but a separate DB (`POSTGRES_DB_SYM`), created on first init via `postgres-init/02-symfony-db.sh`.
 - Auto-bootstrap on container start:

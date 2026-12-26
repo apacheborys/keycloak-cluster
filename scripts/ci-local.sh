@@ -27,16 +27,16 @@ symfony_versions="${SYMFONY_VERSIONS:-$symfony_matrix}"
 
 image_for() {
     # Bump the suffix whenever the Dockerfile below changes, so that cached images are rebuilt.
-    local version="$1" image="keycloak-ci-php:$1-2"
+    local version="$1" image="keycloak-ci-php:$1-3"
     if ! docker image inspect "$image" >/dev/null 2>&1; then
         echo "Building $image ..." >&2
         docker build -q -t "$image" - >/dev/null <<EOF
 FROM php:${version}-cli
+COPY --from=composer:2.11 /usr/bin/composer /usr/local/bin/composer
 RUN apt-get update \\
  && apt-get install -y --no-install-recommends git unzip libzip-dev libonig-dev libicu-dev \\
  && docker-php-ext-install mbstring intl zip \\
  && { pecl install pcov && docker-php-ext-enable pcov || echo "no pcov for PHP ${version}: coverage is skipped there"; } \\
- && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \\
  && rm -rf /var/lib/apt/lists/*
 EOF
     fi
