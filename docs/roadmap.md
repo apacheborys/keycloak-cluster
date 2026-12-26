@@ -36,7 +36,7 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | H1 | Key cache hardening (owner: next milestone, 2026-12-24) — [EPIC-003](backlog/epics/EPIC-003-signing-key-cache-hardening.md) | client, bundle | 1 |
 | 2 | Stand hardening, CI, Packagist, commit | stand, client, bundle | 1 |
 | 3a | Rewrite the legacy password hash provider | extension, client, bundle | 2 |
-| Q | Quality baseline across all repositories (M5) — [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md) (In progress) | all | 3a |
+| Q | Quality baseline across all repositories (M5) — [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md) (Done 2026-12-26) | all | 3a |
 | 3b | Bulk user migration and a safe cut-over — [EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md) (Deferred: safeguards come step by step) | bundle, client, stand | 3a |
 | 4 | Keycloak events → PHP sync (M6) — [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md), [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (ADR Accepted) | new extension, client, bundle, stand | Q |
 | 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (Proposed) | new packages, stand | Q; webhooks after 4 |
@@ -443,7 +443,7 @@ Milestones (target versions; flashlight: names and order only, no dates):
 | M2 ✓ | H1 key cache hardening (EPIC-003, closed 2026-12-25) | client 0.3.0 (TTL/config change), bundle 0.3.0 (default cache pool); no backports (0.1 not maintained) |
 | M3 ✓ | Step 2: stand hardening, local CI (Packagist deferred by the owner); EPIC-004, closed 2026-12-25 | stand; client 0.4.0, bundle 0.4.x (Keycloak 26.8, Symfony 8) |
 | M4 ✓ | Step 3a: new hash provider; EPIC-005, closed 2026-12-25 | extension 0.1.0, client 0.5.0, bundle 0.5.0 |
-| M5 | Quality baseline across all repositories (EPIC-007) | patch releases (tooling), minor where public API changes |
+| M5 ✓ | Quality baseline across all repositories (EPIC-007, closed 2026-12-26) | client 0.5.1, 0.5.2, 0.6.0; bundle 0.5.3 |
 | M6 | Step 4: webhooks through a transactional outbox (EPIC-008, ADR 0012) | new extension 0.1, client/bundle minor |
 | M7 | Step 5: Laravel and Yii3 bridges (EPIC-009) | Laravel/Yii3 packages 0.1, core 0.1 if extracted |
 | later | Step 3b: bulk migration and cut-over safeguards (EPIC-006) | bundle minor |
@@ -847,6 +847,24 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — M5 closed: client 0.6.0, bundle 0.5.3
+
+- The owner approved: stand #50 and the README links (client #51, bundle #33, extension #8) merged; EPIC-007 and
+  M5 closed; client 0.6.0 and the bundle released.
+- Client 0.6.0 (#52): `php-http/discovery` dropped, tokens without role claims accepted, the Internal namespaces
+  `@internal`; upgrade notes in the CHANGELOG. ci-local green on 3 lanes; e2e against the stand 47/47.
+- Bundle 0.5.3 (#34), a patch: it requires `^0.5.2 || ^0.6`, so nobody is forced onto client 0.6. The deprecated
+  signature-failure reason stays until 0.6. Tests green with client 0.5.2; ci-local green on 6 lanes with 0.6.0.
+- The stand apps run client 0.6.0 and bundle 0.5.3: suite, suite-sf8, jwt-policy, legacy-hash and `make lint`
+  green.
+- EPIC-007 acceptance checked (see the epic). The last three PHPStan ignores without an inline reason got one.
+- Five-role review of the close:
+  - Maintainer: bundle 0.5.3, a patch, no longer sets the undocumented `_keycloak_bridge.jwt.*` request
+    attributes. They were never documented, and the upgrade note names them. Accepted.
+  - Builder, Sweeper and Grower: no findings.
+  - Deferred to bundle 0.6: remove the deprecated signature-failure reason, and require client ^0.6 only.
+- Next by the owner's order: M6, webhooks through a transactional outbox (EPIC-008, ADR 0012 Accepted).
+
 ### 2026-12-26 — TASK-052: stack page and operating rules (item 10)
 
 - TASK-051 is merged (client #50, bundle #32, stand #49), so item 9 is done.
@@ -998,7 +1016,7 @@ Still open for the owner, unchanged:
       pressure.
 - [ ] Step 3b: report how many users still have a legacy credential (by algorithm id), so operators know when the
       migration is complete and when to expire the remaining hashes (TASK-033 review). Now in EPIC-006.
-- [ ] M5 quality baseline: [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md). Item 10 documents the
+- [x] M5 quality baseline (closed 2026-12-26): [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md). Item 10 documents the
       review's safeguard gaps; the code safeguards (TLS guard, coexistence rule) wait, as the owner asked.
 - [ ] Packagist (owner deferral of 2026-12-25): the review recommends revisiting after M5. With bulk migration,
       the libraries cover the core promise, and VCS installs cost every consumer GitHub API limits.
