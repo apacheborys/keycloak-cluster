@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-cluster PR (this branch) |
+| Status | In review — keycloak-cluster#47 |
 | Epic | EPIC-007, item 9 (sweeper pass) |
 | Repos | keycloak-cluster |
 | Size | S |
@@ -37,7 +37,8 @@
 ## Checks
 
 - `make lint` is green.
-- The image was rebuilt with Composer 2.11.4. `make suite`, `jwt-policy` and `legacy-hash` are green.
+- Both images (Symfony 7.4 and 8) were rebuilt with Composer 2.11.4. `make suite`, `suite-sf8`, `jwt-policy` and
+  `legacy-hash` are green.
 - `scripts/ci-local.sh` on the client built the new `-3` images and is green on PHP 8.4, 8.5 and 8.6.
 
 ## Review (five roles)
