@@ -6,7 +6,7 @@
 | Epic | [EPIC-008](../../backlog/epics/EPIC-008-keycloak-event-webhooks.md) (milestone M6) |
 | Decisions | [0012](../adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (outbox, dispatcher), [0013](../adr/0013-outbox-row-in-its-own-transaction-after-commit.md) (row after commit, own transaction), [0014](../adr/0014-pluggable-delivery-transports-and-realm-settings.md) (transports, realm settings), [0006](../adr/0006-prove-keycloak-semantics-with-e2e.md) (e2e) |
 | Evidence | [TASK-055](../../backlog/tasks/TASK-055-outbox-spike.md) (outbox, timer, JPA), [TASK-056](../../backlog/tasks/TASK-056-transports-and-realm-settings-spike.md) (SQS, Pub/Sub, admin tab) |
-| Repos | `keycloak-event-webhook` (new, Java), `keycloak-php-client`, `symfony-keycloak-bundle`, `keycloak-cluster` |
+| Repos | `keycloak-event-delivery` (new, Java; renamed from `keycloak-event-webhook` on 2026-12-26), `keycloak-php-client`, `symfony-keycloak-bundle`, `keycloak-cluster` |
 | Author / date | Claude, 2026-12-26 |
 
 ## 1. Problem
@@ -39,7 +39,7 @@ Non-goals:
 
 ## 3. Current state
 
-- The repository `apacheborys/keycloak-event-webhook` exists with policies only (MIT, security, templates, code
+- The repository `apacheborys/keycloak-event-delivery` exists with policies only (MIT, security, templates, code
   owners, rulesets).
 - Facts from the spikes, on Keycloak 26.0.5 and 26.8.4:
   - **Transactions.** Every event tested reaches `onEvent` inside an active transaction:
@@ -95,7 +95,7 @@ The cloud jars depend on `core` with `provided` scope. An operator copies `core`
 
 | Column | Type | Notes |
 |---|---|---|
-| `ID` | varchar(36) PK | the event id (UUID v4), also the idempotency key |
+| `ID` | varchar(36) PK | Keycloak's event id (ADR 0015), also the idempotency key and the envelope `id`. A new UUID only if Keycloak gave none (checked in TASK-058) |
 | `REALM_ID` | varchar(36) | no foreign key: deleting a realm must never fail because of us |
 | `USER_ID` | varchar(36) null | the ordering key |
 | `TYPE` | varchar(64) | envelope type, e.g. `user.updated` |
@@ -149,8 +149,10 @@ data.
   Claim); they age out by retention, or go out once delivery is on again.
 - **Metrics.** Counters for recorded, record failures, delivered, retried, dead and dropped, and a gauge for the
   outbox depth, all tagged by realm. They go to Micrometer's global registry, which Keycloak exposes on its
-  management port when `metrics-enabled` is on. TASK-057 checks that this works on 26.0 and 26.8; if it does not,
-  the same numbers go to the log every minute.
+  management port when `metrics-enabled` is on.
+  - Checked in TASK-057 on 26.0.5 and 26.8.4.
+  - Micrometer holds a gauge's object by a weak reference, so the dispatcher keeps a strong reference to the
+    depth it reports. Without it the gauge reads `NaN`.
 - **Changed settings.** Rows are delivered with the settings in force at send time. The admin tab says so.
 
 ### 4.4 Transport SPI
@@ -207,8 +209,11 @@ uses `HttpsURLConnection` with a fixed resolver, or records the gap as a residua
   shows both.
 - **Cache.** The node's settings cache listens for component updates (`ProviderEvent` for the component) and
   reloads the realm's entry. A cluster-wide invalidation message reaches the other nodes.
-- **Secret on export.** Keycloak exports component secrets masked unless the export includes secrets. The TDD's
-  first task checks this on both versions, and the README recommends the vault either way.
+- **Secret on export** (checked in TASK-057 on 26.0.5 and 26.8.4):
+  - the Admin API and partial export mask the secret;
+  - a full `kc.sh export` writes it in clear.
+  The README therefore tells operators to store a vault reference (`${vault.<key>}`), so an export holds only the
+  reference.
 
 ### 4.6 Envelope v1
 
@@ -291,6 +296,12 @@ Cloud credentials come only from the default chains: AWS environment, web identi
     malformed body, 400. A handler that throws gives 500, so Keycloak retries.
 - **`KeycloakEventHandler` service** for SQS and Pub/Sub consumers that the application runs itself. It takes the
   body and runs the same parse, dedupe and dispatch.
+- **`keycloak:events:catch-up` command** ([ADR 0015](../adr/0015-catch-up-through-keycloak-stored-events.md)).
+  - It reads Keycloak's stored events through the client's `KeycloakEventFeed`: ascending from a cursor (`time`,
+    `id`), re-reading a 60 s overlap and dropping ids already seen.
+  - It stores the cursor through a `CatchUpCursorStore` interface (a cache pool by default) and runs the same
+    parse, dedupe and dispatch as the webhook route. It is safe to run on a schedule.
+  - On a Keycloak without the newer events API it stops with an "unsupported" error that points to the reconcile.
 - **`keycloak:events:reconcile` command.** ADR 0013 makes it part of the contract.
   - It pages through Keycloak users through the client and dispatches `KeycloakUserReconciled` for each, with
     `--since` limited to users created after a date where possible.
@@ -363,8 +374,9 @@ Tasks, in order. Each is a PR with local CI and a five-role review; releases wai
 3. **TASK-059.** Dispatcher: claim with lease and `SKIP LOCKED`, settle, backoff, circuit breaker, retention, bound.
    Two-node tests.
 4. **TASK-060.** `http` transport and operator policy. Shared signature vectors.
-5. **TASK-061.** Client 0.8.0: verifier and parser. Release after the owner approves.
-6. **TASK-062.** Bundle: route, handler, dedupe, events, reconcile. Release after the owner approves.
+5. **TASK-061.** Client 0.8.0: verifier, parser, the stored-event mapper with the shared vectors, and
+   `KeycloakEventFeed` (ADR 0015). Release after the owner approves.
+6. **TASK-062.** Bundle: route, handler, dedupe, events, catch-up, reconcile. Release after the owner approves.
 7. **TASK-063.** Stand: `keycloak:events:flow` over HTTP, and the fitness functions.
 8. **TASK-064.** `aws-sqs` transport, ElasticMQ in the flow, and a least-privilege IAM policy in the README
    (`sqs:SendMessage` on one queue).
