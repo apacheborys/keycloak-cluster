@@ -847,6 +847,25 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — TDD-004 proposed (event delivery)
+
+- The owner accepted ADR 0014 as proposed: one transport per realm, and the tab needs `declarative-ui`. Stand #56
+  is merged.
+- [TDD-004](architecture/tdd/TDD-004-event-delivery-extension.md) is Proposed. It covers:
+  - three modules: core with `http`, and the optional AWS SQS and GCP Pub/Sub jars;
+  - recording after commit with a 200 ms bounded transaction;
+  - the outbox table, with no foreign keys;
+  - the dispatcher: lease with `SKIP LOCKED`, backoff, circuit breaker per realm, retention and bound;
+  - the transport SPI and its result mapping per transport;
+  - one realm component with a dynamic tab;
+  - envelope v1, ids and field names only;
+  - an operator policy against SSRF;
+  - the PHP verifier and parser (client 0.8.0), and the route, dedupe, events and reconcile (bundle);
+  - the stand profile and fitness functions;
+  - the rollout as TASK-057 to TASK-065.
+- The owner accepted TDD-004 with its proposals: `user.locked` stays, the repository is renamed to
+  `keycloak-event-delivery`, and the defaults stand.
+
 ### 2026-12-26 — Releases client 0.7.0 and bundle 0.5.4; transports spike (TASK-056), ADR 0014 proposed
 
 - Approved by the owner and released:
