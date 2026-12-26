@@ -43,9 +43,9 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
 7. **Stand:** ([TASK-046](../tasks/TASK-046-stand-lint.md), done) `ruff` for the Python scripts, `shellcheck` for `scripts/*.sh`, `hadolint` for the Dockerfile, a
    drift check between `symfony/src` and `symfony8/src`. All of it in `make test REPO=keycloak-cluster`, or in a new
    `make lint`.
-8. **Extension: Java gates and a reproducible build.** In review as extension PR #7.
+8. **Extension: Java gates and a reproducible build.** Done: extension PR #7 merged by the owner.
 9. **Sweeper pass over each repository**, with the tools above as guide:
-   - dead code, duplicated helpers, over-wide public API ([TASK-051](../tasks/TASK-051-library-sweep.md), in review);
+   - dead code, duplicated helpers, over-wide public API ([TASK-051](../tasks/TASK-051-library-sweep.md), done);
    - stale docs (stand: [TASK-049](../tasks/TASK-049-stand-sweep.md), done; libraries:
      [TASK-051](../tasks/TASK-051-library-sweep.md), in review);
    - the stand's duplicated HTTP helper (trigger reached?) — not reached: 2 services, trigger 4
@@ -57,7 +57,7 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
      ([TASK-050](../tasks/TASK-050-optional-role-claims.md), done: yes, missing role claims mean no roles);
    - drop the bundle's duplicate role-type checks once it requires client 0.5.1
      ([TASK-048](../tasks/TASK-048-bundle-role-checks.md), done).
-10. **Cheap documentation** of the review's safeguard gaps (no code), so that operators know the rules the services
+10. **Cheap documentation** ([TASK-052](../tasks/TASK-052-stack-page-and-operating-rules.md), in review) of the review's safeguard gaps (no code), so that operators know the rules the services
     must follow by discipline:
     - TLS for `base_url`;
     - offline JWTs stay valid until they expire;

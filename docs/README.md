@@ -9,6 +9,7 @@ The goal is to show realistic integration patterns, not only isolated API calls.
 
 ## Project work
 
+- [The stack](./stack.md) — versions that work together, and the rules operators keep
 - [Roadmap](./roadmap.md) — order of work and review log
 - [Architecture](./architecture/README.md) — ADRs, technical design docs, glossary
 - [Backlog](./backlog/README.md) — epics, tasks, Definition of Done

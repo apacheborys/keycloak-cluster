@@ -26,6 +26,8 @@ make demo   # build, start, bootstrap Keycloak, migrate, run all flows; idempote
 
 ## Documentation
 
+- [The stack](docs/stack.md): which versions work together, and the rules a service keeps by itself (TLS,
+  offline JWTs, FIPS, password changes during migration, the Keycloak range).
 - [Running the stand](docs/stand/running.md): requirements, bootstrap, Keycloak and PHP versions, ports, the Symfony
   container, extensions, cluster notes, Xdebug.
 - [Checks and flows](docs/stand/checks.md): what `make demo` checks, each flow, the JWT policy demo, the debug

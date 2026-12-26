@@ -847,6 +847,18 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — TASK-052: stack page and operating rules (item 10)
+
+- TASK-051 is merged (client #50, bundle #32, stand #49), so item 9 is done.
+- TASK-052 is in review. [`docs/stack.md`](stack.md) holds the repositories, a compatibility matrix (supported
+  against tested), and five operating rules for the review's safeguard gaps: TLS for `base_url`, offline JWTs valid
+  until `exp`, FIPS mode not supported by the extension, the password freeze between export and cut-over, and the
+  Keycloak range. The libraries' READMEs link it: client #51, bundle #33, extension #8.
+- With this, every item of EPIC-007 is done or in review (item 8: extension #7, merged). The epic's acceptance
+  criteria can then be checked, and M5 closed.
+- Pending owner decisions: the client 0.6.0 release (php-http/discovery drop and optional role claims), then the
+  bundle release.
+
 ### 2026-12-26 — TASK-051: library sweep (last part of item 9)
 
 - TASK-050 was approved by the owner and merged (client #49, stand #48).

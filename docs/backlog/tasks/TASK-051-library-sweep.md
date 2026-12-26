@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-php-client#50, symfony-keycloak-bundle#32 |
+| Status | Done 2026-12-26 — keycloak-php-client#50, symfony-keycloak-bundle#32, keycloak-cluster#49 merged |
 | Epic | EPIC-007, item 9 (sweeper pass, last part) |
 | Repos | keycloak-php-client, symfony-keycloak-bundle |
 | Size | S |
