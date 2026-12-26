@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dd5d15fc7bed20ddccabdf5dfba95c41",
+    "content-hash": "29de347c19246f59e9d759ab51c7fa40",
     "packages": [
         {
             "name": "apacheborys/keycloak-php-client",
-            "version": "0.5.1",
+            "version": "0.5.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/keycloak-php-client",
-                "reference": "0ba3b9052a6b6cc8d7f044f5d1c78d831120a70e"
+                "reference": "c3b63ed02cb1a905b4e4f7f4e3909b036eca57d4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/keycloak-php-client/zipball/0ba3b9052a6b6cc8d7f044f5d1c78d831120a70e",
-                "reference": "0ba3b9052a6b6cc8d7f044f5d1c78d831120a70e",
+                "url": "https://api.github.com/repos/apacheborys/keycloak-php-client/zipball/c3b63ed02cb1a905b4e4f7f4e3909b036eca57d4",
+                "reference": "c3b63ed02cb1a905b4e4f7f4e3909b036eca57d4",
                 "shasum": ""
             },
             "require": {
@@ -33,6 +33,8 @@
                 "ramsey/uuid": "^4.7 || ^5.0"
             },
             "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35.16",
                 "phpstan/extension-installer": "^1.4",
                 "phpstan/phpstan": "^2.1",
                 "phpstan/phpstan-beberlei-assert": "^2.0",
@@ -40,7 +42,7 @@
                 "phpstan/phpstan-phpunit": "^2.1",
                 "phpstan/phpstan-strict-rules": "^2.1",
                 "phpunit/phpunit": "^13.5",
-                "rector/rector": "^2.0",
+                "rector/rector": "^2.9",
                 "squizlabs/php_codesniffer": "^4.0"
             },
             "suggest": {
@@ -64,8 +66,12 @@
                 }
             },
             "scripts": {
-                "phpcs": [
-                    "phpcs --standard=phpcs.xml"
+                "cs:check": [
+                    "php-cs-fixer check --show-progress=none --diff",
+                    "phpcs"
+                ],
+                "cs:fix": [
+                    "php-cs-fixer fix"
                 ],
                 "phpstan": [
                     "phpstan analyse -c phpstan.neon --memory-limit=512M"
@@ -76,11 +82,18 @@
                 "test": [
                     "phpunit"
                 ],
+                "test:coverage": [
+                    "@php -d pcov.enabled=1 vendor/bin/phpunit --coverage-clover build/coverage/clover.xml",
+                    "@php scripts/check-coverage.php build/coverage/clover.xml 85"
+                ],
+                "test:mutation": [
+                    "@php -d pcov.enabled=1 vendor/bin/infection --no-progress --show-mutations=0 --filter=src/Service/KeycloakJwtVerificationService.php,src/Service/Internal/RsaPublicKeyPem.php,src/Service/KeycloakService.php,src/Entity/JsonWebToken.php,src/Entity/JwtPayload.php,src/Http/Internal/SigningKeyCache.php,src/DTO/PasswordDto.php,src/Service/KeycloakUserManagementService.php"
+                ],
                 "test:e2e": [
                     "phpunit --testsuite e2e --log-junit build/e2e/junit.xml"
                 ],
                 "check": [
-                    "@phpcs",
+                    "@cs:check",
                     "@phpstan",
                     "@rector",
                     "@test"
@@ -96,7 +109,7 @@
                 }
             ],
             "description": "This bundle helps to communicate your PHP application with Keycloak",
-            "time": "2026-12-25T18:42:10+00:00"
+            "time": "2026-12-25T20:54:29+00:00"
         },
         {
             "name": "apacheborys/symfony-keycloak-bundle",

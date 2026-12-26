@@ -8,7 +8,7 @@
         "ext-ctype": "*",
         "ext-iconv": "*",
         "ext-openssl": "*",
-        "apacheborys/keycloak-php-client": "^0.5.1",
+        "apacheborys/keycloak-php-client": "^0.5.2",
         "apacheborys/symfony-keycloak-bundle": "^0.5.2",
         "doctrine/doctrine-bundle": "^3.4.2",
         "doctrine/doctrine-migrations-bundle": "^4.0.1",

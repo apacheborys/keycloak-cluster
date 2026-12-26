@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-php-client#45, symfony-keycloak-bundle#29 |
+| Status | Done 2026-12-25 — keycloak-php-client#45 and symfony-keycloak-bundle#29 merged; client 0.5.2 released |
 | Epic | EPIC-007, item 5 |
 | Repos | keycloak-php-client, symfony-keycloak-bundle, keycloak-cluster (`scripts/ci-local.sh`) |
 | Size | M |
@@ -80,5 +80,4 @@
   - dev dependency only;
   - removing the bundle's undocumented `_keycloak_bridge.jwt.*` request attributes is in its CHANGELOG.
 - **Deferred:**
-  - the client patch release with the `acr` fix (owner's call);
   - role normalisation duplication and debug-then-throw logs (item 9).
