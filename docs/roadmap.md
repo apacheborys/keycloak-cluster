@@ -847,6 +847,17 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — TASK-046: stand lint
+
+- TASK-045 is merged: client #47, bundle #30, stand #44. Stand #43 landed in the stale `chore/client-0.5.2` branch,
+  so #44 brought the same commit to main.
+- EPIC-007 item 7 is in review. `make lint` runs shellcheck, hadolint and ruff (pinned images) and a drift check
+  between `symfony/` and `symfony8/`.
+- Fixed: bootstrap's `grep -q` under `pipefail` could misread a role check. The image build now fails when an
+  installer download fails.
+- Deferred: `make lint` stays out of `make demo` (it is in the DoD instead). The composer and symfony-cli
+  installers are piped without a checksum (item 9).
+
 ### 2026-12-25 — TASK-045: dependency hygiene
 
 - EPIC-007 item 6 is in review as client #47 and bundle #30. `composer deps:check` (validate, normalize, audit,

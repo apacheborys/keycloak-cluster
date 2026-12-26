@@ -38,7 +38,7 @@ Update the status line in the task file and in the epic's task table together.
 - Acceptance criteria met; tests from the TDD test plan written and green.
 - In the touched repo: `composer check` green (`cs:check` = PHP CS Fixer + PHP_CodeSniffer, `phpstan`, `rector --dry-run`,
   `phpunit`); line coverage not below the floor (`composer test:coverage`); mutation score not below the floor
-  (`composer test:mutation`); dependencies clean (`composer deps:check`)
+  (`composer test:mutation`); dependencies clean (`composer deps:check`). In the stand: `make lint`
   (run in the PHP image, see `CLAUDE.md`). In the Java extension: `./mvnw verify` (tests plus the gates: Spotless, SpotBugs, JaCoCo floor, enforcer) on the oldest and latest
   supported Keycloak (`make test REPO=standalone-keycloak-password-hashprovider-extension`).
 - Docs touched by the change updated (flashlight rule); no other docs rewritten.

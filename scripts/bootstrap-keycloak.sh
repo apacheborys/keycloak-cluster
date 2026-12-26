@@ -98,7 +98,7 @@ admin_api_scope=$(kcadm get client-scopes -r "$REALM" --fields id,name --format 
 if [ -n "$admin_api_scope" ]; then
   client_uuid=$(kcadm get clients -r "$REALM" -q clientId="$CLIENT_ID" --fields id --format csv --noquotes | head -n1 | tr -d '\r')
   if ! kcadm get "clients/$client_uuid/default-client-scopes" -r "$REALM" --fields name --format csv --noquotes \
-      | tr -d '\r' | grep -qx kc-admin-api; then
+      | tr -d '\r' | grep -x kc-admin-api >/dev/null; then
     echo "Adding default client scope kc-admin-api to $CLIENT_ID (Admin API audience, Keycloak 26.8+)"
     kcadm update "clients/$client_uuid/default-client-scopes/$admin_api_scope" -r "$REALM" >/dev/null
   fi
@@ -119,7 +119,7 @@ for role in "${SERVICE_ACCOUNT_ROLES[@]}"; do role_args+=(--rolename "$role"); d
 kcadm add-roles -r "$REALM" --uusername "$SERVICE_ACCOUNT" --cclientid realm-management "${role_args[@]}"
 
 # A realm "admin" role (master has one) must not be held.
-if kcadm get-roles -r "$REALM" --uusername "$SERVICE_ACCOUNT" --fields name --format csv --noquotes | tr -d '\r' | grep -qx admin; then
+if kcadm get-roles -r "$REALM" --uusername "$SERVICE_ACCOUNT" --fields name --format csv --noquotes | tr -d '\r' | grep -x admin >/dev/null; then
   echo "Removing realm role 'admin' from $SERVICE_ACCOUNT in $REALM"
   kcadm remove-roles -r "$REALM" --uusername "$SERVICE_ACCOUNT" --rolename admin
 fi
@@ -128,7 +128,7 @@ fi
 # (it may hold an operator's settings); its grant does not.
 if [ "$REALM" != master ] \
   && kcadm get-roles -r master --uusername "$SERVICE_ACCOUNT" --fields name --format csv --noquotes 2>/dev/null \
-     | tr -d '\r' | grep -qx admin; then
+     | tr -d '\r' | grep -x admin >/dev/null; then
   echo "Removing server-wide role 'admin' from the old $SERVICE_ACCOUNT in master (ADR 0009)."
   echo "  The old client $CLIENT_ID in master is kept; delete it in the admin console if nothing uses it."
   kcadm remove-roles -r master --uusername "$SERVICE_ACCOUNT" --rolename admin

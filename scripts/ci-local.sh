@@ -72,6 +72,8 @@ if [ -f "$repo/pom.xml" ]; then
     exit "$status"
 fi
 
+# The steps run inside the container: expanded there, not here.
+# shellcheck disable=SC2016
 steps='
 set -e
 mkdir /w && tar -xf - -C /w && cd /w

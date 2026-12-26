@@ -1,0 +1,8 @@
+# hadolint for symfony.Dockerfile (TASK-046). Each ignore has its reason.
+ignored:
+  # apt package pins: Debian drops superseded versions from its mirrors, so pins break the next rebuild. The image
+  # is a local development stand rebuilt from the official php image; it takes the distribution's current packages.
+  - DL3008
+  # pie package pins: the stand wants the newest Xdebug for each PHP version (a pre-release on 8.6). Xdebug is off by
+  # default and only used for local debugging.
+  - DL3070

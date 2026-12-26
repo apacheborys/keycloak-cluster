@@ -11,19 +11,27 @@ Needs the stand running with the extension in extensions/ (`make extension` or `
 legacy-hash-cases.json is a copy from the extension: every positive vector of src/test/resources/vectors.json plus
 a sample of rejections. Refresh it with scripts/refresh-legacy-hash-cases.sh.
 """
+
 import json
-from pathlib import Path
 import unittest
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "http://localhost:8080"
 PREFIX = "legacy-hash-check-"
 IDS = {
-    "php-argon2": None, "php-bcrypt": None, "symfony-message-digest": None, "symfony-pbkdf2": None, "md5": None,
-    "argon": "php-argon2", "argon2i": "php-argon2", "argon2id": "php-argon2", "bcrypt": "php-bcrypt",
+    "php-argon2": None,
+    "php-bcrypt": None,
+    "symfony-message-digest": None,
+    "symfony-pbkdf2": None,
+    "md5": None,
+    "argon": "php-argon2",
+    "argon2i": "php-argon2",
+    "argon2id": "php-argon2",
+    "bcrypt": "php-bcrypt",
 }
 KEYCLOAK_DEFAULT_ALGORITHM = "argon2"
 
@@ -67,10 +75,16 @@ class LegacyHashTest(unittest.TestCase):
         cls.realm = e["KEYCLOAK_BRIDGE_MAPPER_REALM"]
         cls.client_id = e["KEYCLOAK_BRIDGE_MAPPER_CLIENT_ID"]
         cls.client_secret = e["KEYCLOAK_BRIDGE_MAPPER_CLIENT_SECRET"]
-        status, body = call("POST", "/realms/master/protocol/openid-connect/token", form={
-            "grant_type": "password", "client_id": "admin-cli",
-            "username": e["KC_BOOTSTRAP_ADMIN_USERNAME"], "password": e["KC_BOOTSTRAP_ADMIN_PASSWORD"],
-        })
+        status, body = call(
+            "POST",
+            "/realms/master/protocol/openid-connect/token",
+            form={
+                "grant_type": "password",
+                "client_id": "admin-cli",
+                "username": e["KC_BOOTSTRAP_ADMIN_USERNAME"],
+                "password": e["KC_BOOTSTRAP_ADMIN_PASSWORD"],
+            },
+        )
         assert status == 200, f"admin login failed: {status}"
         cls.admin = body["access_token"]
         cls.cases = json.loads((ROOT / "scripts" / "legacy-hash-cases.json").read_text())["cases"]
@@ -88,10 +102,18 @@ class LegacyHashTest(unittest.TestCase):
                 call("DELETE", f"/admin/realms/{cls.realm}/users/{user['id']}", cls.admin)
 
     def login(self, username, password):
-        return call("POST", f"/realms/{self.realm}/protocol/openid-connect/token", form={
-            "grant_type": "password", "client_id": self.client_id, "client_secret": self.client_secret,
-            "username": username, "password": password, "scope": "openid",
-        })
+        return call(
+            "POST",
+            f"/realms/{self.realm}/protocol/openid-connect/token",
+            form={
+                "grant_type": "password",
+                "client_id": self.client_id,
+                "client_secret": self.client_secret,
+                "username": username,
+                "password": password,
+                "scope": "openid",
+            },
+        )
 
     def stored_algorithm(self, user_id):
         _, credentials = call("GET", f"/admin/realms/{self.realm}/users/{user_id}/credentials", self.admin)
@@ -116,15 +138,26 @@ class LegacyHashTest(unittest.TestCase):
         for n, case in enumerate(self.cases, 1):
             with self.subTest(case["name"]):
                 username = f"{PREFIX}{n}"
-                status, _ = call("POST", f"/admin/realms/{self.realm}/users", self.admin, {
-                    "username": username, "email": f"{username}@example.test", "firstName": "Legacy",
-                    "lastName": "Hash", "enabled": True, "emailVerified": True,
-                    "credentials": [{
-                        "type": "password",
-                        "credentialData": json.dumps(case["credentialData"]),
-                        "secretData": json.dumps(case["secretData"]),
-                    }],
-                })
+                status, _ = call(
+                    "POST",
+                    f"/admin/realms/{self.realm}/users",
+                    self.admin,
+                    {
+                        "username": username,
+                        "email": f"{username}@example.test",
+                        "firstName": "Legacy",
+                        "lastName": "Hash",
+                        "enabled": True,
+                        "emailVerified": True,
+                        "credentials": [
+                            {
+                                "type": "password",
+                                "credentialData": json.dumps(case["credentialData"]),
+                                "secretData": json.dumps(case["secretData"]),
+                            }
+                        ],
+                    },
+                )
                 self.assertEqual(201, status, "create user")
                 _, found = call("GET", f"/admin/realms/{self.realm}/users?username={username}&exact=true", self.admin)
                 user_id = found[0]["id"]
