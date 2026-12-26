@@ -853,8 +853,11 @@ Still open for the owner, unchanged:
 - TASK-047 is in review as client #48. The test baseline (142 entries, 208 errors) is gone and PHPStan max passes
   with no baseline. 7 inline ignores remain, each with a reason. Only tests changed: typed providers and helpers, and
   real assertions in place of always-true type checks.
-- Next in item 9: the bundle's duplicate role checks and role normalisation, the client's debug-then-throw logs, then
-  the stand (HTTP helper, stale docs, installer checksums). The old branches are listed for the owner.
+- TASK-048 is in review as bundle #31. The bundle requires client ^0.5.2, and roles are checked by the client and
+  normalised only in `KeycloakJwtUser`. Decision: the client's debug logs written before an exception stay. They
+  carry masked identifiers and realms that the exception messages leave out.
+- Next in item 9: the stand (HTTP helper, stale docs, installer checksums). The old branches are listed for the
+  owner.
 
 ### 2026-12-26 — TASK-046: stand lint
 

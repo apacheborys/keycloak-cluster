@@ -52,7 +52,8 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
    - clear the client's PHPStan test baseline (214 entries at TASK-040)
      ([TASK-047](../tasks/TASK-047-clear-phpstan-test-baseline.md), in review);
    - decide whether `JwtPayload` should accept a token without `resource_access.account` (TASK-040 finding);
-   - drop the bundle's duplicate role-type checks once it requires client 0.5.1.
+   - drop the bundle's duplicate role-type checks once it requires client 0.5.1
+     ([TASK-048](../tasks/TASK-048-bundle-role-checks.md), in review).
 10. **Cheap documentation** of the review's safeguard gaps (no code), so that operators know the rules the services
     must follow by discipline:
     - TLS for `base_url`;
