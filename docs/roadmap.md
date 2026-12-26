@@ -847,6 +847,16 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — TASK-050: role claims optional
+
+- TASK-049 is merged (#47).
+- TASK-050 is in review as client #49. The proposed decision on the TASK-040 finding: `JwtPayload` no longer needs
+  `resource_access.account`, and a missing `realm_access` or `resource_access` means no roles. Keycloak leaves them
+  out when a realm drops its default roles, and every such token used to fail. This is a behaviour change, and the
+  owner decides at merge.
+- The wider "parsing stricter than OIDC" item stays open for the other claims.
+- Item 9 still open: dead code and over-wide public API in the libraries, and stale library docs.
+
 ### 2026-12-26 — TASK-049: stand sweep
 
 - In review. Composer now comes from the official image in the stand and local CI images (CI tag `-3`). The unused

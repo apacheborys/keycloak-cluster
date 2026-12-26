@@ -46,13 +46,14 @@ Yii3) and the webhook extension then start from that bar instead of copying toda
 8. **Extension: Java gates and a reproducible build.** In review as extension PR #7.
 9. **Sweeper pass over each repository**, with the tools above as guide:
    - dead code, duplicated helpers, over-wide public API;
-   - stale docs (stand: [TASK-049](../tasks/TASK-049-stand-sweep.md), in review);
+   - stale docs (stand: [TASK-049](../tasks/TASK-049-stand-sweep.md), done);
    - the stand's duplicated HTTP helper (trigger reached?) — not reached: 2 services, trigger 4
      ([TASK-049](../tasks/TASK-049-stand-sweep.md));
    - the old branches (owner): 62 deleted with approval ([TASK-049](../tasks/TASK-049-stand-sweep.md));
    - clear the client's PHPStan test baseline (214 entries at TASK-040)
      ([TASK-047](../tasks/TASK-047-clear-phpstan-test-baseline.md), done);
-   - decide whether `JwtPayload` should accept a token without `resource_access.account` (TASK-040 finding);
+   - decide whether `JwtPayload` should accept a token without `resource_access.account` (TASK-040 finding)
+     ([TASK-050](../tasks/TASK-050-optional-role-claims.md), in review: proposed yes, with missing role claims as no roles);
    - drop the bundle's duplicate role-type checks once it requires client 0.5.1
      ([TASK-048](../tasks/TASK-048-bundle-role-checks.md), done).
 10. **Cheap documentation** of the review's safeguard gaps (no code), so that operators know the rules the services
