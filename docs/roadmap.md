@@ -847,6 +847,22 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-26 — TASK-058: event recording (keycloak-event-delivery PR #2)
+
+- [TASK-058](backlog/tasks/TASK-058-event-recording.md) in review: realm settings component and tab, envelope v1
+  with Keycloak's event id, the `event-delivery` listener (global on 26.8), and the outbox insert after commit
+  with a 200 ms timeout.
+- Checked by hand on 26.0.5 and 26.8.4 with PostgreSQL:
+  - nine mapped events gave nine rows, each with the id Keycloak stored, for admin events too (ADR 0015's open
+    point);
+  - a missing table and a locked table never failed the request (242 ms against a 31–38 ms baseline);
+  - metrics reach `/metrics`.
+- Found and fixed: a transport's validation message with braces gave 500.
+- TDD-004 amended: no settings cache of its own, listener registration on 26.0, provider id `Event delivery`.
+  The stand profile and the broken-table test move to TASK-060, since delivery needs an installed transport.
+- Review: two points for TASK-059 (rows accumulate until the dispatcher exists; the timeout does not bound the
+  wait for a pooled connection).
+
 ### 2026-12-26 — ADR 0015 accepted; TASK-057 merged; TASK-058 started
 
 - The owner accepted [ADR 0015](architecture/adr/0015-catch-up-through-keycloak-stored-events.md) as proposed
