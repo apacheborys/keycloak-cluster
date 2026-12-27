@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Keycloak\Events;
+
+use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
+use Apacheborys\KeycloakPhpClient\Event\KeycloakEvent;
+use Doctrine\DBAL\Connection;
+
+/**
+ * The demo's local copy of Keycloak users, kept up to date from Keycloak events (TASK-063), and a log of every
+ * event received with how often it arrived. Plain DBAL: the copy is a projection, not a domain entity.
+ */
+final readonly class UserCopyStore
+{
+    public function __construct(private Connection $connection) {}
+
+    /** Counts the event; the bundle drops repeats, so every count stays 1 unless its dedupe pool was cleared. */
+    public function recordEvent(KeycloakEvent $event): void
+    {
+        $this->connection->executeStatement(
+            'INSERT INTO keycloak_received_events (realm, event_id, type, user_id, occurred_at, received_count)
+             VALUES (:realm, :id, :type, :user, :occurred, 1)
+             ON CONFLICT (realm, event_id) DO UPDATE SET received_count = keycloak_received_events.received_count + 1',
+            [
+                'realm' => $event->getRealm(),
+                'id' => $event->getId(),
+                'type' => $event->getType(),
+                'user' => $event->getUserId(),
+                'occurred' => $event->getOccurredAt()->format('Y-m-d H:i:s.uP'),
+            ],
+        );
+    }
+
+    public function save(string $realm, KeycloakUser $user, string $source): void
+    {
+        $this->connection->executeStatement(
+            'INSERT INTO keycloak_user_copies
+                (keycloak_id, realm, username, email, first_name, last_name, email_verified, enabled, deleted,
+                 source, updated_at)
+             VALUES (:id, :realm, :username, :email, :first, :last, :verified, :enabled, FALSE, :source, NOW())
+             ON CONFLICT (keycloak_id) DO UPDATE SET realm = EXCLUDED.realm, username = EXCLUDED.username,
+                email = EXCLUDED.email, first_name = EXCLUDED.first_name, last_name = EXCLUDED.last_name,
+                email_verified = EXCLUDED.email_verified, enabled = EXCLUDED.enabled, deleted = FALSE,
+                source = EXCLUDED.source, updated_at = NOW()',
+            [
+                'id' => $user->getKeycloakId(),
+                'realm' => $realm,
+                'username' => $user->getUsername(),
+                'email' => $user->getEmail(),
+                'first' => $user->getFirstName(),
+                'last' => $user->getLastName(),
+                'verified' => $user->isEmailVerified() ? 'true' : 'false',
+                'enabled' => $user->isEnabled() ? 'true' : 'false',
+                'source' => $source,
+            ],
+        );
+    }
+
+    public function markDeleted(string $realm, string $userId, string $source): void
+    {
+        $this->connection->executeStatement(
+            "INSERT INTO keycloak_user_copies (keycloak_id, realm, username, email, first_name, last_name,
+                email_verified, enabled, deleted, source, updated_at)
+             VALUES (:id, :realm, '', '', '', '', FALSE, FALSE, TRUE, :source, NOW())
+             ON CONFLICT (keycloak_id) DO UPDATE SET deleted = TRUE, source = EXCLUDED.source, updated_at = NOW()",
+            ['id' => $userId, 'realm' => $realm, 'source' => $source],
+        );
+    }
+
+    /**
+     * @return array{username: string, email: string, first_name: string, deleted: bool, source: string}|null
+     */
+    public function find(string $userId): ?array
+    {
+        $row = $this->connection->fetchAssociative(
+            'SELECT username, email, first_name, deleted, source FROM keycloak_user_copies WHERE keycloak_id = :id',
+            ['id' => $userId],
+        );
+        if ($row === false) {
+            return null;
+        }
+
+        return [
+            'username' => (string) $row['username'],
+            'email' => (string) $row['email'],
+            'first_name' => (string) $row['first_name'],
+            'deleted' => (bool) $row['deleted'],
+            'source' => (string) $row['source'],
+        ];
+    }
+
+    /**
+     * @return list<array{type: string, received_count: int}> the events received for a user, oldest first
+     */
+    public function eventsFor(string $realm, string $userId): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT type, received_count FROM keycloak_received_events WHERE realm = :realm AND user_id = :user
+             ORDER BY occurred_at, event_id',
+            ['realm' => $realm, 'user' => $userId],
+        );
+
+        return array_map(
+            static fn(array $row): array => [
+                'type' => (string) $row['type'],
+                'received_count' => (int) $row['received_count'],
+            ],
+            $rows,
+        );
+    }
+
+    /**
+     * @return iterable<string>
+     */
+    public function activeIds(string $realm): iterable
+    {
+        foreach ($this->connection->iterateColumn(
+            'SELECT keycloak_id FROM keycloak_user_copies WHERE realm = :realm AND deleted = FALSE',
+            ['realm' => $realm],
+        ) as $id) {
+            yield (string) $id;
+        }
+    }
+}

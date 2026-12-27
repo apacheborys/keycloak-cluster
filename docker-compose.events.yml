@@ -1,8 +1,8 @@
 # Event delivery checks (TASK-060), layered over docker-compose.yml by `make events-up` and `make events-e2e`.
 # The extension jar comes from `make events-extension`. A plain `make up` recreates Keycloak without these options.
 x-event-delivery: &event-delivery
-  # Operator policy for the http transport: the stand's receiver only, plain http on the compose network.
-  KC_SPI_EVENT_DELIVERY_TRANSPORT_HTTP_ALLOWED_HOSTS: events-receiver
+  # Operator policy for the http transport: the stand's receiver and the Symfony apps, plain http on the compose network.
+  KC_SPI_EVENT_DELIVERY_TRANSPORT_HTTP_ALLOWED_HOSTS: events-receiver,symfony,symfony8
   KC_SPI_EVENT_DELIVERY_TRANSPORT_HTTP_ALLOW_PRIVATE_ADDRESSES: "true"
   KC_SPI_EVENT_DELIVERY_TRANSPORT_HTTP_REQUIRE_HTTPS: "false"
   # A short lease and send timeout, so the node-kill check takes seconds, not minutes.

@@ -387,12 +387,17 @@ Amended in TASK-061 (2026-12-27): namespaces, the verifier's clock and secrets, 
   - retry, then delivery; dead after 410;
   - a node killed mid-send;
   - the broken and locked outbox table.
-- **Bootstrap** (moved to TASK-063, once the bundle has its route in TASK-062). It creates the demo realm's
-  component: `http` to the Symfony app's webhook route.
-- **`keycloak:events:flow`.** It changes a user in Keycloak (profile, email, roles, delete) and asserts that the
-  Symfony app received each event and updated its local row. It also runs against SQS and Pub/Sub by switching
-  the realm's transport.
-- **Fitness runs** (§6) in `make events-fitness`.
+- **Bootstrap** (`make events-bootstrap`, TASK-063, separate from `make bootstrap` because it needs the
+  extension). For the demo realm: event storage for 7 days (user and admin events, with representations), the
+  catch-up's reader client with only `view-events` (and `kc-admin-api`), and the component: `http` to the Symfony
+  app's webhook route. The operator policy of the overlay allows the hosts `symfony` and `symfony8`.
+- **`keycloak:events:flow`** (TASK-063). It changes a user in Keycloak (profile, email, role, password, delete) and
+  asserts that the Symfony app's local copy follows and that each event arrived once. `--via=webhook` waits for
+  each change; with delivery off, `--via=catch-up` runs `keycloak:events:catch-up` (and again, to show nothing
+  arrives twice) and `--via=reconcile` runs `keycloak:events:reconcile` with a `LocalUserIterator`. The app's
+  listener reads the user from Keycloak on every event, so repeats and reordering do no harm. `make events-flow`
+  runs all three. The SQS and Pub/Sub runs come with TASK-064 and TASK-065, by switching the realm's transport.
+- **Fitness runs** (§6) in `make events-fitness` (TASK-063), against the stand receiver, whose answers they set.
 
 ### 4.11 Build, CI and release
 
@@ -433,6 +438,13 @@ From EPIC-008's acceptance criteria and the ADRs' compliance sections:
    keys, no values from the user's representation.
 5. **Bounded table.** With the target down, the table stays within `max-rows-per-realm`, and dropping logs ERROR.
 6. **Broken outbox.** With the outbox table broken or locked, logins succeed (ADR 0013).
+
+Automated in TASK-063: 1, 2, 4 and 5 in `make events-fitness`; 3 and 6 in `make events-e2e`. Notes:
+- Logins record no event (no mapped type), so 1 also measures admin user updates, which do.
+- 1 allows the stand a fixed slack (5 ms by default) on top of the 10 %: a few milliseconds of laptop jitter exceed
+  10 % of a 20 ms request.
+- 5 inserts the rows directly, due, in a paused realm, so the dispatcher lists them on every tick (TASK-059), and
+  checks that another realm's event is still delivered within seconds.
 
 ## 7. Rollout
 

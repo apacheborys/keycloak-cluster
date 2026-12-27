@@ -12,103 +12,34 @@ delivery settings at the receiver, and checks:
 - a broken or locked outbox table: logins and admin changes still succeed, and an ERROR is logged (ADR 0013).
 """
 
-import http.client
 import json
 import os
 import statistics
 import subprocess
 import time
 import unittest
-import urllib.error
-import urllib.parse
-import urllib.request
 from datetime import datetime, timezone
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-GATEWAY = "http://localhost:8080"
-NODES = {"keycloak-1": "http://localhost:8081", "keycloak-2": "http://localhost:8082"}
-RECEIVER = "http://localhost:8090"
-HOOK = "http://events-receiver:8090/hook"
+from eventstand import (
+    COMPOSE,
+    DEFAULT_SECRET,
+    GATEWAY,
+    HOOK,
+    NODES,
+    ROOT,
+    TAB,
+    answers,
+    call,
+    compose,
+    env,
+    logs_since,
+    psql,
+    received,
+    receiver,
+    wait_until,
+)
+
 REALM = "events-e2e"
-TAB = "org.keycloak.services.ui.extend.UiTabProvider"
-COMPOSE = ["docker", "compose", "-f", "docker-compose.yml", "-f", "docker-compose.events.yml"]
-DEFAULT_SECRET = "stand-events-secret-not-for-production"
-
-
-def env():
-    values = {}
-    for line in (ROOT / ".env").read_text().splitlines():
-        if "=" in line and not line.lstrip().startswith("#"):
-            key, value = line.split("=", 1)
-            values[key.strip()] = value.strip().strip('"')
-    return values
-
-
-def call(base, method, path, token=None, json_body=None, form=None):
-    headers = {"Accept": "application/json"}
-    data = None
-    if token:
-        headers["Authorization"] = "Bearer " + token
-    if json_body is not None:
-        headers["Content-Type"] = "application/json"
-        data = json.dumps(json_body).encode()
-    if form is not None:
-        data = urllib.parse.urlencode(form).encode()
-    request = urllib.request.Request(base + path, data=data, method=method, headers=headers)
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            body = response.read()
-            location = response.headers.get("Location")
-            return response.status, json.loads(body) if body else location
-    except urllib.error.HTTPError as e:
-        body = e.read()
-        try:
-            return e.code, json.loads(body) if body else None
-        except ValueError:
-            return e.code, body.decode(errors="replace")
-
-
-def answers(base):
-    try:
-        return call(base, "GET", "/realms/master")[0] == 200
-    except (OSError, http.client.HTTPException):
-        return False
-
-
-def compose(*args, check=True):
-    return subprocess.run([*COMPOSE, *args], cwd=ROOT, check=check, capture_output=True, text=True)
-
-
-def psql(sql):
-    e = env()
-    return compose("exec", "-T", "postgres", "psql", "-U", e["POSTGRES_USER"], "-d", e["POSTGRES_DB"], "-tAc", sql)
-
-
-def wait_until(what, condition, timeout=60, step=0.5):
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        value = condition()
-        if value:
-            return value
-        time.sleep(step)
-    raise AssertionError(f"timed out after {timeout} s waiting for {what}")
-
-
-def receiver(mode=None, reset=False):
-    command = {"reset": reset}
-    if mode:
-        command["mode"] = mode
-    return call(RECEIVER, "POST", "/control", json_body=command)
-
-
-def received():
-    return call(RECEIVER, "GET", "/received")[1]
-
-
-def logs_since(since):
-    out = compose("logs", "--no-color", "--since", since, "keycloak-1", "keycloak-2").stdout
-    return out
 
 
 class EventDeliveryTest(unittest.TestCase):

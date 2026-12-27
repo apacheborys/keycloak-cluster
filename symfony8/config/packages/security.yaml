@@ -16,6 +16,11 @@ security:
       pattern: ^/(_(profiler|wdt)|css|images|js)/
       security: false
 
+    # Keycloak signs its event requests itself (TASK-063): no login on the webhook route.
+    keycloak_events:
+      pattern: ^/keycloak/events$
+      security: false
+
     keycloak_api:
       pattern: ^/api/protected
       stateless: true

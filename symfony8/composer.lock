@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c0ebf24f8625e0334083283398d6db15",
+    "content-hash": "e506808bb9ce6e9098b0de4c3074d26c",
     "packages": [
         {
             "name": "apacheborys/keycloak-php-client",
-            "version": "0.7.0",
+            "version": "0.8.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/keycloak-php-client",
-                "reference": "635984aea037ae6063fdeb82f331b10ff281c3cb"
+                "reference": "a2b2787345eab80ce8e1758bdb850b3ad3c74c25"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/keycloak-php-client/zipball/635984aea037ae6063fdeb82f331b10ff281c3cb",
-                "reference": "635984aea037ae6063fdeb82f331b10ff281c3cb",
+                "url": "https://api.github.com/repos/apacheborys/keycloak-php-client/zipball/a2b2787345eab80ce8e1758bdb850b3ad3c74c25",
+                "reference": "a2b2787345eab80ce8e1758bdb850b3ad3c74c25",
                 "shasum": ""
             },
             "require": {
@@ -97,7 +97,7 @@
                     "phpunit --testsuite e2e --log-junit build/e2e/junit.xml"
                 ],
                 "test:mutation": [
-                    "@php -d pcov.enabled=1 vendor/bin/infection --no-progress --show-mutations=0 --filter=src/Service/KeycloakJwtVerificationService.php,src/Service/Internal/RsaPublicKeyPem.php,src/Service/KeycloakService.php,src/Entity/JsonWebToken.php,src/Entity/JwtPayload.php,src/Http/Internal/SigningKeyCache.php,src/DTO/PasswordDto.php,src/Service/KeycloakUserManagementService.php"
+                    "@php -d pcov.enabled=1 vendor/bin/infection --no-progress --show-mutations=0 --filter=src/Service/KeycloakJwtVerificationService.php,src/Service/Internal/RsaPublicKeyPem.php,src/Service/KeycloakService.php,src/Entity/JsonWebToken.php,src/Entity/JwtPayload.php,src/Http/Internal/SigningKeyCache.php,src/DTO/PasswordDto.php,src/Service/KeycloakUserManagementService.php,src/Webhook/WebhookSignatureVerifier.php,src/Event/EnvelopeParser.php,src/Event/StoredEventMapper.php,src/Event/KeycloakEventFeed.php,src/Event/EventFeedCursor.php,src/DTO/Request/Event/GetStoredEventsDto.php"
                 ]
             },
             "license": [
@@ -110,25 +110,27 @@
                 }
             ],
             "description": "This bundle helps to communicate your PHP application with Keycloak",
-            "time": "2026-12-26T10:36:07+00:00"
+            "time": "2026-12-27T13:41:43+00:00"
         },
         {
             "name": "apacheborys/symfony-keycloak-bundle",
-            "version": "0.5.4",
+            "version": "0.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/symfony-keycloak-bundle",
-                "reference": "290c16a473d91fc76783abc899ca71a824dc559e"
+                "reference": "afc0dda92126ca98264f24c776b21b51d5cd8085"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/symfony-keycloak-bundle/zipball/290c16a473d91fc76783abc899ca71a824dc559e",
-                "reference": "290c16a473d91fc76783abc899ca71a824dc559e",
+                "url": "https://api.github.com/repos/apacheborys/symfony-keycloak-bundle/zipball/afc0dda92126ca98264f24c776b21b51d5cd8085",
+                "reference": "afc0dda92126ca98264f24c776b21b51d5cd8085",
                 "shasum": ""
             },
             "require": {
-                "apacheborys/keycloak-php-client": "^0.5.2 || ^0.6 || ^0.7",
+                "apacheborys/keycloak-php-client": "^0.8",
                 "php": "^8.4",
+                "psr/cache": "^3.0",
+                "psr/event-dispatcher": "^1.0",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
                 "psr/log": "^3.0",
@@ -141,6 +143,7 @@
                 "symfony/http-foundation": "^7.4 || ^8.0",
                 "symfony/http-kernel": "^7.4 || ^8.0",
                 "symfony/password-hasher": "^7.4 || ^8.0",
+                "symfony/routing": "^7.4 || ^8.0",
                 "symfony/security-core": "^7.4 || ^8.0",
                 "symfony/security-http": "^7.4 || ^8.0"
             },
@@ -159,7 +162,11 @@
                 "shipmonk/composer-dependency-analyser": "^1.8",
                 "squizlabs/php_codesniffer": "^4.0",
                 "symfony/filesystem": "^7.4 || ^8.0",
+                "symfony/messenger": "^7.4 || ^8.0",
                 "symfony/security-bundle": "^7.4 || ^8.0"
+            },
+            "suggest": {
+                "symfony/messenger": "To dispatch Keycloak events as Messenger messages (events.messenger_bus)"
             },
             "type": "symfony-bundle",
             "autoload": {
@@ -207,14 +214,14 @@
                     "@php scripts/check-coverage.php build/coverage/clover.xml 85"
                 ],
                 "test:mutation": [
-                    "@php -d pcov.enabled=1 vendor/bin/infection --no-progress --show-mutations=0 --filter=src/Password/PasswordHashExporter.php,src/Security/KeycloakJwtAuthenticator.php,src/Security/KeycloakJwtUser.php,src/Mapper/LocalEntityMapper.php,src/Service/Internal/CallsignValuePrefixer.php"
+                    "@php -d pcov.enabled=1 vendor/bin/infection --no-progress --show-mutations=0 --filter=src/Password/PasswordHashExporter.php,src/Security/KeycloakJwtAuthenticator.php,src/Security/KeycloakJwtUser.php,src/Mapper/LocalEntityMapper.php,src/Service/Internal/CallsignValuePrefixer.php,src/Event/KeycloakEventHandler.php,src/Event/CacheCatchUpCursorStore.php,src/Controller/KeycloakEventWebhookController.php,src/Command/EventsCatchUpCommand.php,src/Command/EventsReconcileCommand.php"
                 ]
             },
             "license": [
                 "MIT"
             ],
             "description": "Symfony bundle that bridges Keycloak PHP client into Symfony applications.",
-            "time": "2026-12-26T10:38:52+00:00"
+            "time": "2026-12-27T15:41:52+00:00"
         },
         {
             "name": "beberlei/assert",

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review 2026-12-27 — symfony-keycloak-bundle PR, stand PR |
+| Status | Done 2026-12-27 — symfony-keycloak-bundle #38 and stand #63 merged by the owner; bundle 0.6.0 released |
 | Epic | [EPIC-008](../epics/EPIC-008-keycloak-event-webhooks.md) |
 | Design | [TDD-004](../../architecture/tdd/TDD-004-event-delivery-extension.md) §4.9 (amended), [ADR 0012](../../architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (reconcile), [ADR 0015](../../architecture/adr/0015-catch-up-through-keycloak-stored-events.md), rollout step 6 |
 | Repos | `symfony-keycloak-bundle`, `keycloak-cluster` |
