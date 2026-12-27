@@ -7,7 +7,8 @@ How it answers is set over its control API, from the host:
 - POST /control {"mode": "ok" | "status:<code>" | "slow:<ms>", "reset": true|false}
 - GET /received: every request so far, with the sender's address and whether it was answered.
 
-The Symfony app's own webhook route (TASK-062) replaces this receiver in the event flow (TASK-063).
+The Symfony app's own webhook route (TASK-062) replaces this receiver in the event flow (TASK-063); the fitness
+runs (`make events-fitness`) still use it, since they control how it answers.
 """
 
 import hashlib
@@ -92,6 +93,8 @@ class Handler(BaseHTTPRequestHandler):
             "status": None,
             "answered": False,
             "at": time.time(),
+            # The raw body, for the payload check of the fitness runs (TDD-004 §6.4).
+            "body": body.decode(errors="replace"),
         }
         with lock:
             state["received"].append(entry)

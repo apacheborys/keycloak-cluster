@@ -19,6 +19,20 @@ keycloak_bridge:
     allowed_issuers: '%keycloak.allowed_issuers%'
     allowed_audiences: '%keycloak.allowed_audiences%'
     expose_infrastructure_failure_status: '%env(bool:KEYCLOAK_BRIDGE_EXPOSE_INFRASTRUCTURE_FAILURE_STATUS)%'
+  # Keycloak events (TASK-063): the webhook route, the catch-up over stored events and the reconcile.
+  events:
+    enabled: true
+    secrets: ['%env(KEYCLOAK_EVENTS_SECRET)%']
+    dedupe_pool: 'cache.keycloak_events'
+    catch_up:
+      enabled: true
+      realm: '%env(KEYCLOAK_BRIDGE_USER_REALM)%'
+      client_id: '%env(KEYCLOAK_EVENTS_READER_CLIENT_ID)%'
+      client_secret: '%env(KEYCLOAK_EVENTS_READER_CLIENT_SECRET)%'
+      cursor_pool: 'cache.keycloak_events'
+    reconcile:
+      realm: '%env(KEYCLOAK_BRIDGE_USER_REALM)%'
+      local_user_iterator: 'App\Keycloak\Events\LocalUserCopyIds'
   user_entities:
     'App\\Keycloak\\LocalUser':
       realm: '%env(KEYCLOAK_BRIDGE_USER_REALM)%'

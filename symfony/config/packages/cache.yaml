@@ -17,3 +17,10 @@ framework:
         # Namespaced pools use the above "app" backend by default
         #pools:
             #my.dedicated.cache: null
+
+        # Handled event ids and the catch-up cursor (TASK-063) must survive deploys and cache:clear: the
+        # database, not the filesystem. The table cache_items is created on first use.
+        default_doctrine_dbal_provider: 'doctrine.dbal.default_connection'
+        pools:
+            cache.keycloak_events:
+                adapter: cache.adapter.doctrine_dbal

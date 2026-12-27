@@ -1,0 +1,4 @@
+# The webhook route of keycloak-event-delivery (TASK-063): POST /keycloak/events.
+keycloak_bridge_events:
+  resource: .
+  type: keycloak_bridge_events

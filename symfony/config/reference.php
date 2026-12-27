@@ -1027,6 +1027,28 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         allowed_audiences?: list<string|Param>,
  *         expose_infrastructure_failure_status?: bool|Param, // Default: true
  *     },
+ *     events?: bool|array{ // Keycloak events from keycloak-event-delivery (TDD-004 §4.9). Off unless enabled.
+ *         enabled?: bool|Param, // Default: false
+ *         path?: scalar|Param|null, // Default: "/keycloak/events"
+ *         secrets?: list<string|Param>,
+ *         tolerance?: int|Param, // Replay window, seconds. // Default: 300
+ *         dedupe_pool?: scalar|Param|null, // Cache pool for event ids. Default: cache_pool. // Default: null
+ *         dedupe_ttl?: int|Param, // Seconds an id is remembered; longer than the extension retries (about 3 days). // Default: 345600
+ *         messenger_bus?: scalar|Param|null, // Dispatch events to this Messenger bus instead of the event dispatcher. // Default: null
+ *         catch_up?: bool|array{ // keycloak:events:catch-up over Keycloak's stored events (ADR 0015, Keycloak 26.8+).
+ *             enabled?: bool|Param, // Default: false
+ *             realm?: scalar|Param|null, // Default: client_realm. // Default: null
+ *             client_id?: scalar|Param|null, // A client with only view-events (and kc-admin-api). // Default: null
+ *             client_secret?: scalar|Param|null, // Default: null
+ *             overlap_ms?: int|Param, // Default: 60000
+ *             cursor_store?: scalar|Param|null, // A CatchUpCursorStoreInterface service. // Default: null
+ *             cursor_pool?: scalar|Param|null, // Without cursor_store: a persistent cache pool for the cursor. Default: cache_pool. // Default: null
+ *         },
+ *         reconcile?: array{
+ *             realm?: scalar|Param|null, // Default: client_realm. // Default: null
+ *             local_user_iterator?: scalar|Param|null, // A LocalUserIteratorInterface service. // Default: null
+ *         },
+ *     },
  *     user_entities?: array<array{ // Default: []
  *         realm?: scalar|Param|null,
  *         attributes_map?: list<array{ // Default: []

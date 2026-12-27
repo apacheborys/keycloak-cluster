@@ -23,7 +23,7 @@ EVENTS_SRC ?= ../keycloak-event-delivery
 EVENTS_JAR = extensions/keycloak-event-delivery.jar
 COMPOSE_EVENTS = docker compose -f docker-compose.yml -f docker-compose.events.yml
 
-.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-up events-e2e events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8
+.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-up events-e2e events-bootstrap events-flow events-fitness events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8
 
 help: ## List the targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{ printf "  make %-12s %s\n", $$1, $$2 }'
@@ -98,6 +98,15 @@ events-up: .env extension events-extension ## Start the stand with event deliver
 
 events-e2e: events-up ## Event delivery on both nodes: policy, signed delivery, retry, dead, node kill, broken table
 	python3 scripts/test-events.py
+
+events-bootstrap: ## Demo realm: event storage, the catch-up's reader client, delivery to the Symfony route
+	python3 scripts/bootstrap-events.py
+
+events-flow: events-up migrate ## Keycloak changes reach the Symfony app's local copy: webhook, catch-up, reconcile
+	python3 scripts/test-events-flow.py
+
+events-fitness: events-up ## Fitness functions (TDD-004 §6): latency with the target down or slow, restart, payloads, bound
+	python3 scripts/test-events-fitness.py
 
 events-vectors-check: ## The client's copies of the extension's signature and mapping vectors are unchanged
 	@for f in signature-vectors.json mapping-vectors.json; do \

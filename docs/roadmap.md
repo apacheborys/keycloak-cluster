@@ -847,6 +847,19 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-27 — TASK-063: event flow into the Symfony app, fitness functions
+
+- The owner merged bundle #38 and stand #63 (TASK-062); bundle 0.6.0 released.
+- [TASK-063](backlog/tasks/TASK-063-events-flow-and-fitness.md) in review:
+  - the demo apps keep a local copy of Keycloak users from events (client 0.8, bundle 0.6);
+  - `make events-bootstrap`, `make events-flow` (webhook, catch-up, reconcile; each event once), and
+    `make events-fitness` (latency with the target down or slow, restart, payloads, the 100 000-row bound,
+    throughput).
+- All green on 26.8.4; login and update latency with the target down or slow stayed at the baseline. TASK-059's
+  and TASK-060's open measurements are answered (0.3 s with 100 500 due rows elsewhere; 45 events/s).
+- TDD-004 §4.10 and §6 amended. Moved: the TLS trust-store check to TASK-064; a live `UPDATE_CREDENTIAL` to the
+  post-M6 audit backlog.
+
 ### 2026-12-27 — TASK-062: bundle events route, catch-up and reconcile
 
 - The owner merged keycloak-event-delivery #5, client #56 and stand #62 (TASK-061); client 0.8.0 released.

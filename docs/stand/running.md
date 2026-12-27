@@ -82,6 +82,17 @@
   - `make events-up` starts the stand with `docker-compose.events.yml` layered on: the stand receiver
     `events-receiver` (port 8090), the `http` operator policy that lets Keycloak reach it, and a short lease;
   - `make events-e2e` then runs `scripts/test-events.py` in its own realm, `events-e2e`.
+  - `make events-bootstrap` sets up the demo realm (TASK-063): it stores user and admin events for 7 days, gets
+    the reader client `events-reader` (only `view-events`) for the catch-up, and delivers over `http` to the
+    Symfony app's route `http://symfony:8000/keycloak/events`. `scripts/bootstrap-events.py --delivery off`
+    turns delivery off.
+  - `make events-flow` runs `bin/console keycloak:events:flow` three times: by webhook, then with delivery off
+    by `keycloak:events:catch-up` and by `keycloak:events:reconcile`. Each time a user changes in Keycloak
+    (profile, email, role, password, delete) and the app's local copy (`keycloak_user_copies`) must follow, with
+    each event received once (`keycloak_received_events`).
+  - `make events-fitness` runs the fitness functions of TDD-004 §6 in the realm `events-fitness`: login and
+    admin-change latency with the receiver down or slow, a restart of both nodes (it stops and starts them),
+    the payload check, and the 100 000-row bound. It takes a few minutes. `FITNESS_LOGINS`, `FITNESS_UPDATES` and `FITNESS_SLACK_MS` change the sample.
   - `make events-vectors-check` checks that the client's copies of the extension's signature and mapping
     vectors (`../keycloak-php-client/tests/Fixtures/events/`) match `EVENTS_SRC/docs/`.
   A plain `make up` recreates Keycloak without that overlay. Delete the jar to run the stand without the
