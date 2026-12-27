@@ -338,24 +338,34 @@ Amended in TASK-061 (2026-12-27): namespaces, the verifier's clock and secrets, 
   - It verifies the signature and parses the envelope. Secrets come from env vars. A list of secrets (current,
     previous) is accepted, so the secret can be rotated without a window in which every event gets 401 and goes
     dead.
-  - It deduplicates by event id in a cache pool, then dispatches a Symfony event
-    (`KeycloakUserCreated`, …), or a Messenger message when `messenger: true`.
+  - It deduplicates by realm and event id in a cache pool, then dispatches the client's event object
+    (`UserCreated`, …) to the event dispatcher, or to the Messenger bus named in `messenger_bus` (changed in
+    TASK-062: no `KeycloakUser*` wrappers, the client's classes are the contract). The id is stored only after
+    dispatch, so a failed event is dispatched again on the next try.
     The TTL defaults to 4 days, longer than the dispatcher's retry horizon (about 3 days). Handlers must still be
     idempotent: the cache can be cleared.
   - It answers 2xx once dispatched. A duplicate gets 2xx without dispatching. A bad signature gets 401; a
-    malformed body, 400. A handler that throws gives 500, so Keycloak retries.
+    malformed body, 400; a body over 64 KiB, 413. A handler that throws gives 500, so Keycloak retries.
+  - Config (TASK-062): `keycloak_bridge.events` with `enabled`, `path`, `secrets`, `tolerance`, `dedupe_pool`,
+    `dedupe_ttl`, `messenger_bus`, `catch_up` and `reconcile`. The route is imported with
+    `type: keycloak_bridge_events` and exists only when secrets are set.
 - **`KeycloakEventHandler` service** for SQS and Pub/Sub consumers that the application runs itself. It takes the
   body and runs the same parse, dedupe and dispatch.
 - **`keycloak:events:catch-up` command** ([ADR 0015](../adr/0015-catch-up-through-keycloak-stored-events.md)).
   - It reads Keycloak's stored events through the client's `KeycloakEventFeed`: ascending from a cursor (`time`,
     `id`), re-reading a 60 s overlap and dropping ids already seen.
-  - It stores the cursor through a `CatchUpCursorStore` interface (a cache pool by default) and runs the same
-    parse, dedupe and dispatch as the webhook route. It is safe to run on a schedule.
+  - It stores the cursor through a `CatchUpCursorStoreInterface` (a cache pool by default) and runs the same
+    dedupe and dispatch as the webhook route. It is safe to run on a schedule.
+  - It reads with its own client, holding only `view-events` (and `kc-admin-api` on 26.8), configured under
+    `catch_up`. Without a stored cursor it asks for `--since` or `--from-start` instead of guessing (TASK-062):
+    a lost cursor means a store that was emptied, and the operator must also run the reconcile.
   - On a Keycloak without the newer events API it stops with an "unsupported" error that points to the reconcile.
 - **`keycloak:events:reconcile` command.** ADR 0013 makes it part of the contract.
   - It pages through Keycloak users through the client and dispatches `KeycloakUserReconciled` for each, with
     `--since` limited to users created after a date where possible.
-  - Through an optional `LocalUserIterator` interface, it reports local users missing in Keycloak.
+  - Through an optional `LocalUserIteratorInterface`, it reports local users missing in Keycloak
+    (`KeycloakUserMissing`). Each id the walk did not see is asked for by id first, and reported only on a 404, so
+    a user created during the walk is not reported (TASK-062).
   - It is idempotent and safe to run on a schedule.
 - No local entity is written by the bundle. The application's handlers do that, through its mapper.
 

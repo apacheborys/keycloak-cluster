@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review 2026-12-27 — keycloak-php-client PR, keycloak-event-delivery PR (mapping vectors) |
+| Status | Done 2026-12-27 — keycloak-event-delivery #5, keycloak-php-client #56, stand #62 merged by the owner; client 0.8.0 released |
 | Epic | [EPIC-008](../epics/EPIC-008-keycloak-event-webhooks.md) |
 | Design | [TDD-004](../../architecture/tdd/TDD-004-event-delivery-extension.md) §4.8 (amended), [ADR 0015](../../architecture/adr/0015-catch-up-through-keycloak-stored-events.md), rollout step 5 |
 | Repos | `keycloak-php-client`, `keycloak-event-delivery`, `keycloak-cluster` |

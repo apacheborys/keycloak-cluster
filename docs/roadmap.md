@@ -847,6 +847,19 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-27 — TASK-062: bundle events route, catch-up and reconcile
+
+- The owner merged keycloak-event-delivery #5, client #56 and stand #62 (TASK-061); client 0.8.0 released.
+- [TASK-062](backlog/tasks/TASK-062-bundle-events.md) in review:
+  - symfony-keycloak-bundle: `keycloak_bridge.events` with the webhook route (signature, dedupe, dispatch of the
+    client's event classes, or Messenger), `keycloak:events:catch-up` with a stored cursor, and
+    `keycloak:events:reconcile` with missing-user checks by id; `docs/keycloak-events.md`; in the mutation gate.
+- Found in review and fixed: the body bound now checks the declared length first; the reconcile holds ids only
+  when it needs them.
+- TDD-004 §4.9 amended (event classes, config shape, the catch-up's starting point, the reconcile's check).
+- Moved: the real-Keycloak run of both commands to TASK-063; a cursor-pool warning to the hardening backlog.
+  Release 0.6.0 waits for the owner.
+
 ### 2026-12-27 — TASK-061: client verifier, parser, stored-event feed
 
 - The owner merged keycloak-event-delivery #4 and stand #61 (TASK-060).
@@ -1210,6 +1223,8 @@ checked before any work, buffers cleared, and hashing refused (verify-only).
       ADR 0008 (Accepted 2026-12-24), TDD-002.
 - [x] Support policy for maintenance branches. Owner decision, 2026-12-24: the libraries have no users yet, so
       `0.1` is not maintained and fixes are not backported. Revisit when the first consumer appears.
+- [ ] Bundle events (TASK-062): warn at container build when `events.catch_up` keeps its cursor in `cache.app` or
+      another pool cleared on deploy.
 - [ ] ADR 0007 option C: the authenticator cross-checks `sub` with the persisted Keycloak id, as
       defense in depth. Decide together with step 4, where local copies carry `keycloakId`.
 - [ ] Bundle: support Symfony 8 (TASK-029 finding). Taken up by the owner on 2026-12-25 as TASK-032 (ADR 0010):
