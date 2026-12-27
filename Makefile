@@ -18,14 +18,20 @@ EXTENSION_SHA256 ?= 819b720bc6c33127cf95935ba56ad57dd8f603ac81352098ce7eacc43225
 EXTENSION_SRC ?= ../standalone-keycloak-password-hashprovider-extension
 EXTENSION_URL = https://github.com/apacheborys/keycloak-legacy-password-hash-provider-extension/releases/download/v$(EXTENSION_VERSION)/keycloak-legacy-hash-$(EXTENSION_VERSION).jar
 EXTENSION_JAR = extensions/keycloak-legacy-hash.jar
-# Event delivery extension (TDD-004): built from EVENTS_SRC until release 0.1.0 is pinned here like the legacy-hash jar.
+# Event delivery extension (TDD-004): the pinned release, each jar checked against a checksum kept here.
+# `make events-extension-local` builds EVENTS_SRC instead, for unreleased changes.
+EVENTS_VERSION ?= 0.1.0
+EVENTS_SHA256 ?= 8dd6a568e8e1d4c522f9fcfc9a1bf2795df993c1eb778081f339dad34fec1d8f
+EVENTS_SQS_SHA256 ?= 5fe084155c02f97bb97b14cc2121d43c9978ff3eef4aae24c9e2fad24d48f8dc
+EVENTS_PUBSUB_SHA256 ?= 7eafbe0fcfa844c8e5e0de56f7d90c11ea520b6c76edd42708ea985b38062b89
+EVENTS_URL = https://github.com/apacheborys/keycloak-event-delivery/releases/download/v$(EVENTS_VERSION)
 EVENTS_SRC ?= ../keycloak-event-delivery
 EVENTS_JAR = extensions/keycloak-event-delivery.jar
 EVENTS_SQS_JAR = extensions/keycloak-event-delivery-aws-sqs.jar
 EVENTS_PUBSUB_JAR = extensions/keycloak-event-delivery-gcp-pubsub.jar
 COMPOSE_EVENTS = docker compose -f docker-compose.yml -f docker-compose.events.yml
 
-.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-up events-e2e events-bootstrap events-flow events-fitness events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8
+.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-extension-local events-up events-e2e events-bootstrap events-flow events-fitness events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8
 
 help: ## List the targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{ printf "  make %-12s %s\n", $$1, $$2 }'
@@ -89,13 +95,31 @@ extension-local: ## Build the provider from EXTENSION_SRC (unreleased changes), 
 	docker compose restart keycloak-1 keycloak-2
 	$(MAKE) wait
 
-events-extension: ## Build the event delivery jars (core, aws-sqs, gcp-pubsub) from EVENTS_SRC into extensions/ (no release yet)
+events-extension: ## Get the pinned event delivery jars (EVENTS_VERSION: core, aws-sqs, gcp-pubsub), each checked against its checksum
+	@if [ -f extensions/.events-local-build ]; then \
+	  echo "extensions/: locally built event delivery in use (rm extensions/.events-local-build to return to $(EVENTS_VERSION))"; exit 0; \
+	fi; \
+	for spec in "keycloak-event-delivery:$(EVENTS_SHA256):$(EVENTS_JAR)" \
+	            "keycloak-event-delivery-aws-sqs:$(EVENTS_SQS_SHA256):$(EVENTS_SQS_JAR)" \
+	            "keycloak-event-delivery-gcp-pubsub:$(EVENTS_PUBSUB_SHA256):$(EVENTS_PUBSUB_JAR)"; do \
+	  name=$${spec%%:*}; rest=$${spec#*:}; sum=$${rest%%:*}; jar=$${rest#*:}; \
+	  if [ -f "$$jar" ] && echo "$$sum  $$jar" | shasum -a 256 -c --status; then continue; fi; \
+	  url="$(EVENTS_URL)/$$name-$(EVENTS_VERSION).jar"; \
+	  tmp=$$(mktemp) || exit 1; \
+	  curl -fsSL "$$url" -o "$$tmp" || { rm -f "$$tmp"; echo "download failed: $$url" >&2; exit 1; }; \
+	  echo "$$sum  $$tmp" | shasum -a 256 -c --status \
+	    || { rm -f "$$tmp"; echo "checksum mismatch for $$url" >&2; exit 1; }; \
+	  mv "$$tmp" "$$jar" && chmod 644 "$$jar" && echo "extensions/: $$name $(EVENTS_VERSION)"; \
+	done
+
+events-extension-local: ## Build the event delivery jars from EVENTS_SRC (unreleased changes); events-up then keeps them
 	docker run --rm -v "$(abspath $(EVENTS_SRC)):/w" -w /w -v keycloak-ci-m2:/root/.m2 maven:3-eclipse-temurin-17 \
-	  mvn -B -q -ntp -DskipTests package
+	  mvn -B -q -ntp -DskipTests clean package
 	version=$$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "$(EVENTS_SRC)/pom.xml" | head -n1); \
 	cp "$(EVENTS_SRC)/core/target/keycloak-event-delivery-$$version.jar" $(EVENTS_JAR); \
 	cp "$(EVENTS_SRC)/transport-aws-sqs/target/keycloak-event-delivery-aws-sqs-$$version.jar" $(EVENTS_SQS_JAR); \
 	cp "$(EVENTS_SRC)/transport-gcp-pubsub/target/keycloak-event-delivery-gcp-pubsub-$$version.jar" $(EVENTS_PUBSUB_JAR)
+	touch extensions/.events-local-build
 
 events-up: .env extension events-extension ## Start the stand with event delivery: receiver, ElasticMQ, Pub/Sub emulator, stand CA, short lease
 	./scripts/events-tls.sh
@@ -114,10 +138,14 @@ events-flow: events-up migrate ## Keycloak changes reach the Symfony app's local
 events-fitness: events-up ## Fitness functions (TDD-004 §6): latency with the target down or slow, restart, payloads, bound
 	python3 scripts/test-events-fitness.py
 
-events-vectors-check: ## The client's copies of the extension's signature and mapping vectors are unchanged
+events-vectors-check: ## The client's copies of the signature and mapping vectors match the pinned release's (EVENTS_VERSION)
 	@for f in signature-vectors.json mapping-vectors.json; do \
-	  cmp "$(EVENTS_SRC)/docs/$$f" "../keycloak-php-client/tests/Fixtures/events/$$f" || exit 1; \
-	done; echo "event vectors: the client's copies match $(EVENTS_SRC)"
+	  url="https://raw.githubusercontent.com/apacheborys/keycloak-event-delivery/v$(EVENTS_VERSION)/docs/$$f"; \
+	  tmp=$$(mktemp) || exit 1; \
+	  curl -fsSL "$$url" -o "$$tmp" || { rm -f "$$tmp"; echo "download failed: $$url" >&2; exit 1; }; \
+	  cmp "$$tmp" "../keycloak-php-client/tests/Fixtures/events/$$f" || { rm -f "$$tmp"; exit 1; }; \
+	  rm -f "$$tmp"; \
+	done; echo "event vectors: the client's copies match keycloak-event-delivery v$(EVENTS_VERSION)"
 
 test: ## Library CI locally: PHP 8.4/8.5/8.6, or Maven per Keycloak version for the extension (REPO=<name> for one)
 	@for repo in $(or $(REPO),$(LIBRARIES)); do ./scripts/ci-local.sh "../$$repo" || exit 1; done

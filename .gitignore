@@ -3,6 +3,7 @@
 # The legacy-hash provider is downloaded (make extension) or built locally (make extension-local).
 /extensions/*.jar
 /extensions/.local-build
+/extensions/.events-local-build
 .vscode/
 
 # JetBrains IDE settings

@@ -371,8 +371,9 @@ Amended in TASK-061 (2026-12-27): namespaces, the verifier's clock and secrets, 
 
 ### 4.10 Stand
 
-- **Extension jars.** `make events-extension` builds or downloads them, pinned with checksums like the legacy-hash
-  jar. Until release 0.1.0 it builds the core from `EVENTS_SRC` (TASK-060).
+- **Extension jars.** `make events-extension` downloads them, pinned with checksums like the legacy-hash jar
+  (release 0.1.0 since TASK-067); `make events-extension-local` builds them from `EVENTS_SRC` for unreleased
+  changes.
 - **Events overlay** (changed in TASK-060 from a compose profile, because the Keycloak nodes need extra options).
   `docker-compose.events.yml`, layered by `make events-up`, adds:
   - the stand receiver `events-receiver`, which checks signatures and answers as the checks tell it;

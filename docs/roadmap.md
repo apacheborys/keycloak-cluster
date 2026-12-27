@@ -847,6 +847,21 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-27 — keycloak-event-delivery 0.1.0; TASK-067: the stand on the released jars
+
+- The owner merged keycloak-event-delivery #7 and stand #66 (TASK-065).
+- With the owner's approval, keycloak-event-delivery 0.1.0 was released:
+  - release PR #8, tag `v0.1.0`;
+  - three jars (core, aws-sqs, gcp-pubsub), each with a `.sha256`;
+  - two clean builds gave the same bytes.
+- [TASK-067](backlog/tasks/TASK-067-stand-pins-event-delivery.md) in review:
+  - `make events-extension` downloads the pinned jars and checks them against checksums in the Makefile;
+  - `make events-extension-local` builds `EVENTS_SRC`;
+  - the vectors check reads the tag.
+- `make events-e2e` passes 9/9, and `make events-flow` passes all five paths, on the released jars. TDD-004 §4.10
+  amended.
+- Next: check EPIC-008 against its acceptance criteria, then run the post-M6 audit.
+
 ### 2026-12-27 — TASK-065: `gcp-pubsub` transport, emulator
 
 - The owner merged keycloak-event-delivery #6 and stand #65 (TASK-064).
