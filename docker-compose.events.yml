@@ -15,6 +15,8 @@ x-event-delivery: &event-delivery
   KC_SPI_EVENT_DELIVERY_TRANSPORT_AWS_SQS_ENDPOINT_OVERRIDE: http://elasticmq:9324
   AWS_ACCESS_KEY_ID: stand
   AWS_SECRET_ACCESS_KEY: stand-not-a-secret
+  # The gcp-pubsub transport (TASK-065) publishes to the emulator; over plain http it sends no token.
+  KC_SPI_EVENT_DELIVERY_TRANSPORT_GCP_PUBSUB_ENDPOINT_OVERRIDE: http://pubsub:8085
   # The stand CA (scripts/events-tls.sh), for the trust-store check: the receiver's 8443 is signed by it.
   KC_TRUSTSTORE_PATHS: /opt/keycloak/conf/truststores/events-ca.pem
 
@@ -49,5 +51,16 @@ services:
     restart: unless-stopped
     volumes:
       - ./elasticmq/elasticmq.conf:/opt/elasticmq.conf:ro
+    networks:
+      - keycloak-net
+
+  # The Pub/Sub emulator (TASK-065). It keeps topics in memory: scripts/bootstrap-events.py --transport gcp-pubsub
+  # creates the topic and subscription again after a restart, through the loopback port.
+  pubsub:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.2-emulators
+    restart: unless-stopped
+    command: ["gcloud", "beta", "emulators", "pubsub", "start", "--host-port=0.0.0.0:8085", "--project=keycloak-stand"]
+    ports:
+      - "${STAND_BIND_ADDRESS:-127.0.0.1}:8085:8085"
     networks:
       - keycloak-net

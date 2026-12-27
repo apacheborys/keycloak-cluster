@@ -23,7 +23,7 @@ make demo   # build, start, bootstrap Keycloak, migrate, run all flows; idempote
   the same code.
 - `make e2e` runs the client's end-to-end tests against the stand (needs `../keycloak-php-client`).
 - `make events-e2e` checks event delivery on both Keycloak nodes (needs `../keycloak-event-delivery`);
-  `make events-flow` checks that user changes in Keycloak reach the Symfony app (webhook, catch-up, reconcile, SQS), and
+  `make events-flow` checks that user changes in Keycloak reach the Symfony app (webhook, catch-up, reconcile, SQS, Pub/Sub), and
   `make events-fitness` runs the fitness functions; see [Extensions](docs/stand/running.md#extensions).
 - `make help` lists all targets; `docker compose --profile sf8 down` stops the stand.
 

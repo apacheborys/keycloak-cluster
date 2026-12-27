@@ -69,7 +69,7 @@ One Maven multi-module repository, Java 17, groupId `io.github.apacheborys`, pac
 |---|---|---|---|
 | `core` | `keycloak-event-delivery-<v>.jar` | listener, outbox entity and changelog, dispatcher, transport SPI, `http` transport, realm settings tab, operator policy | none |
 | `transport-aws-sqs` | `keycloak-event-delivery-aws-sqs-<v>.jar` | SQS transport | AWS SDK v2 `sqs` + `url-connection-client`, shaded under `…events.shaded` |
-| `transport-gcp-pubsub` | `keycloak-event-delivery-gcp-pubsub-<v>.jar` | Pub/Sub transport (REST) | `google-auth-library-oauth2-http`, shaded |
+| `transport-gcp-pubsub` | `keycloak-event-delivery-gcp-pubsub-<v>.jar` | Pub/Sub transport (REST) | `google-auth-library-oauth2-http`, shaded; its libraries at the versions Google built it with, not the older ones Keycloak's BOM pins (TASK-065) |
 
 The cloud jars depend on `core` with `provided` scope. An operator copies `core` plus the transports they use into
 `providers/`.
@@ -200,7 +200,7 @@ certificate is checked against.
 |---|---|---|---|---|
 | `http` (core) | one POST per message, in order, JSON envelope; headers `X-Keycloak-Event-Id`, `X-Keycloak-Signature: t=<ts>,v1=<hex HMAC-SHA256(secret, ts + "." + body)>`; connect 2 s, request 5 s; redirects not followed; after a retry, the rest of the batch is not sent and is retried | 2xx | timeout, connection or TLS error, 408, 429, 5xx (`Retry-After` honoured); settings or address refused by policy at send time (changed in TASK-060, as for every transport since TASK-059) | any other status, 3xx included |
 | `aws-sqs` | `SendMessageBatch` (10 per call); body = envelope; attributes `eventId`, `type`, `realm`, `occurredAt`; FIFO queue (`.fifo`): `MessageGroupId` = user id (or realm), `MessageDeduplicationId` = event id. SDK retries off; connect 2 s, read 5 s, the call bounded by the deadline; on a FIFO queue, after a call with a retry the rest of the batch is retried unsent (TASK-064) | entry succeeded | throttling, 5xx, timeout, SQS not reached, `senderFault=false` entries, any other error (TASK-064: an unknown 4xx is retried, not dropped) | 403, `AccessDenied`, `NonExistentQueue` / `QueueDoesNotExist` (the JSON protocol's name), `senderFault=true` entries |
-| `gcp-pubsub` | REST `topics.publish` (100 per call); data = envelope; same attributes; `orderingKey` = user id when `gcp-pubsub.ordering` is on; token from Application Default Credentials, cached until expiry | message id returned | 429, 5xx, `UNAVAILABLE`, timeout | 403, 404 |
+| `gcp-pubsub` | REST `topics.publish` (100 per call); data = envelope; same attributes; `orderingKey` = user id when `gcp-pubsub.ordering` is on; token from Application Default Credentials, cached until expiry, sent only over https (TASK-065: the emulator over http gets none); connect 2 s, call 5 s, the token lookup within the deadline; redirects not followed; with ordering, after a failed call the rest of the batch is retried unsent | 2xx (a call succeeds or fails as a whole) | 429, 5xx, `UNAVAILABLE`, timeout; (TASK-065) 401, no token, any other status | 403, 404 |
 
 ### 4.5 Realm settings (admin console and Admin REST API)
 
@@ -383,7 +383,9 @@ Amended in TASK-061 (2026-12-27): namespaces, the verifier's clock and secrets, 
     endpoint override pointed at it, and placeholder AWS credentials in the environment;
   - (TASK-064) a stand CA in Keycloak's `truststore-paths`, and the receiver also on TLS: 8443 signed by that CA,
     8444 self-signed. `scripts/events-tls.sh` writes the certificates into `events-tls/` (not committed).
-  The Pub/Sub emulator joins it with TASK-065; `declarative-ui` with the event flow.
+  - (TASK-065) the Pub/Sub emulator, with the `gcp-pubsub` endpoint override pointed at it over http. It keeps
+    topics in memory; the bootstrap creates the topic and an ordered subscription.
+  `declarative-ui` comes with the event flow.
 - **`make events-e2e`** (TASK-060) runs `scripts/test-events.py` in its own realm on both nodes. It checks:
   - the policy on save;
   - signed delivery and one sender per event;
@@ -404,7 +406,9 @@ Amended in TASK-061 (2026-12-27): namespaces, the verifier's clock and secrets, 
   runs all three, then (TASK-064) `--via=sqs`: the bootstrap switches the realm to `aws-sqs`
   (`--transport aws-sqs`), and the flow reads the FIFO queue through the bundle's `KeycloakEventHandler`, checking
   that the `eventId` attribute is the envelope id and the message group the user id. The app's
-  `keycloak:events:consume-sqs` is the same reader as a worker. The Pub/Sub run comes with TASK-065.
+  `keycloak:events:consume-sqs` is the same reader as a worker. Then (TASK-065) `--via=pubsub` with
+  `--transport gcp-pubsub`: the flow pulls the subscription and checks the `eventId` attribute and the ordering
+  key; `keycloak:events:consume-pubsub` is the worker. Both run through one `QueueEventConsumer` path.
 - **Fitness runs** (§6) in `make events-fitness` (TASK-063), against the stand receiver, whose answers they set.
 
 ### 4.11 Build, CI and release

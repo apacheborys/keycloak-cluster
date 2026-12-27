@@ -847,6 +847,17 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-27 — TASK-065: `gcp-pubsub` transport, emulator
+
+- The owner merged keycloak-event-delivery #6 and stand #65 (TASK-064).
+- [TASK-065](backlog/tasks/TASK-065-gcp-pubsub-transport.md) in review:
+  - the `gcp-pubsub` transport in its own shaded jar (7.1 MB, reproducible), REST publish with ordering keys,
+    tokens from Application Default Credentials and only over https, `allowed-projects`;
+  - its shaded libraries at Google's versions, not the older ones of Keycloak's BOM (osv clean);
+  - the stand runs the flow through the Pub/Sub emulator (`make events-flow`: five paths).
+- TDD-004 §4.1, §4.4 and §4.10 amended. Next: release 0.1.0 of the three jars (owner's approval), then the
+  post-M6 audit.
+
 ### 2026-12-27 — TASK-064: `aws-sqs` transport, ElasticMQ, TLS trust
 
 - The owner merged stand #64 (TASK-063).

@@ -5,7 +5,9 @@
 - A reader client for keycloak:events:catch-up: confidential, service account with only the realm-management
   role view-events, and on Keycloak 26.8+ the default client scope kc-admin-api.
 - The realm's delivery settings: the http transport to the Symfony app's webhook route, or with
-  `--transport aws-sqs` the SQS queue in ElasticMQ (TASK-064) that keycloak:events:consume-sqs reads.
+  `--transport aws-sqs` the SQS queue in ElasticMQ (TASK-064) that keycloak:events:consume-sqs reads, or with
+  `--transport gcp-pubsub` the Pub/Sub emulator's topic (TASK-065), with ordering, whose subscription
+  keycloak:events:consume-pubsub pulls. The topic and subscription are created first (the emulator forgets them).
 
 `--delivery off` turns delivery off (events are then neither recorded nor sent), `--delivery on` back on.
 """
@@ -26,7 +28,10 @@ DEFAULTS = {
     "EVENTS_WEBHOOK_URL": "http://symfony:8000/keycloak/events",
     "KEYCLOAK_EVENTS_SQS_QUEUE_URL": "http://elasticmq:9324/000000000000/keycloak-events.fifo",
     "KEYCLOAK_EVENTS_SQS_REGION": "eu-west-1",
+    "KEYCLOAK_EVENTS_PUBSUB_TOPIC": "projects/keycloak-stand/topics/keycloak-events",
+    "KEYCLOAK_EVENTS_PUBSUB_SUBSCRIPTION": "projects/keycloak-stand/subscriptions/keycloak-events",
 }
+PUBSUB_HOST_URL = "http://127.0.0.1:8085"
 STORED_EVENT_DAYS = 7
 
 
@@ -49,7 +54,7 @@ def expect(result, *statuses, what):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--delivery", choices=["on", "off"], default="on")
-    parser.add_argument("--transport", choices=["http", "aws-sqs"], default="http")
+    parser.add_argument("--transport", choices=["http", "aws-sqs", "gcp-pubsub"], default="http")
     args = parser.parse_args()
     e = env()
     realm = e["KEYCLOAK_BRIDGE_USER_REALM"]
@@ -73,9 +78,21 @@ def main():
             "aws-sqs.queueUrl": e["KEYCLOAK_EVENTS_SQS_QUEUE_URL"],
             "aws-sqs.region": e["KEYCLOAK_EVENTS_SQS_REGION"],
         }
+    elif args.transport == "gcp-pubsub":
+        pubsub_topic(e["KEYCLOAK_EVENTS_PUBSUB_TOPIC"], e["KEYCLOAK_EVENTS_PUBSUB_SUBSCRIPTION"])
+        target = {"gcp-pubsub.topic": e["KEYCLOAK_EVENTS_PUBSUB_TOPIC"], "gcp-pubsub.ordering": "true"}
     else:
         target = {"http.url": e["EVENTS_WEBHOOK_URL"], "http.secret": e["EVENTS_WEBHOOK_SECRET"]}
     delivery(token, realm, args.transport, target, args.delivery == "on")
+
+
+def pubsub_topic(topic, subscription):
+    """The emulator's topic and an ordered subscription to it; 409 means they exist already."""
+    for path, body in [(topic, None), (subscription, {"topic": topic, "enableMessageOrdering": True})]:
+        status, answer = gateway_call(PUBSUB_HOST_URL, "PUT", f"/v1/{path}", json_body=body or {})
+        if status not in (200, 409):
+            sys.exit(f"Pub/Sub {path}: HTTP {status} {answer} (is the emulator up? run make events-up)")
+    print(f"Pub/Sub emulator: {topic} with ordered subscription {subscription}")
 
 
 def reader(token, realm, client_id, secret):
@@ -141,7 +158,7 @@ def delivery(token, realm, transport, target, enabled):
     else:
         what = "delivery settings (is the extension installed? run make events-up)"
         expect(call("POST", f"/admin/realms/{realm}/components", token, component), 201, what=what)
-    where = target.get("http.url") or target.get("aws-sqs.queueUrl")
+    where = target.get("http.url") or target.get("aws-sqs.queueUrl") or target.get("gcp-pubsub.topic")
     print(f"{realm}: delivery {'on' if enabled else 'off'}, {transport} to {where}")
 
 

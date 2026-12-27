@@ -78,10 +78,11 @@
   and its limits.
 - **Event delivery** (TDD-004) is not released yet:
   - `make events-extension` builds it from `EVENTS_SRC` (default `../keycloak-event-delivery`) into
-    `extensions/keycloak-event-delivery.jar` and `extensions/keycloak-event-delivery-aws-sqs.jar`;
+    `extensions/keycloak-event-delivery.jar`, `…-aws-sqs.jar` and `…-gcp-pubsub.jar`;
   - `make events-up` starts the stand with `docker-compose.events.yml` layered on: the stand receiver
     `events-receiver` (port 8090; with TLS on 8443 and 8444), the `http` operator policy that lets Keycloak reach
-    it, ElasticMQ for the `aws-sqs` transport (queues `keycloak-events.fifo` and `keycloak-events`), a stand CA in
+    it, ElasticMQ for the `aws-sqs` transport (queues `keycloak-events.fifo` and `keycloak-events`), the Pub/Sub
+    emulator for `gcp-pubsub` (port 8085 on loopback; topics live in memory; the image is about 1 GB), a stand CA in
     Keycloak's `truststore-paths`, and a short lease. `scripts/events-tls.sh` writes the CA and the receiver's
     certificates into `events-tls/` first (not committed; stand only);
   - `make events-e2e` then runs `scripts/test-events.py` in its own realm, `events-e2e`.
@@ -89,9 +90,12 @@
     the reader client `events-reader` (only `view-events`) for the catch-up, and delivers over `http` to the
     Symfony app's route `http://symfony:8000/keycloak/events`. `scripts/bootstrap-events.py --delivery off`
     turns delivery off; `--transport aws-sqs` delivers to the ElasticMQ queue instead, which
-    `bin/console keycloak:events:consume-sqs` reads (`--stop-when-empty` to stop when it is drained).
-  - `make events-flow` runs `bin/console keycloak:events:flow` four times: by webhook, then with delivery off
-    by `keycloak:events:catch-up` and by `keycloak:events:reconcile`, then through SQS (`--via=sqs`), and
+    `bin/console keycloak:events:consume-sqs` reads (`--stop-when-empty` to stop when it is drained), and
+    `--transport gcp-pubsub` publishes to the emulator's topic with ordering (the script creates the topic and
+    subscription), which `bin/console keycloak:events:consume-pubsub` pulls.
+  - `make events-flow` runs `bin/console keycloak:events:flow` five times: by webhook, then with delivery off
+    by `keycloak:events:catch-up` and by `keycloak:events:reconcile`, then through SQS (`--via=sqs`) and
+    Pub/Sub (`--via=pubsub`), and
     switches delivery back to the webhook. Each time a user changes in Keycloak
     (profile, email, role, password, delete) and the app's local copy (`keycloak_user_copies`) must follow, with
     each event received once (`keycloak_received_events`).

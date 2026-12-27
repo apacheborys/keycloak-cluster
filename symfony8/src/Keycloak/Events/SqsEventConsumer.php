@@ -22,7 +22,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * It also checks the transport's contract: the eventId attribute is the envelope id, and on a FIFO queue the
  * message group is the user id.
  */
-final readonly class SqsEventConsumer
+final readonly class SqsEventConsumer implements QueueEventConsumer
 {
     public function __construct(
         private SqsClient $sqs,
@@ -32,9 +32,11 @@ final readonly class SqsEventConsumer
         private string $queueUrl,
     ) {}
 
-    /**
-     * @return array{received: int, dispatched: int, duplicates: int, refused: int, contract: list<string>}
-     */
+    public function name(): string
+    {
+        return 'SQS';
+    }
+
     public function consumeOnce(int $waitSeconds = 1): array
     {
         $result = $this->sqs->receiveMessage([
