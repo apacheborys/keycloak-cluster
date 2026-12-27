@@ -18,6 +18,8 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\ValueObject\KeycloakCredentialType;
+use App\Keycloak\Events\PubSubEventConsumer;
+use App\Keycloak\Events\QueueEventConsumer;
 use App\Keycloak\Events\SqsEventConsumer;
 use App\Keycloak\Events\UserCopyStore;
 use Ramsey\Uuid\Uuid;
@@ -42,27 +44,28 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 #[AsCommand(
     name: 'keycloak:events:flow',
-    description: 'Keycloak user changes reach the local copy: webhook, catch-up, reconcile or SQS',
+    description: 'Keycloak user changes reach the local copy: webhook, catch-up, reconcile, SQS or Pub/Sub',
 )]
 final class KeycloakEventsFlowCommand extends Command
 {
     private const string ROLE = 'events-flow';
-    private const array PATHS = ['webhook', 'catch-up', 'reconcile', 'sqs'];
+    private const array PATHS = ['webhook', 'catch-up', 'reconcile', 'sqs', 'pubsub'];
 
     private SymfonyStyle $io;
 
-    /** Run while waiting for a change: reads the SQS queue on the sqs path. */
+    /** Run while waiting for a change: reads the queue or subscription on the sqs and pubsub paths. */
     private ?\Closure $pump = null;
 
     /** @var list<string> */
     private array $contractProblems = [];
 
-    private int $fromSqs = 0;
+    private int $fromQueue = 0;
 
     public function __construct(
         private readonly KeycloakHttpClientInterface $keycloak,
         private readonly UserCopyStore $copies,
         private readonly SqsEventConsumer $sqs,
+        private readonly PubSubEventConsumer $pubsub,
         #[Autowire(env: 'KEYCLOAK_BRIDGE_USER_REALM')]
         private readonly string $realm,
     ) {
@@ -72,7 +75,7 @@ final class KeycloakEventsFlowCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addOption('via', null, InputOption::VALUE_REQUIRED, 'webhook, catch-up, reconcile or sqs', 'webhook')
+            ->addOption('via', null, InputOption::VALUE_REQUIRED, implode(', ', self::PATHS), 'webhook')
             ->addOption('timeout', null, InputOption::VALUE_REQUIRED, 'Seconds to wait for a change (webhook)', '30');
     }
 
@@ -82,7 +85,7 @@ final class KeycloakEventsFlowCommand extends Command
         $via = $input->getOption('via');
         $timeout = $input->getOption('timeout');
         if (!in_array($via, self::PATHS, true) || !is_string($timeout) || preg_match('/^\d+$/D', $timeout) !== 1) {
-            $this->io->error('--via must be webhook, catch-up, reconcile or sqs, and --timeout a whole number.');
+            $this->io->error('--via must be one of ' . implode(', ', self::PATHS) . ', and --timeout a whole number.');
 
             return Command::INVALID;
         }
@@ -96,7 +99,8 @@ final class KeycloakEventsFlowCommand extends Command
                 'webhook' => $this->viaWebhook($username, (int) $timeout),
                 'catch-up' => $this->viaCatchUp($username, $since),
                 'reconcile' => $this->viaReconcile($username),
-                'sqs' => $this->viaSqs($username, (int) $timeout),
+                'sqs' => $this->viaQueue($this->sqs, 'aws-sqs', 'message group', $username, (int) $timeout),
+                'pubsub' => $this->viaQueue($this->pubsub, 'gcp-pubsub', 'ordering key', $username, (int) $timeout),
             };
         } catch (RuntimeException $exception) {
             $this->io->error($exception->getMessage());
@@ -134,19 +138,34 @@ final class KeycloakEventsFlowCommand extends Command
             'user.password_changed', 'user.deleted']);
     }
 
-    /** The realm delivers to SQS (aws-sqs transport); the app reads the queue (TASK-064). */
-    private function viaSqs(string $username, int $timeout): void
-    {
-        $this->drainQueue();
-        $this->pump = function (): void {
-            $summary = $this->sqs->consumeOnce(1);
-            $this->fromSqs += $summary['dispatched'];
+    /**
+     * The realm delivers to a queue (aws-sqs, TASK-064) or a topic (gcp-pubsub, TASK-065); the app reads it.
+     */
+    private function viaQueue(
+        QueueEventConsumer $consumer,
+        string $transport,
+        string $key,
+        string $username,
+        int $timeout,
+    ): void {
+        // Events of earlier runs still waiting are handled first, so they do not count for this run.
+        do {
+            $summary = $consumer->consumeOnce(1);
+        } while ($summary['received'] > 0);
+
+        $this->pump = function () use ($consumer): void {
+            $summary = $consumer->consumeOnce(1);
+            $this->fromQueue += $summary['dispatched'];
             $this->contractProblems = [...$this->contractProblems, ...$summary['contract']];
         };
         $this->viaWebhook($username, $timeout);
-        if ($this->fromSqs === 0) {
+        if ($this->fromQueue === 0) {
             // The webhook route could have filled the copy instead: the realm is then still on http.
-            throw new RuntimeException('No event came through SQS. Is the realm on aws-sqs (bootstrap --transport)?');
+            throw new RuntimeException(sprintf(
+                'No event came through %s. Is the realm on %s (bootstrap --transport)?',
+                $consumer->name(),
+                $transport,
+            ));
         }
 
         if ($this->contractProblems !== []) {
@@ -154,17 +173,11 @@ final class KeycloakEventsFlowCommand extends Command
         }
 
         $this->io->writeln(sprintf(
-            '  SQS: %d events from the queue; eventId attribute and message group (user id) as expected',
-            $this->fromSqs,
+            '  %s: %d events; eventId attribute and %s (user id) as expected',
+            $consumer->name(),
+            $this->fromQueue,
+            $key,
         ));
-    }
-
-    /** Events of earlier runs still in the queue are handled first, so they do not count for this run. */
-    private function drainQueue(): void
-    {
-        do {
-            $summary = $this->sqs->consumeOnce(1);
-        } while ($summary['received'] > 0);
     }
 
     private function viaCatchUp(string $username, string $since): void

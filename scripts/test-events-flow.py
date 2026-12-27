@@ -7,6 +7,8 @@
 3. Reconcile: delivery off; keycloak:events:reconcile brings the copy up to date and marks a deleted user.
 4. SQS (TASK-064): the aws-sqs transport sends to ElasticMQ; `--via=sqs` reads the FIFO queue and checks the
    transport's contract (eventId attribute, message group = user id).
+5. Pub/Sub (TASK-065): the gcp-pubsub transport publishes to the emulator with ordering; `--via=pubsub` pulls the
+   subscription and checks the eventId attribute and the ordering key (user id).
 Delivery is switched back on, over http, at the end, also after a failure.
 """
 
@@ -38,6 +40,7 @@ def main():
         results["catch-up"] = bootstrap("off") and flow("catch-up")
         results["reconcile"] = flow("reconcile")
         results["sqs"] = bootstrap("on", "aws-sqs") and flow("sqs")
+        results["pubsub"] = bootstrap("on", "gcp-pubsub") and flow("pubsub")
     finally:
         bootstrap("on")
     for via, ok in results.items():
