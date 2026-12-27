@@ -78,16 +78,21 @@
   and its limits.
 - **Event delivery** (TDD-004) is not released yet:
   - `make events-extension` builds it from `EVENTS_SRC` (default `../keycloak-event-delivery`) into
-    `extensions/keycloak-event-delivery.jar`;
+    `extensions/keycloak-event-delivery.jar` and `extensions/keycloak-event-delivery-aws-sqs.jar`;
   - `make events-up` starts the stand with `docker-compose.events.yml` layered on: the stand receiver
-    `events-receiver` (port 8090), the `http` operator policy that lets Keycloak reach it, and a short lease;
+    `events-receiver` (port 8090; with TLS on 8443 and 8444), the `http` operator policy that lets Keycloak reach
+    it, ElasticMQ for the `aws-sqs` transport (queues `keycloak-events.fifo` and `keycloak-events`), a stand CA in
+    Keycloak's `truststore-paths`, and a short lease. `scripts/events-tls.sh` writes the CA and the receiver's
+    certificates into `events-tls/` first (not committed; stand only);
   - `make events-e2e` then runs `scripts/test-events.py` in its own realm, `events-e2e`.
   - `make events-bootstrap` sets up the demo realm (TASK-063): it stores user and admin events for 7 days, gets
     the reader client `events-reader` (only `view-events`) for the catch-up, and delivers over `http` to the
     Symfony app's route `http://symfony:8000/keycloak/events`. `scripts/bootstrap-events.py --delivery off`
-    turns delivery off.
-  - `make events-flow` runs `bin/console keycloak:events:flow` three times: by webhook, then with delivery off
-    by `keycloak:events:catch-up` and by `keycloak:events:reconcile`. Each time a user changes in Keycloak
+    turns delivery off; `--transport aws-sqs` delivers to the ElasticMQ queue instead, which
+    `bin/console keycloak:events:consume-sqs` reads (`--stop-when-empty` to stop when it is drained).
+  - `make events-flow` runs `bin/console keycloak:events:flow` four times: by webhook, then with delivery off
+    by `keycloak:events:catch-up` and by `keycloak:events:reconcile`, then through SQS (`--via=sqs`), and
+    switches delivery back to the webhook. Each time a user changes in Keycloak
     (profile, email, role, password, delete) and the app's local copy (`keycloak_user_copies`) must follow, with
     each event received once (`keycloak_received_events`).
   - `make events-fitness` runs the fitness functions of TDD-004 §6 in the realm `events-fitness`: login and

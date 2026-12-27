@@ -10,14 +10,25 @@ x-event-delivery: &event-delivery
   KC_SPI_EVENTS_LISTENER_EVENT_DELIVERY_LEASE_MS: "12000"
   KC_SPI_EVENTS_LISTENER_EVENT_DELIVERY_SEND_TIMEOUT_MS: "4000"
   KC_SPI_EVENTS_LISTENER_EVENT_DELIVERY_MAX_ATTEMPTS: "6"
+  # The aws-sqs transport (TASK-064) sends to ElasticMQ; any credentials pass there. Real servers take credentials
+  # from the AWS default chain (environment, web identity, instance profile), never from realm settings.
+  KC_SPI_EVENT_DELIVERY_TRANSPORT_AWS_SQS_ENDPOINT_OVERRIDE: http://elasticmq:9324
+  AWS_ACCESS_KEY_ID: stand
+  AWS_SECRET_ACCESS_KEY: stand-not-a-secret
+  # The stand CA (scripts/events-tls.sh), for the trust-store check: the receiver's 8443 is signed by it.
+  KC_TRUSTSTORE_PATHS: /opt/keycloak/conf/truststores/events-ca.pem
 
 services:
   keycloak-1:
     environment:
       <<: *event-delivery
+    volumes:
+      - ./events-tls/ca.pem:/opt/keycloak/conf/truststores/events-ca.pem:ro
   keycloak-2:
     environment:
       <<: *event-delivery
+    volumes:
+      - ./events-tls/ca.pem:/opt/keycloak/conf/truststores/events-ca.pem:ro
 
   events-receiver:
     image: python:3.13-alpine
@@ -27,7 +38,16 @@ services:
     command: ["python3", "-u", "/receiver.py"]
     volumes:
       - ./scripts/events-receiver.py:/receiver.py:ro
+      - ./events-tls:/tls:ro
     ports:
       - "${STAND_BIND_ADDRESS:-127.0.0.1}:8090:8090"
+    networks:
+      - keycloak-net
+
+  elasticmq:
+    image: softwaremill/elasticmq-native:1.7.1
+    restart: unless-stopped
+    volumes:
+      - ./elasticmq/elasticmq.conf:/opt/elasticmq.conf:ro
     networks:
       - keycloak-net

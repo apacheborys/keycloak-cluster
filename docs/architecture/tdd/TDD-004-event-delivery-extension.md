@@ -199,7 +199,7 @@ certificate is checked against.
 | Transport | Sends | Delivered | Retry | Dead |
 |---|---|---|---|---|
 | `http` (core) | one POST per message, in order, JSON envelope; headers `X-Keycloak-Event-Id`, `X-Keycloak-Signature: t=<ts>,v1=<hex HMAC-SHA256(secret, ts + "." + body)>`; connect 2 s, request 5 s; redirects not followed; after a retry, the rest of the batch is not sent and is retried | 2xx | timeout, connection or TLS error, 408, 429, 5xx (`Retry-After` honoured); settings or address refused by policy at send time (changed in TASK-060, as for every transport since TASK-059) | any other status, 3xx included |
-| `aws-sqs` | `SendMessageBatch` (10 per call); body = envelope; attributes `eventId`, `type`, `realm`, `occurredAt`; FIFO queue (`.fifo`): `MessageGroupId` = user id (or realm), `MessageDeduplicationId` = event id | entry succeeded | throttling, 5xx, timeout, `senderFault=false` | `AccessDenied`, `NonExistentQueue`, `senderFault=true` entries |
+| `aws-sqs` | `SendMessageBatch` (10 per call); body = envelope; attributes `eventId`, `type`, `realm`, `occurredAt`; FIFO queue (`.fifo`): `MessageGroupId` = user id (or realm), `MessageDeduplicationId` = event id. SDK retries off; connect 2 s, read 5 s, the call bounded by the deadline; on a FIFO queue, after a call with a retry the rest of the batch is retried unsent (TASK-064) | entry succeeded | throttling, 5xx, timeout, SQS not reached, `senderFault=false` entries, any other error (TASK-064: an unknown 4xx is retried, not dropped) | 403, `AccessDenied`, `NonExistentQueue` / `QueueDoesNotExist` (the JSON protocol's name), `senderFault=true` entries |
 | `gcp-pubsub` | REST `topics.publish` (100 per call); data = envelope; same attributes; `orderingKey` = user id when `gcp-pubsub.ordering` is on; token from Application Default Credentials, cached until expiry | message id returned | 429, 5xx, `UNAVAILABLE`, timeout | 403, 404 |
 
 ### 4.5 Realm settings (admin console and Admin REST API)
@@ -379,14 +379,19 @@ Amended in TASK-061 (2026-12-27): namespaces, the verifier's clock and secrets, 
   - the `http` operator policy that lets Keycloak reach the receiver (`allowed-hosts=events-receiver`, private
     addresses and plain http allowed);
   - a short lease and send timeout, so the node-kill check takes seconds.
-  ElasticMQ and the Pub/Sub emulator join it with TASK-064 and TASK-065, with the endpoint overrides pointed at
-  them; `declarative-ui` with the event flow.
+  - (TASK-064) ElasticMQ with the queues `keycloak-events.fifo` and `keycloak-events`, the `aws-sqs`
+    endpoint override pointed at it, and placeholder AWS credentials in the environment;
+  - (TASK-064) a stand CA in Keycloak's `truststore-paths`, and the receiver also on TLS: 8443 signed by that CA,
+    8444 self-signed. `scripts/events-tls.sh` writes the certificates into `events-tls/` (not committed).
+  The Pub/Sub emulator joins it with TASK-065; `declarative-ui` with the event flow.
 - **`make events-e2e`** (TASK-060) runs `scripts/test-events.py` in its own realm on both nodes. It checks:
   - the policy on save;
   - signed delivery and one sender per event;
   - retry, then delivery; dead after 410;
   - a node killed mid-send;
-  - the broken and locked outbox table.
+  - the broken and locked outbox table;
+  - (TASK-064) `truststore-paths` reaches the transport: the CA-signed receiver gets the event, the self-signed
+    one gets no request and the row is retried with `TLS failed: SSLHandshakeException`.
 - **Bootstrap** (`make events-bootstrap`, TASK-063, separate from `make bootstrap` because it needs the
   extension). For the demo realm: event storage for 7 days (user and admin events, with representations), the
   catch-up's reader client with only `view-events` (and `kc-admin-api`), and the component: `http` to the Symfony
@@ -396,14 +401,19 @@ Amended in TASK-061 (2026-12-27): namespaces, the verifier's clock and secrets, 
   each change; with delivery off, `--via=catch-up` runs `keycloak:events:catch-up` (and again, to show nothing
   arrives twice) and `--via=reconcile` runs `keycloak:events:reconcile` with a `LocalUserIterator`. The app's
   listener reads the user from Keycloak on every event, so repeats and reordering do no harm. `make events-flow`
-  runs all three. The SQS and Pub/Sub runs come with TASK-064 and TASK-065, by switching the realm's transport.
+  runs all three, then (TASK-064) `--via=sqs`: the bootstrap switches the realm to `aws-sqs`
+  (`--transport aws-sqs`), and the flow reads the FIFO queue through the bundle's `KeycloakEventHandler`, checking
+  that the `eventId` attribute is the envelope id and the message group the user id. The app's
+  `keycloak:events:consume-sqs` is the same reader as a worker. The Pub/Sub run comes with TASK-065.
 - **Fitness runs** (§6) in `make events-fitness` (TASK-063), against the stand receiver, whose answers they set.
 
 ### 4.11 Build, CI and release
 
 - **Gates.** The same as the legacy-hash extension, from the first commit: Spotless, SpotBugs with FindSecBugs,
   JaCoCo (floor set at the first green build, only goes up), enforcer, a reproducible build, and
-  `dependency-check` (or `osv-scanner`) for the shaded libraries.
+  `osv-scanner` for the shaded libraries: `scripts/ci-local.sh` scans the built jars (their embedded
+  `pom.properties`), and a known vulnerability fails the run (TASK-064). Keycloak's own artifacts are `provided`
+  and not scanned: the operator picks the Keycloak version.
 - **Matrix.** `./mvnw verify` runs on Keycloak 26.0.5 and 26.8.4, all modules. `scripts/ci-local.sh` already runs
   Maven projects and handles multi-module builds.
 - **Integration tests** that need Keycloak run on the stand (`make events-e2e`), not inside Maven. Local CI has no

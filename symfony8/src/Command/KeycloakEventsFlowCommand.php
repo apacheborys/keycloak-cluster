@@ -18,6 +18,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\ValueObject\KeycloakCredentialType;
+use App\Keycloak\Events\SqsEventConsumer;
 use App\Keycloak\Events\UserCopyStore;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
@@ -41,18 +42,27 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 #[AsCommand(
     name: 'keycloak:events:flow',
-    description: 'Keycloak user changes reach the local copy: webhook, catch-up or reconcile',
+    description: 'Keycloak user changes reach the local copy: webhook, catch-up, reconcile or SQS',
 )]
 final class KeycloakEventsFlowCommand extends Command
 {
     private const string ROLE = 'events-flow';
-    private const array PATHS = ['webhook', 'catch-up', 'reconcile'];
+    private const array PATHS = ['webhook', 'catch-up', 'reconcile', 'sqs'];
 
     private SymfonyStyle $io;
+
+    /** Run while waiting for a change: reads the SQS queue on the sqs path. */
+    private ?\Closure $pump = null;
+
+    /** @var list<string> */
+    private array $contractProblems = [];
+
+    private int $fromSqs = 0;
 
     public function __construct(
         private readonly KeycloakHttpClientInterface $keycloak,
         private readonly UserCopyStore $copies,
+        private readonly SqsEventConsumer $sqs,
         #[Autowire(env: 'KEYCLOAK_BRIDGE_USER_REALM')]
         private readonly string $realm,
     ) {
@@ -62,7 +72,7 @@ final class KeycloakEventsFlowCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addOption('via', null, InputOption::VALUE_REQUIRED, 'webhook, catch-up or reconcile', 'webhook')
+            ->addOption('via', null, InputOption::VALUE_REQUIRED, 'webhook, catch-up, reconcile or sqs', 'webhook')
             ->addOption('timeout', null, InputOption::VALUE_REQUIRED, 'Seconds to wait for a change (webhook)', '30');
     }
 
@@ -72,7 +82,7 @@ final class KeycloakEventsFlowCommand extends Command
         $via = $input->getOption('via');
         $timeout = $input->getOption('timeout');
         if (!in_array($via, self::PATHS, true) || !is_string($timeout) || preg_match('/^\d+$/D', $timeout) !== 1) {
-            $this->io->error('--via must be webhook, catch-up or reconcile, and --timeout a whole number.');
+            $this->io->error('--via must be webhook, catch-up, reconcile or sqs, and --timeout a whole number.');
 
             return Command::INVALID;
         }
@@ -86,6 +96,7 @@ final class KeycloakEventsFlowCommand extends Command
                 'webhook' => $this->viaWebhook($username, (int) $timeout),
                 'catch-up' => $this->viaCatchUp($username, $since),
                 'reconcile' => $this->viaReconcile($username),
+                'sqs' => $this->viaSqs($username, (int) $timeout),
             };
         } catch (RuntimeException $exception) {
             $this->io->error($exception->getMessage());
@@ -121,6 +132,39 @@ final class KeycloakEventsFlowCommand extends Command
 
         $this->assertEachOnce($userId, ['user.created', 'user.updated', 'user.updated', 'user.roles_changed',
             'user.password_changed', 'user.deleted']);
+    }
+
+    /** The realm delivers to SQS (aws-sqs transport); the app reads the queue (TASK-064). */
+    private function viaSqs(string $username, int $timeout): void
+    {
+        $this->drainQueue();
+        $this->pump = function (): void {
+            $summary = $this->sqs->consumeOnce(1);
+            $this->fromSqs += $summary['dispatched'];
+            $this->contractProblems = [...$this->contractProblems, ...$summary['contract']];
+        };
+        $this->viaWebhook($username, $timeout);
+        if ($this->fromSqs === 0) {
+            // The webhook route could have filled the copy instead: the realm is then still on http.
+            throw new RuntimeException('No event came through SQS. Is the realm on aws-sqs (bootstrap --transport)?');
+        }
+
+        if ($this->contractProblems !== []) {
+            throw new RuntimeException('Transport contract: ' . implode('; ', $this->contractProblems));
+        }
+
+        $this->io->writeln(sprintf(
+            '  SQS: %d events from the queue; eventId attribute and message group (user id) as expected',
+            $this->fromSqs,
+        ));
+    }
+
+    /** Events of earlier runs still in the queue are handled first, so they do not count for this run. */
+    private function drainQueue(): void
+    {
+        do {
+            $summary = $this->sqs->consumeOnce(1);
+        } while ($summary['received'] > 0);
     }
 
     private function viaCatchUp(string $username, string $since): void
@@ -255,7 +299,8 @@ final class KeycloakEventsFlowCommand extends Command
                 throw new RuntimeException(sprintf('The local copy did not show "%s" within %d s.', $what, $timeout));
             }
 
-            usleep(200_000);
+            // On the sqs path a poll waits up to a second itself; otherwise the webhook fills the copy meanwhile.
+            $this->pump !== null ? ($this->pump)() : usleep(200_000);
         }
 
         $this->io->writeln(sprintf('  local copy: %s after %.1f s', $what, microtime(true) - $started));

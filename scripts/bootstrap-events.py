@@ -4,12 +4,14 @@
 - The realm stores user and admin events (with representations), for the catch-up (ADR 0015).
 - A reader client for keycloak:events:catch-up: confidential, service account with only the realm-management
   role view-events, and on Keycloak 26.8+ the default client scope kc-admin-api.
-- The realm's delivery settings: the http transport to the Symfony app's webhook route.
+- The realm's delivery settings: the http transport to the Symfony app's webhook route, or with
+  `--transport aws-sqs` the SQS queue in ElasticMQ (TASK-064) that keycloak:events:consume-sqs reads.
 
 `--delivery off` turns delivery off (events are then neither recorded nor sent), `--delivery on` back on.
 """
 
 import argparse
+import os
 import sys
 
 from eventstand import GATEWAY, TAB, admin_token
@@ -22,12 +24,15 @@ DEFAULTS = {
     "KEYCLOAK_EVENTS_READER_CLIENT_ID": "events-reader",
     "KEYCLOAK_EVENTS_READER_CLIENT_SECRET": "local-events-reader-secret-not-for-production",
     "EVENTS_WEBHOOK_URL": "http://symfony:8000/keycloak/events",
+    "KEYCLOAK_EVENTS_SQS_QUEUE_URL": "http://elasticmq:9324/000000000000/keycloak-events.fifo",
+    "KEYCLOAK_EVENTS_SQS_REGION": "eu-west-1",
 }
 STORED_EVENT_DAYS = 7
 
 
 def env():
-    return {**DEFAULTS, **stand_env()}
+    """Defaults, then .env, then the shell: the order docker compose uses for the same variables."""
+    return {**DEFAULTS, **stand_env(), **{k: os.environ[k] for k in DEFAULTS if k in os.environ}}
 
 
 def call(method, path, token=None, body=None):
@@ -44,6 +49,7 @@ def expect(result, *statuses, what):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--delivery", choices=["on", "off"], default="on")
+    parser.add_argument("--transport", choices=["http", "aws-sqs"], default="http")
     args = parser.parse_args()
     e = env()
     realm = e["KEYCLOAK_BRIDGE_USER_REALM"]
@@ -62,7 +68,14 @@ def main():
     print(f"{realm}: stores user and admin events for {STORED_EVENT_DAYS} days")
 
     reader(token, realm, e["KEYCLOAK_EVENTS_READER_CLIENT_ID"], e["KEYCLOAK_EVENTS_READER_CLIENT_SECRET"])
-    delivery(token, realm, e["EVENTS_WEBHOOK_URL"], e["EVENTS_WEBHOOK_SECRET"], args.delivery == "on")
+    if args.transport == "aws-sqs":
+        target = {
+            "aws-sqs.queueUrl": e["KEYCLOAK_EVENTS_SQS_QUEUE_URL"],
+            "aws-sqs.region": e["KEYCLOAK_EVENTS_SQS_REGION"],
+        }
+    else:
+        target = {"http.url": e["EVENTS_WEBHOOK_URL"], "http.secret": e["EVENTS_WEBHOOK_SECRET"]}
+    delivery(token, realm, args.transport, target, args.delivery == "on")
 
 
 def reader(token, realm, client_id, secret):
@@ -106,7 +119,7 @@ def reader(token, realm, client_id, secret):
     print(f"{realm}: reader client {client_id} holds only view-events")
 
 
-def delivery(token, realm, url, secret, enabled):
+def delivery(token, realm, transport, target, enabled):
     realm_id = expect(call("GET", f"/admin/realms/{realm}", token), 200, what="realm")["id"]
     found = expect(call("GET", f"/admin/realms/{realm}/components?type={TAB}", token), 200, what="components")
     found = [c for c in found if c.get("providerId") == "Event delivery"]
@@ -117,9 +130,8 @@ def delivery(token, realm, url, secret, enabled):
         "parentId": realm_id,
         "config": {
             "enabled": ["true" if enabled else "false"],
-            "transport": ["http"],
-            "http.url": [url],
-            "http.secret": [secret],
+            "transport": [transport],
+            **{name: [value] for name, value in target.items()},
         },
     }
     if found:
@@ -129,7 +141,8 @@ def delivery(token, realm, url, secret, enabled):
     else:
         what = "delivery settings (is the extension installed? run make events-up)"
         expect(call("POST", f"/admin/realms/{realm}/components", token, component), 201, what=what)
-    print(f"{realm}: delivery {'on' if enabled else 'off'}, http to {url}")
+    where = target.get("http.url") or target.get("aws-sqs.queueUrl")
+    print(f"{realm}: delivery {'on' if enabled else 'off'}, {transport} to {where}")
 
 
 if __name__ == "__main__":

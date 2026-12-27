@@ -44,3 +44,11 @@ services:
 
     psr17.uri_factory:
         alias: psr17.factory
+
+    # The demo's SQS consumer (TASK-064): ElasticMQ on the stand; real deployments use the AWS default chain.
+    AsyncAws\Sqs\SqsClient:
+        arguments:
+            - endpoint: '%env(KEYCLOAK_EVENTS_SQS_ENDPOINT)%'
+              region: '%env(KEYCLOAK_EVENTS_SQS_REGION)%'
+              accessKeyId: '%env(KEYCLOAK_EVENTS_SQS_ACCESS_KEY_ID)%'
+              accessKeySecret: '%env(KEYCLOAK_EVENTS_SQS_SECRET_ACCESS_KEY)%'

@@ -5,7 +5,9 @@
 2. Catch-up: delivery off (nothing is recorded or sent); the changes come from Keycloak's stored events through
    keycloak:events:catch-up, each once, also when read again (ADR 0015 compliance).
 3. Reconcile: delivery off; keycloak:events:reconcile brings the copy up to date and marks a deleted user.
-Delivery is switched back on at the end, also after a failure.
+4. SQS (TASK-064): the aws-sqs transport sends to ElasticMQ; `--via=sqs` reads the FIFO queue and checks the
+   transport's contract (eventId attribute, message group = user id).
+Delivery is switched back on, over http, at the end, also after a failure.
 """
 
 import subprocess
@@ -21,8 +23,8 @@ def run(*command):
     return subprocess.run(command, cwd=ROOT, check=False).returncode == 0
 
 
-def bootstrap(delivery):
-    return run(sys.executable, "scripts/bootstrap-events.py", "--delivery", delivery)
+def bootstrap(delivery, transport="http"):
+    return run(sys.executable, "scripts/bootstrap-events.py", "--delivery", delivery, "--transport", transport)
 
 
 def flow(via):
@@ -35,6 +37,7 @@ def main():
         results["webhook"] = bootstrap("on") and flow("webhook")
         results["catch-up"] = bootstrap("off") and flow("catch-up")
         results["reconcile"] = flow("reconcile")
+        results["sqs"] = bootstrap("on", "aws-sqs") and flow("sqs")
     finally:
         bootstrap("on")
     for via, ok in results.items():

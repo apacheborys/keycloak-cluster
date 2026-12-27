@@ -5,7 +5,10 @@ POST /hook checks X-Keycloak-Signature against EVENTS_WEBHOOK_SECRET (300 s wind
 How it answers is set over its control API, from the host:
 
 - POST /control {"mode": "ok" | "status:<code>" | "slow:<ms>", "reset": true|false}
-- GET /received: every request so far, with the sender's address and whether it was answered.
+- GET /received: every request so far, with the sender's address, the listener and whether it was answered.
+
+With certificates in /tls (scripts/events-tls.sh) it also serves /hook over TLS (TASK-064): on 8443 with a
+certificate of the stand CA that Keycloak trusts, on 8444 with a self-signed one that Keycloak must refuse.
 
 The Symfony app's own webhook route (TASK-062) replaces this receiver in the event flow (TASK-063); the fitness
 runs (`make events-fitness`) still use it, since they control how it answers.
@@ -15,6 +18,7 @@ import hashlib
 import hmac
 import json
 import os
+import ssl
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -89,6 +93,7 @@ class Handler(BaseHTTPRequestHandler):
             "userId": event.get("userId"),
             "bodyId": event.get("id"),
             "peer": self.client_address[0],
+            "listener": self.server.server_port,
             "valid": valid,
             "status": None,
             "answered": False,
@@ -113,5 +118,16 @@ class Handler(BaseHTTPRequestHandler):
             entry["answered"] = True
 
 
+def serve_tls(port, certificate, key):
+    server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(certificate, key)
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+
 if __name__ == "__main__":
+    if os.path.exists("/tls/receiver.pem"):
+        serve_tls(8443, "/tls/receiver.pem", "/tls/receiver.key")
+        serve_tls(8444, "/tls/untrusted.pem", "/tls/untrusted.key")
     ThreadingHTTPServer(("0.0.0.0", 8090), Handler).serve_forever()
