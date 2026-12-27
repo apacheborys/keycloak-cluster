@@ -9,7 +9,8 @@ delivery settings at the receiver, and checks:
 - signed events arrive, once each, from both nodes;
 - retries after 503, then delivery; a dead row after 410;
 - a node killed during a send: the other node sends the event after the lease expires;
-- a broken or locked outbox table: logins and admin changes still succeed, and an ERROR is logged (ADR 0013).
+- a broken or locked outbox table: logins and admin changes still succeed, and an ERROR is logged (ADR 0013);
+- TLS (TASK-064): a receiver signed by the stand CA in truststore-paths is trusted, a self-signed one is not.
 """
 
 import json
@@ -280,6 +281,38 @@ class EventDeliveryTest(unittest.TestCase):
         print(f"\n  locked table: admin create {locked * 1000:.0f} ms, baseline {baseline * 1000:.0f} ms")
         self.assertLess(locked, baseline + 1.0)
         wait_until("an ERROR about the lost event", lambda: "was not recorded" in logs_since(since), 30, 1)
+
+    def test_9_truststore_paths_reach_the_transport(self):
+        token = self.token(GATEWAY)
+        path = f"/admin/realms/{REALM}/components/{self.component['id']}"
+
+        def point_at(url):
+            changed = json.loads(json.dumps(self.component))
+            changed["config"]["http.url"] = [url]
+            self.assertEqual(204, call(GATEWAY, "PUT", path, token, changed)[0], url)
+
+        try:
+            point_at(HOOK.replace("http://events-receiver:8090", "https://events-receiver:8443"))
+            user_id, _ = self.create_user("evd-tls-trusted")
+            created = wait_until("delivery over TLS", lambda: self.delivered(user_id, "user.created"))
+            self.assertEqual(8443, created[0]["listener"])
+
+            point_at(HOOK.replace("http://events-receiver:8090", "https://events-receiver:8444"))
+            user_id, _ = self.create_user("evd-tls-untrusted")
+
+            def refused():
+                row = psql(
+                    "SELECT status, last_error FROM evd_outbox o WHERE o.user_id = "
+                    f"'{user_id}' AND o.type = 'user.created' AND o.attempts > 0"
+                ).stdout.strip()
+                return row or None
+
+            row = wait_until("an attempt the certificate check refused", refused, 30)
+            self.assertTrue(row.startswith("PENDING|"), row)
+            self.assertIn("TLS failed: SSLHandshakeException", row)
+            self.assertEqual([], self.events_for(user_id, "user.created"), "no request reaches an untrusted host")
+        finally:
+            point_at(HOOK)
 
 
 if __name__ == "__main__":

@@ -94,7 +94,7 @@
   - Writes to the socket have no timeout of their own. A body of at most 16 KiB fits the socket buffer, and the
     lease bounds a stuck send. Recorded as a residual risk.
   - Not checked: whether Keycloak's `truststore-paths` reaches the JVM default trust store that the transport
-    uses. To check in TASK-063, with a TLS receiver.
+    uses. To check in TASK-063, with a TLS receiver. Checked in TASK-064: it does (`make events-e2e`, test 9).
 - **Sweeper.** A send resolved the host three times (the settings check, the URL parse, the address). The parse
   no longer resolves.
 - **Grower.** Receivers get the event id as a header and test vectors for the signature. A "send test event"

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review 2026-12-27 — stand PR |
+| Status | Done 2026-12-27 — stand PR #64 merged |
 | Epic | [EPIC-008](../epics/EPIC-008-keycloak-event-webhooks.md) |
 | Design | [TDD-004](../../architecture/tdd/TDD-004-event-delivery-extension.md) §4.10 and §6 (amended), [ADR 0015](../../architecture/adr/0015-catch-up-through-keycloak-stored-events.md), rollout step 7 |
 | Repos | `keycloak-cluster` |

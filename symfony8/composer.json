@@ -10,6 +10,7 @@
         "ext-openssl": "*",
         "apacheborys/keycloak-php-client": "^0.8",
         "apacheborys/symfony-keycloak-bundle": "^0.6",
+        "async-aws/sqs": "^2.0",
         "doctrine/doctrine-bundle": "^3.4.2",
         "doctrine/doctrine-migrations-bundle": "^4.0.1",
         "doctrine/orm": "^3.8",

@@ -847,6 +847,17 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-27 — TASK-064: `aws-sqs` transport, ElasticMQ, TLS trust
+
+- The owner merged stand #64 (TASK-063).
+- [TASK-064](backlog/tasks/TASK-064-aws-sqs-transport.md) in review:
+  - the `aws-sqs` transport in its own shaded jar (5.5 MB, reproducible); credentials only from the AWS default
+    chain; operator policy on accounts, regions and the endpoint; README with a least-privilege IAM policy;
+  - the stand runs the flow through ElasticMQ (`make events-flow`: webhook, catch-up, reconcile, SQS);
+  - `truststore-paths` reaches the transport (`make events-e2e` test 9), TASK-060's open question;
+  - local CI scans the shaded libraries with osv-scanner (TDD-004 §4.11).
+- TDD-004 §4.4, §4.10 and §4.11 amended. Next: TASK-065 (`gcp-pubsub`).
+
 ### 2026-12-27 — TASK-063: event flow into the Symfony app, fitness functions
 
 - The owner merged bundle #38 and stand #63 (TASK-062); bundle 0.6.0 released.

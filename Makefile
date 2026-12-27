@@ -21,6 +21,7 @@ EXTENSION_JAR = extensions/keycloak-legacy-hash.jar
 # Event delivery extension (TDD-004): built from EVENTS_SRC until release 0.1.0 is pinned here like the legacy-hash jar.
 EVENTS_SRC ?= ../keycloak-event-delivery
 EVENTS_JAR = extensions/keycloak-event-delivery.jar
+EVENTS_SQS_JAR = extensions/keycloak-event-delivery-aws-sqs.jar
 COMPOSE_EVENTS = docker compose -f docker-compose.yml -f docker-compose.events.yml
 
 .PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-up events-e2e events-bootstrap events-flow events-fitness events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8
@@ -87,22 +88,25 @@ extension-local: ## Build the provider from EXTENSION_SRC (unreleased changes), 
 	docker compose restart keycloak-1 keycloak-2
 	$(MAKE) wait
 
-events-extension: ## Build the event delivery extension from EVENTS_SRC into extensions/ (no release yet)
+events-extension: ## Build the event delivery jars (core, aws-sqs) from EVENTS_SRC into extensions/ (no release yet)
 	docker run --rm -v "$(abspath $(EVENTS_SRC)):/w" -w /w -v keycloak-ci-m2:/root/.m2 maven:3-eclipse-temurin-17 \
 	  mvn -B -q -ntp -DskipTests package
-	cp "$(EVENTS_SRC)/core/target/keycloak-event-delivery-$$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "$(EVENTS_SRC)/pom.xml" | head -n1).jar" $(EVENTS_JAR)
+	version=$$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "$(EVENTS_SRC)/pom.xml" | head -n1); \
+	cp "$(EVENTS_SRC)/core/target/keycloak-event-delivery-$$version.jar" $(EVENTS_JAR); \
+	cp "$(EVENTS_SRC)/transport-aws-sqs/target/keycloak-event-delivery-aws-sqs-$$version.jar" $(EVENTS_SQS_JAR)
 
-events-up: .env extension events-extension ## Start the stand with event delivery: receiver, operator policy, short lease
+events-up: .env extension events-extension ## Start the stand with event delivery: receiver, ElasticMQ, stand CA, short lease
+	./scripts/events-tls.sh
 	$(COMPOSE_EVENTS) up -d --build
 	$(MAKE) wait
 
-events-e2e: events-up ## Event delivery on both nodes: policy, signed delivery, retry, dead, node kill, broken table
+events-e2e: events-up ## Event delivery on both nodes: policy, signed delivery, retry, dead, node kill, broken table, TLS trust
 	python3 scripts/test-events.py
 
 events-bootstrap: ## Demo realm: event storage, the catch-up's reader client, delivery to the Symfony route
 	python3 scripts/bootstrap-events.py
 
-events-flow: events-up migrate ## Keycloak changes reach the Symfony app's local copy: webhook, catch-up, reconcile
+events-flow: events-up migrate ## Keycloak changes reach the Symfony app's local copy: webhook, catch-up, reconcile, SQS
 	python3 scripts/test-events-flow.py
 
 events-fitness: events-up ## Fitness functions (TDD-004 §6): latency with the target down or slow, restart, payloads, bound

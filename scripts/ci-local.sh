@@ -15,7 +15,8 @@
 #
 # A Maven project (pom.xml, the Java extension) runs `mvn verify` in maven:3-eclipse-temurin-17 once per
 # Keycloak version of its ci.yml matrix (`keycloak: ['26.0.5', '26.8.4']`, KEYCLOAK_VERSIONS to pick), with
-# -Dkeycloak.version set; ~/.m2 lives in the keycloak-ci-m2 volume.
+# -Dkeycloak.version set; ~/.m2 lives in the keycloak-ci-m2 volume. Then osv-scanner checks the libraries
+# shaded into the built jars (TDD-004 §4.11): a known vulnerability fails the run.
 set -euo pipefail
 
 repo="${1:?usage: $0 <path-to-library> }"
@@ -55,18 +56,30 @@ if [ -f "$repo/pom.xml" ]; then
     keycloak_versions="${KEYCLOAK_VERSIONS:-$keycloak_matrix}"
     declare -a results=()
     status=0
+    jars="$(mktemp -d)"
+    trap 'rm -rf "$jars"' EXIT
     for kc in ${keycloak_versions:-default}; do
         [ "$kc" = default ] && kc=""
         lane="Java 17${kc:+, Keycloak $kc}"
         echo "=== $lane: $(basename "$repo")"
-        if working_tree_tar | docker run --rm -i -e KC="$kc" -v keycloak-ci-m2:/root/.m2 maven:3-eclipse-temurin-17 \
-            sh -c 'set -e; mkdir /w && tar -xf - -C /w && cd /w; mvn -B -ntp verify ${KC:+-Dkeycloak.version=$KC}'; then
+        if working_tree_tar | docker run --rm -i -e KC="$kc" -v keycloak-ci-m2:/root/.m2 -v "$jars:/jars" \
+            maven:3-eclipse-temurin-17 sh -c 'set -e; mkdir /w && tar -xf - -C /w && cd /w
+                mvn -B -ntp verify ${KC:+-Dkeycloak.version=$KC}
+                find . -maxdepth 3 -path "./*/target/*.jar" ! -name "original-*" -exec cp {} /jars/ \;'; then
             results+=("$lane: OK")
         else
             results+=("$lane: FAILED")
             status=1
         fi
     done
+    echo "=== Shaded libraries: osv-scanner"
+    if docker run --rm -v "$jars:/jars:ro" ghcr.io/google/osv-scanner:v2.3.1 \
+        scan source --experimental-plugins=java/archive -r /jars; then
+        results+=("Shaded libraries (osv-scanner): OK")
+    else
+        results+=("Shaded libraries (osv-scanner): FAILED")
+        status=1
+    fi
     printf '\n=== %s\n' "$(basename "$repo")"
     printf '%s\n' "${results[@]}"
     exit "$status"
