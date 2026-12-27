@@ -847,6 +847,21 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-27 — TASK-061: client verifier, parser, stored-event feed
+
+- The owner merged keycloak-event-delivery #4 and stand #61 (TASK-060).
+- [TASK-061](backlog/tasks/TASK-061-client-event-feed.md):
+  - keycloak-event-delivery: 33 mapping vectors (stored events in, envelopes out), read by the listener's tests;
+  - keycloak-php-client: `WebhookSignatureVerifier`, `EnvelopeParser` with typed events, `StoredEventMapper`,
+    `KeycloakEventFeed` with its cursor, and `docs/keycloak-events.md`; in the mutation gate;
+  - stand: `make events-vectors-check`.
+- Checked by hand on throwaway Keycloak: the feed on 26.8.4 gives each event once, across reads and the overlap;
+  26.0.5 gives the "unsupported" error.
+- Found in review and fixed: personal data in the exception of a broken answer; an endless loop if paging is
+  ignored.
+- TDD-004 §4.8 amended (namespaces, the verifier's clock and secrets, the feed's shape).
+- Moved: the automated catch-up check against Keycloak to TASK-063. Release 0.8.0 waits for the owner.
+
 ### 2026-12-27 — TASK-060: `http` transport and stand checks (keycloak-event-delivery PR #4)
 
 - The owner merged keycloak-event-delivery #3 and stand #60 (TASK-059).
