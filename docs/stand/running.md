@@ -82,6 +82,8 @@
   - `make events-up` starts the stand with `docker-compose.events.yml` layered on: the stand receiver
     `events-receiver` (port 8090), the `http` operator policy that lets Keycloak reach it, and a short lease;
   - `make events-e2e` then runs `scripts/test-events.py` in its own realm, `events-e2e`.
+  - `make events-vectors-check` checks that the client's copies of the extension's signature and mapping
+    vectors (`../keycloak-php-client/tests/Fixtures/events/`) match `EVENTS_SRC/docs/`.
   A plain `make up` recreates Keycloak without that overlay. Delete the jar to run the stand without the
   extension.
 

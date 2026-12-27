@@ -23,7 +23,7 @@ EVENTS_SRC ?= ../keycloak-event-delivery
 EVENTS_JAR = extensions/keycloak-event-delivery.jar
 COMPOSE_EVENTS = docker compose -f docker-compose.yml -f docker-compose.events.yml
 
-.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-up events-e2e test lint e2e demo-sf8 up-sf8 suite-sf8
+.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-up events-e2e events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8
 
 help: ## List the targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{ printf "  make %-12s %s\n", $$1, $$2 }'
@@ -98,6 +98,11 @@ events-up: .env extension events-extension ## Start the stand with event deliver
 
 events-e2e: events-up ## Event delivery on both nodes: policy, signed delivery, retry, dead, node kill, broken table
 	python3 scripts/test-events.py
+
+events-vectors-check: ## The client's copies of the extension's signature and mapping vectors are unchanged
+	@for f in signature-vectors.json mapping-vectors.json; do \
+	  cmp "$(EVENTS_SRC)/docs/$$f" "../keycloak-php-client/tests/Fixtures/events/$$f" || exit 1; \
+	done; echo "event vectors: the client's copies match $(EVENTS_SRC)"
 
 test: ## Library CI locally: PHP 8.4/8.5/8.6, or Maven per Keycloak version for the extension (REPO=<name> for one)
 	@for repo in $(or $(REPO),$(LIBRARIES)); do ./scripts/ci-local.sh "../$$repo" || exit 1; done

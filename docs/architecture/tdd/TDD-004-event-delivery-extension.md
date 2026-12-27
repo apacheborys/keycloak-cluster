@@ -298,15 +298,39 @@ Cloud credentials come only from the default chains: AWS environment, web identi
 
 ### 4.8 Client (`keycloak-php-client`, minor release 0.8.0)
 
-- `Webhook\WebhookSignatureVerifier::verify(string $body, string $signatureHeader, string $secret, ?int $now)`:
-  - parses `t=`, `v1=` and compares with `hash_equals`;
-  - the replay window is 300 s by default;
-  - it throws a typed exception with a reason code.
-- `Webhook\EnvelopeParser::parse(string $json): KeycloakEvent` returns typed, read-only DTOs, one class per
-  envelope type, with the common fields on the base class. An unknown `type` gives `UnknownKeycloakEvent`, never
-  an exception, so new types do not break old consumers. An unknown `specversion` gives a typed exception.
-- The same parser serves SQS and Pub/Sub consumers, because the body is the same envelope.
-- Pure PHP, no new dependencies. Covered by the mutation gate.
+Amended in TASK-061 (2026-12-27): namespaces, the verifier's clock and secrets, and the feed's shape.
+
+- `Webhook\WebhookSignatureVerifier::verify(string $body, ?string $signatureHeader, string|list<string> $secrets)`:
+  - the clock (PSR-20) and the replay window (300 s by default, both ways) are constructor arguments;
+  - it parses `t=` and any number of `v1=` entries, ignores unknown keys, and compares with `hash_equals`;
+  - several secrets are accepted, for rotation (§4.9);
+  - it throws `WebhookSignatureException` with a reason code: `malformed`, `expired`, `from_the_future`,
+    `mismatch`.
+- `Event\EnvelopeParser::parse(string $json): KeycloakEvent` (and `fromArray()`) returns typed, read-only events,
+  one class per envelope type, with the common fields on `KeycloakEvent`.
+  - An unknown `type` gives `UnknownKeycloakEvent`, never an exception, so new types do not break old consumers;
+    unknown fields are ignored for the same reason.
+  - An unknown `specversion` gives `UnsupportedEnvelopeVersionException`, a broken envelope
+    `MalformedEnvelopeException`; both extend `EnvelopeException` (the bundle answers 400).
+  - The namespace is `Event`, not `Webhook`: the same parser serves SQS and Pub/Sub consumers and the feed.
+- `Event\StoredEventMapper` maps Keycloak's stored events (Admin API JSON) to envelope arrays with the table of
+  §4.6. It drops `changes` over 16 KiB, as the listener does. The shared mapping vectors
+  (`keycloak-event-delivery/docs/mapping-vectors.json`, raw events captured on 26.8.4) keep it and the Java
+  listener in step; the client keeps copies, and the stand's `make events-vectors-check` compares them.
+- `Event\KeycloakEventFeed::read(string $realm, EventFeedCursor $cursor, int $limit = 500): EventFeedPage`
+  (ADR 0015):
+  - it reads `/events` and `/admin-events` with `direction=asc`, a millisecond `dateFrom` and `first`/`max`
+    paging, filtered to the mapped user event types and resource types;
+  - each read starts `overlap` (60 s) before the cursor; ids already read are skipped. The cursor
+    (`EventFeedCursor`) holds the newest time and the ids read inside the overlap, and is stored with
+    `toArray()`/`fromArray()`;
+  - each kind is paged until `limit` new events are read. When a kind stops at its limit, events of the other kind
+    after the last time it read wait for the next read, so the merged order holds; `hasMore()` says to read again;
+  - a 400 on the query, an event without `id`, or events not oldest first give `EventFeedUnsupportedException`
+    (Keycloak 26.0.5 answers 400 to a millisecond `dateFrom`).
+  - It reads through `EventStoreHttpClientInterface`, from `KeycloakHttpClientFactory::createEventStoreHttpClient()`.
+    The client needs `view-events`, and on 26.8 the `kc-admin-api` default scope.
+- Pure PHP, no new dependencies. The verifier, parser, mapper, feed and cursor are in the mutation gate.
 
 ### 4.9 Bundle (`symfony-keycloak-bundle`, minor release)
 

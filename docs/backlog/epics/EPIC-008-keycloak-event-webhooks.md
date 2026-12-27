@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress — M6 opened 2026-12-26; spike done ([TASK-055](../tasks/TASK-055-outbox-spike.md)); ADR 0013 accepted by the owner 2026-12-26; TDD-004 accepted; ADR 0015 accepted; [TASK-057](../tasks/TASK-057-event-delivery-skeleton.md) (skeleton) done; [TASK-058](../tasks/TASK-058-event-recording.md) (recording) done; [TASK-059](../tasks/TASK-059-event-dispatcher.md) (dispatcher) done; [TASK-060](../tasks/TASK-060-http-transport.md) (`http` transport, stand checks) in review |
+| Status | In progress — M6 opened 2026-12-26; spike done ([TASK-055](../tasks/TASK-055-outbox-spike.md)); ADR 0013 accepted by the owner 2026-12-26; TDD-004 accepted; ADR 0015 accepted; [TASK-057](../tasks/TASK-057-event-delivery-skeleton.md) (skeleton) done; [TASK-058](../tasks/TASK-058-event-recording.md) (recording) done; [TASK-059](../tasks/TASK-059-event-dispatcher.md) (dispatcher) done; [TASK-060](../tasks/TASK-060-http-transport.md) (`http` transport, stand checks) done; [TASK-061](../tasks/TASK-061-client-event-feed.md) (client verifier, parser, feed) in review |
 | Roadmap | Step 4 / milestone M6 |
 | Design | [TDD-004](../../architecture/tdd/TDD-004-event-delivery-extension.md) (Accepted) |
 | Decision | [ADR 0012](../../architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (Accepted); [ADR 0013](../../architecture/adr/0013-outbox-row-in-its-own-transaction-after-commit.md) (Accepted: the row after commit, in its own transaction); [ADR 0014](../../architecture/adr/0014-pluggable-delivery-transports-and-realm-settings.md) (Accepted: transports and realm settings); [ADR 0015](../../architecture/adr/0015-catch-up-through-keycloak-stored-events.md) (Accepted: catch-up through Keycloak's stored events) |
