@@ -22,6 +22,8 @@ make demo   # build, start, bootstrap Keycloak, migrate, run all flows; idempote
 - `make lint` checks the stand's shell and Python scripts, the Dockerfile, and that `symfony/` and `symfony8/` share
   the same code.
 - `make e2e` runs the client's end-to-end tests against the stand (needs `../keycloak-php-client`).
+- `make events-e2e` checks event delivery on both Keycloak nodes (needs `../keycloak-event-delivery`); see
+  [Extensions](docs/stand/running.md#extensions).
 - `make help` lists all targets; `docker compose --profile sf8 down` stops the stand.
 
 ## Documentation

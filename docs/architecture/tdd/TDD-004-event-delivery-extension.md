@@ -89,6 +89,9 @@ The cloud jars depend on `core` with `provided` scope. An operator copies `core`
    - The outbox transaction sets a statement and lock timeout. The default is 200 ms, as the SPI option
      `outbox-timeout-ms`. On Postgres this is `SET LOCAL lock_timeout` and `statement_timeout`; on other databases
      the JPA query timeout hint. The mechanism per database is listed in the module README.
+   - The database type is read at the first write and kept once known (changed in TASK-060). On Keycloak 26.0 a
+     fresh database is not ready at `postInit`, so reading it there left the Postgres timeouts off until a
+     restart.
    - Any exception is caught, logged at ERROR with the event id and type (never the payload), and counted. The
      request carries on.
 4. **No network I/O, no locks held.** The listener holds no lock beyond the insert.
@@ -168,8 +171,8 @@ data.
 
 ```java
 public interface DeliveryTransport extends Provider {
-    /** Sends a batch to one realm's target; never throws for a target failure. */
-    List<DeliveryResult> send(RealmDeliverySettings settings, List<OutboxMessage> batch);
+    /** Sends a batch to one realm's target by the deadline; never throws for a target failure. */
+    List<DeliveryResult> send(RealmDeliverySettings settings, List<OutboxMessage> batch, Instant deadline);
 }
 
 public interface DeliveryTransportFactory extends ProviderFactory<DeliveryTransport> {
@@ -183,15 +186,19 @@ public sealed interface DeliveryResult permits Delivered, Retry, Dead {}
 ```
 
 `EventDeliveryTransportSpi` registers the SPI as `event-delivery-transport`. Each transport must apply connect and
-request timeouts.
+request timeouts, and return by the deadline (added in TASK-060). The dispatcher sets the deadline one
+`send-timeout-ms` after the send starts, and at least one `send-timeout-ms` before the lease ends. A message not
+sent by then gets a retry.
 
 **DNS rebinding.** The `http` transport checks the resolved address against the policy (§4.7) and connects to that
-same address, keeping the `Host` header and TLS server name. If `java.net.http` cannot do this cleanly, TASK-060
-uses `HttpsURLConnection` with a fixed resolver, or records the gap as a residual risk.
+same address, keeping the `Host` header and TLS server name. `java.net.http` cannot connect to a chosen address,
+so TASK-060 uses a small HTTP/1.1 client over a socket. It resolves the host at send time and connects to an
+address that passes the policy. The URL's host is the `Host` header, the TLS server name and the name the
+certificate is checked against.
 
 | Transport | Sends | Delivered | Retry | Dead |
 |---|---|---|---|---|
-| `http` (core) | one POST per message, JSON envelope; headers `X-Keycloak-Event-Id`, `X-Keycloak-Signature: t=<ts>,v1=<hex HMAC-SHA256(secret, ts + "." + body)>`; connect 2 s, request 5 s; redirects not followed | 2xx | timeout, connection error, 408, 429, 5xx (`Retry-After` honoured) | other 4xx; URL rejected by policy |
+| `http` (core) | one POST per message, in order, JSON envelope; headers `X-Keycloak-Event-Id`, `X-Keycloak-Signature: t=<ts>,v1=<hex HMAC-SHA256(secret, ts + "." + body)>`; connect 2 s, request 5 s; redirects not followed; after a retry, the rest of the batch is not sent and is retried | 2xx | timeout, connection or TLS error, 408, 429, 5xx (`Retry-After` honoured); settings or address refused by policy at send time (changed in TASK-060, as for every transport since TASK-059) | any other status, 3xx included |
 | `aws-sqs` | `SendMessageBatch` (10 per call); body = envelope; attributes `eventId`, `type`, `realm`, `occurredAt`; FIFO queue (`.fifo`): `MessageGroupId` = user id (or realm), `MessageDeduplicationId` = event id | entry succeeded | throttling, 5xx, timeout, `senderFault=false` | `AccessDenied`, `NonExistentQueue`, `senderFault=true` entries |
 | `gcp-pubsub` | REST `topics.publish` (100 per call); data = envelope; same attributes; `orderingKey` = user id when `gcp-pubsub.ordering` is on; token from Application Default Credentials, cached until expiry | message id returned | 429, 5xx, `UNAVAILABLE`, timeout | 403, 404 |
 
@@ -271,8 +278,10 @@ uses `HttpsURLConnection` with a fixed resolver, or records the gap as a residua
 
 ### 4.7 Operator policy (server-wide, not editable in the UI)
 
-SPI options, set at start (CLI or `KC_SPI_…` environment variables; the exact spelling differs between Keycloak
-26.0 and 26.8, and the module README gives both):
+SPI options, set at start (CLI or `KC_SPI_…` environment variables). A transport's options belong to its provider
+of the `event-delivery-transport` SPI, so `http.allowed-hosts` below is
+`KC_SPI_EVENT_DELIVERY_TRANSPORT_HTTP_ALLOWED_HOSTS`; this spelling works on 26.0.5 and 26.8.4 (checked in
+TASK-060):
 
 | Option | Default | Effect |
 |---|---|---|
@@ -329,11 +338,23 @@ Cloud credentials come only from the default chains: AWS environment, web identi
 ### 4.10 Stand
 
 - **Extension jars.** `make events-extension` builds or downloads them, pinned with checksums like the legacy-hash
-  jar.
-- **Compose profile `events`.** ElasticMQ and the Pub/Sub emulator join, with Keycloak's operator options pointing
-  the endpoint overrides at them. `declarative-ui` is on, so the tab is visible.
-- **Bootstrap.** It creates the demo realm's component: `http` to the Symfony app's webhook route, with
-  `http.require-https=false` for the stand only.
+  jar. Until release 0.1.0 it builds the core from `EVENTS_SRC` (TASK-060).
+- **Events overlay** (changed in TASK-060 from a compose profile, because the Keycloak nodes need extra options).
+  `docker-compose.events.yml`, layered by `make events-up`, adds:
+  - the stand receiver `events-receiver`, which checks signatures and answers as the checks tell it;
+  - the `http` operator policy that lets Keycloak reach the receiver (`allowed-hosts=events-receiver`, private
+    addresses and plain http allowed);
+  - a short lease and send timeout, so the node-kill check takes seconds.
+  ElasticMQ and the Pub/Sub emulator join it with TASK-064 and TASK-065, with the endpoint overrides pointed at
+  them; `declarative-ui` with the event flow.
+- **`make events-e2e`** (TASK-060) runs `scripts/test-events.py` in its own realm on both nodes. It checks:
+  - the policy on save;
+  - signed delivery and one sender per event;
+  - retry, then delivery; dead after 410;
+  - a node killed mid-send;
+  - the broken and locked outbox table.
+- **Bootstrap** (moved to TASK-063, once the bundle has its route in TASK-062). It creates the demo realm's
+  component: `http` to the Symfony app's webhook route.
 - **`keycloak:events:flow`.** It changes a user in Keycloak (profile, email, roles, delete) and asserts that the
   Symfony app received each event and updated its local row. It also runs against SQS and Pub/Sub by switching
   the realm's transport.
@@ -390,8 +411,9 @@ Tasks, in order. Each is a PR with local CI and a five-role review; releases wai
    over the REST API. The stand part moved to TASK-060: delivery needs an installed transport.
 3. **TASK-059.** Dispatcher: claim with lease and `SKIP LOCKED`, settle, backoff, circuit breaker, retention, bound.
    Two-node checks by hand; the automated two-node test joins `make events-e2e` with TASK-060.
-4. **TASK-060.** `http` transport and operator policy. Shared signature vectors. Stand: the profile, bootstrap,
-   and the broken-table and locked-table tests in `make events-e2e` (moved from TASK-058).
+4. **TASK-060.** `http` transport and operator policy. Shared signature vectors. Stand: the events overlay, the
+   stand receiver, and `make events-e2e` with the two-node, node-kill, broken-table and locked-table checks (moved
+   from TASK-058 and TASK-059). The demo realm's bootstrap moved to TASK-063.
 5. **TASK-061.** Client 0.8.0: verifier, parser, the stored-event mapper with the shared vectors, and
    `KeycloakEventFeed` (ADR 0015). Release after the owner approves.
 6. **TASK-062.** Bundle: route, handler, dedupe, events, catch-up, reconcile. Release after the owner approves.

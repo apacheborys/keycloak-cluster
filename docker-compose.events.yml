@@ -1,0 +1,33 @@
+# Event delivery checks (TASK-060), layered over docker-compose.yml by `make events-up` and `make events-e2e`.
+# The extension jar comes from `make events-extension`. A plain `make up` recreates Keycloak without these options.
+x-event-delivery: &event-delivery
+  # Operator policy for the http transport: the stand's receiver only, plain http on the compose network.
+  KC_SPI_EVENT_DELIVERY_TRANSPORT_HTTP_ALLOWED_HOSTS: events-receiver
+  KC_SPI_EVENT_DELIVERY_TRANSPORT_HTTP_ALLOW_PRIVATE_ADDRESSES: "true"
+  KC_SPI_EVENT_DELIVERY_TRANSPORT_HTTP_REQUIRE_HTTPS: "false"
+  # A short lease and send timeout, so the node-kill check takes seconds, not minutes.
+  KC_SPI_EVENTS_LISTENER_EVENT_DELIVERY_INTERVAL_MS: "1000"
+  KC_SPI_EVENTS_LISTENER_EVENT_DELIVERY_LEASE_MS: "12000"
+  KC_SPI_EVENTS_LISTENER_EVENT_DELIVERY_SEND_TIMEOUT_MS: "4000"
+  KC_SPI_EVENTS_LISTENER_EVENT_DELIVERY_MAX_ATTEMPTS: "6"
+
+services:
+  keycloak-1:
+    environment:
+      <<: *event-delivery
+  keycloak-2:
+    environment:
+      <<: *event-delivery
+
+  events-receiver:
+    image: python:3.13-alpine
+    restart: unless-stopped
+    environment:
+      EVENTS_WEBHOOK_SECRET: ${EVENTS_WEBHOOK_SECRET:-stand-events-secret-not-for-production}
+    command: ["python3", "-u", "/receiver.py"]
+    volumes:
+      - ./scripts/events-receiver.py:/receiver.py:ro
+    ports:
+      - "${STAND_BIND_ADDRESS:-127.0.0.1}:8090:8090"
+    networks:
+      - keycloak-net

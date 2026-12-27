@@ -76,6 +76,14 @@
 - To see that the provider is installed and working, open the admin console and go to
   **Server info → Provider info → password-hashing → Show more**. Each of its ids shows a version, `self-test: OK`
   and its limits.
+- **Event delivery** (TDD-004) is not released yet:
+  - `make events-extension` builds it from `EVENTS_SRC` (default `../keycloak-event-delivery`) into
+    `extensions/keycloak-event-delivery.jar`;
+  - `make events-up` starts the stand with `docker-compose.events.yml` layered on: the stand receiver
+    `events-receiver` (port 8090), the `http` operator policy that lets Keycloak reach it, and a short lease;
+  - `make events-e2e` then runs `scripts/test-events.py` in its own realm, `events-e2e`.
+  A plain `make up` recreates Keycloak without that overlay. Delete the jar to run the stand without the
+  extension.
 
 ## Cluster notes
 
