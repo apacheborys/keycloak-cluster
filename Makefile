@@ -18,8 +18,12 @@ EXTENSION_SHA256 ?= 819b720bc6c33127cf95935ba56ad57dd8f603ac81352098ce7eacc43225
 EXTENSION_SRC ?= ../standalone-keycloak-password-hashprovider-extension
 EXTENSION_URL = https://github.com/apacheborys/keycloak-legacy-password-hash-provider-extension/releases/download/v$(EXTENSION_VERSION)/keycloak-legacy-hash-$(EXTENSION_VERSION).jar
 EXTENSION_JAR = extensions/keycloak-legacy-hash.jar
+# Event delivery extension (TDD-004): built from EVENTS_SRC until release 0.1.0 is pinned here like the legacy-hash jar.
+EVENTS_SRC ?= ../keycloak-event-delivery
+EVENTS_JAR = extensions/keycloak-event-delivery.jar
+COMPOSE_EVENTS = docker compose -f docker-compose.yml -f docker-compose.events.yml
 
-.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local test lint e2e demo-sf8 up-sf8 suite-sf8
+.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-up events-e2e test lint e2e demo-sf8 up-sf8 suite-sf8
 
 help: ## List the targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{ printf "  make %-12s %s\n", $$1, $$2 }'
@@ -82,6 +86,18 @@ extension-local: ## Build the provider from EXTENSION_SRC (unreleased changes), 
 	touch extensions/.local-build
 	docker compose restart keycloak-1 keycloak-2
 	$(MAKE) wait
+
+events-extension: ## Build the event delivery extension from EVENTS_SRC into extensions/ (no release yet)
+	docker run --rm -v "$(abspath $(EVENTS_SRC)):/w" -w /w -v keycloak-ci-m2:/root/.m2 maven:3-eclipse-temurin-17 \
+	  mvn -B -q -ntp -DskipTests package
+	cp "$(EVENTS_SRC)/core/target/keycloak-event-delivery-$$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "$(EVENTS_SRC)/pom.xml" | head -n1).jar" $(EVENTS_JAR)
+
+events-up: .env extension events-extension ## Start the stand with event delivery: receiver, operator policy, short lease
+	$(COMPOSE_EVENTS) up -d --build
+	$(MAKE) wait
+
+events-e2e: events-up ## Event delivery on both nodes: policy, signed delivery, retry, dead, node kill, broken table
+	python3 scripts/test-events.py
 
 test: ## Library CI locally: PHP 8.4/8.5/8.6, or Maven per Keycloak version for the extension (REPO=<name> for one)
 	@for repo in $(or $(REPO),$(LIBRARIES)); do ./scripts/ci-local.sh "../$$repo" || exit 1; done

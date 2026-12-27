@@ -847,10 +847,37 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-27 — TASK-060: `http` transport and stand checks (keycloak-event-delivery PR #4)
+
+- The owner merged keycloak-event-delivery #3 and stand #60 (TASK-059).
+- [TASK-060](backlog/tasks/TASK-060-http-transport.md) in review:
+  - the `http` transport: signed POSTs, status mapping and `Retry-After`;
+  - the operator policy, checked on save and at send, against the address actually connected to;
+  - shared signature vectors;
+  - the SPI's send deadline.
+- Stand: `make events-e2e` on both nodes, green on 26.8.4 and 26.0.5 with fresh databases. It checks:
+  - the policy on save;
+  - signed delivery, once per event, from both nodes;
+  - retry, then delivery; dead after 410;
+  - a node killed mid-send (resent 12–13 s later);
+  - a broken table, and a locked table (222–230 ms against a 17–25 ms baseline).
+- Found and fixed on the stand: on a fresh 26.0.5 database the PostgreSQL timeouts were off until a restart, so a
+  locked table held a request for 4.5 s. The database type is now read at the first write.
+- TDD-004 amended:
+  - the send deadline;
+  - the socket client for DNS pinning;
+  - policy refusals at send time are retried;
+  - the events overlay instead of a profile;
+  - the demo realm's bootstrap moved to TASK-063.
+- Review findings, deferred:
+  - the trust store with Keycloak's `truststore-paths` is to be checked in TASK-063;
+  - keep-alive and its cost go to the fitness runs (TASK-063);
+  - socket writes without a timeout of their own are a recorded residual risk.
+
 ### 2026-12-26 — TASK-059: event dispatcher (keycloak-event-delivery PR #3)
 
 - The owner merged keycloak-event-delivery #2 and stand #59 (TASK-058).
-- [TASK-059](backlog/tasks/TASK-059-event-dispatcher.md) in review: claim with a lease and `SKIP LOCKED`, send
+- [TASK-059](backlog/tasks/TASK-059-event-dispatcher.md): claim with a lease and `SKIP LOCKED`, send
   outside transactions on a bounded pool, settle with backoff and dead rows, a circuit breaker per realm, and
   housekeeping (retention, deleted realms, the per-realm bound, the depth gauge).
 - Checked by hand on two clustered nodes, 26.8.4 and 26.0.5:
