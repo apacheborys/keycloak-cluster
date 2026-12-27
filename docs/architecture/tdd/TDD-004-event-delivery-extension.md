@@ -114,23 +114,29 @@ data.
 
 ### 4.3 Dispatcher (background)
 
-- **Tick.** A `TimerProvider` task every `interval` (default 2 s), wrapped in `ClusterAwareScheduledTaskRunner`.
-  The wrapper only prevents concurrent runs on one cluster; correctness comes from the lease.
+- **Tick.** A `TimerProvider` task every `interval-ms` (default 2 s) on every node (changed in TASK-059: no
+  `ClusterAwareScheduledTaskRunner`). The tick only hands a batch to the dispatcher's own thread and returns, so
+  Keycloak's shared timer thread never waits. A node runs one batch at a time; nodes share the work, and the lease
+  keeps a row to one owner.
 - **Claim.** A short transaction selects up to `batch-size` (default 50) rows:
   - `STATUS = PENDING`, `NEXT_ATTEMPT_AT <= now`, and no live lease;
-  - `REALM_ID` not among the realms whose delivery is off or whose circuit is open on this node (the list comes
-    from the realms' settings components), so such rows are never sent;
-  - locked with `PESSIMISTIC_WRITE` and lock timeout -2, which is `SKIP LOCKED`;
+  - only realms with delivery on, an installed transport and a closed circuit on this node: the realms that have
+    due rows are listed first, then filtered by their settings components, so rows of other realms are never
+    sent;
+  - locked with `PESSIMISTIC_WRITE` and lock timeout -2, which Hibernate writes as `SKIP LOCKED` (JPQL through
+    the `OutboxEntity` mapping, added in TASK-059);
   - then `LEASE_OWNER` = node and `LEASE_UNTIL` = now + `lease` (default 60 s) are set, and the transaction
     commits.
   - Two nodes never claim the same row. A node that dies leaves leases that expire, and the rows are claimed
     again.
 - **Send.** Sending happens outside any transaction, on the dispatcher's own bounded pool (default 4 threads),
   grouped by realm, through that realm's transport (§4.4). The timer thread never waits on the network.
-  - **Time budget.** A batch must finish well inside its lease, or another node would claim and send the same rows.
-    The sender starts no new message once the lease has less than two request timeouts left. It also stops after 5
-    consecutive retry results in the batch. Unsent rows are released: the lease is cleared, and no attempt is
-    counted.
+  - **Time budget.** A batch must finish inside its lease, or another node would claim and send the same rows.
+    No realm's send starts later than two `send-timeout-ms` (default 10 s) before the lease ends; those rows are
+    released, with no attempt counted. A send still running when the lease ends is left alone: its rows are not
+    settled, and another node sends them after the lease expires (at least once). The rule "stop after 5 retry
+    results in a batch" is dropped (TASK-059): sends run per realm in parallel, and the circuit breaker already
+    pauses a failing realm.
 - **Settle.** A short transaction per batch applies the results, only to rows whose `LEASE_OWNER` is still this
   node. A row whose lease expired and was claimed again is left to its new owner:
   - delivered: delete the row;
@@ -141,7 +147,8 @@ data.
   - After 5 consecutive retry results the realm's circuit opens: its rows are not claimed for 60 s, then one batch
     probes.
   - State is per node; on a cluster each node probes on its own, which is acceptable.
-- **Retention**, a job every 10 minutes:
+- **Housekeeping**, a job every minute on the dispatcher's thread (changed from 10 minutes in TASK-059, so the
+  depth gauge stays fresh):
   - delete `DEAD` rows older than `retention-days` (default 7);
   - delete rows whose realm no longer exists;
   - bound the table: when a realm has more than `max-rows-per-realm` rows (default 100 000), delete its oldest
@@ -382,7 +389,7 @@ Tasks, in order. Each is a PR with local CI and a five-role review; releases wai
    timeout, Liquibase table. README: install, uninstall (the table stays until dropped by hand), and settings
    over the REST API. The stand part moved to TASK-060: delivery needs an installed transport.
 3. **TASK-059.** Dispatcher: claim with lease and `SKIP LOCKED`, settle, backoff, circuit breaker, retention, bound.
-   Two-node tests.
+   Two-node checks by hand; the automated two-node test joins `make events-e2e` with TASK-060.
 4. **TASK-060.** `http` transport and operator policy. Shared signature vectors. Stand: the profile, bootstrap,
    and the broken-table and locked-table tests in `make events-e2e` (moved from TASK-058).
 5. **TASK-061.** Client 0.8.0: verifier, parser, the stored-event mapper with the shared vectors, and
