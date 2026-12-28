@@ -63,6 +63,7 @@ Architecture" anti-pattern: one place per decision).
 | [0013](adr/0013-outbox-row-in-its-own-transaction-after-commit.md) | The outbox row is written after the change commits, in its own transaction (amends 0012 rule 1) | Accepted |
 | [0014](adr/0014-pluggable-delivery-transports-and-realm-settings.md) | Pluggable delivery transports (HTTP, AWS SQS, GCP Pub/Sub), configured per realm in the admin console | Accepted |
 | [0015](adr/0015-catch-up-through-keycloak-stored-events.md) | Consumers catch up through Keycloak's stored events (Admin API), with one id for push and pull | Accepted |
+| [0016](adr/0016-shared-bridge-core-for-framework-adapters.md) | A shared bridge core (`keycloak-bridge-core`) for the Symfony, Laravel and Yii3 adapters | Proposed |
 
 ### Technical design docs
 

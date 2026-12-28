@@ -238,10 +238,10 @@ local user copies up to date.
 
 ## Step 5 — other frameworks
 
-Planned as M7: [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (owner, 2026-12-25).
+M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md). Spike done ([TASK-069](backlog/tasks/TASK-069-laravel-spike.md)); [ADR 0016](architecture/adr/0016-shared-bridge-core-for-framework-adapters.md) Proposed.
 
-- [ ] Spike Laravel directly on the client (guard + user provider + one Artisan command)
-      before extracting anything.
+- [x] Spike Laravel directly on the client (guard + user provider + one Artisan command)
+      before extracting anything. TASK-069, 2026-12-28: all four flows work; the core is proposed in ADR 0016.
 - [ ] Extract `apacheborys/keycloak-bridge-core` only for code the second adapter needs:
       user-entity mapping config, bootstrapper, JWT request authentication, webhook handling,
       migration runner. Symfony bundle then depends on core.
@@ -846,6 +846,27 @@ Still open for the owner, unchanged:
   ships in bundle 0.5.2.
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
+
+### 2026-12-28 — M7 opened; TASK-069: Laravel spike
+
+- The owner merged #9 and #70, approved release 0.2.0 of keycloak-event-delivery, and opened M7.
+- [TASK-069](backlog/tasks/TASK-069-laravel-spike.md) done. A throwaway Laravel 13 app on client 0.8.0 ran four
+  flows against the stand:
+  - JWT guard: a Keycloak token reaches `/api/me`, and a missing or forged one gets 401;
+  - password export of bcrypt and argon2id hashes, then the first login in Keycloak;
+  - mapping through the bundle's `LocalEntityMapper`;
+  - the bundle's bootstrapper, in a throwaway realm.
+- Found:
+  - the bundle's mapping and bootstrap code (about 1,400 lines) is plain PHP, but only reachable with
+    13 Symfony packages;
+  - Eloquent attributes fail the attribute config's `ReflectionProperty`;
+  - the config defaults live in the Symfony Config tree;
+  - the JWT acceptance logic would be copied.
+- [ADR 0016](architecture/adr/0016-shared-bridge-core-for-framework-adapters.md) Proposed:
+  - `keycloak-bridge-core`;
+  - the bundle on it from 0.7.0, with deprecated aliases;
+  - `laravel-keycloak-bridge`, then `yii3-keycloak-bridge`.
+- Next: the owner decides on ADR 0016, and on creating the repositories.
 
 ### 2026-12-28 — TASK-068: per-user order (audit B1)
 
