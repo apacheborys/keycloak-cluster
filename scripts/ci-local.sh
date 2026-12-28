@@ -47,7 +47,7 @@ EOF
 # Files a fresh checkout plus the local changes would contain.
 working_tree_tar() {
     (cd "$repo" && git ls-files -z --cached --others --exclude-standard \
-        | xargs -0 sh -c 'for f; do [ -e "$f" ] && printf "%s\0" "$f"; done' sh \
+        | xargs -0 sh -c 'for f; do if [ -e "$f" ]; then printf "%s\0" "$f"; fi; done' sh \
         | COPYFILE_DISABLE=1 tar --no-mac-metadata --no-xattrs --null -T - -cf -)
 }
 

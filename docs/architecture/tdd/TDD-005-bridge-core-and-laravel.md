@@ -134,9 +134,12 @@ place. The tree still validates at container build, for its error messages.
 
 **Upgrade path for existing apps:**
 - **Old class names.** Each moved class keeps its old name through `class_alias`, in a file in the bundle's
-  `autoload.files`, with a `@deprecated` note. The aliases are removed in 0.8.0. Apps that only configure the
-  bundle change nothing. Apps that use the classes in code (custom mappers, listeners on `KeycloakUserReconciled`,
-  type hints) keep working and get a deprecation in static analysis.
+  `autoload.files`. The aliases are removed in 0.8.0. Apps that only configure the bundle change nothing. Apps
+  that use the classes in code keep working: custom mappers, listeners on `KeycloakUserReconciled`, type hints.
+  - *As built (TASK-071):* the aliases are declared when the autoloader loads, because `instanceof`, `catch` and
+    parameter types never autoload, so a lazy alias would break an old type check silently.
+  - *As built (TASK-071):* PHPStan resolves the old names but reports no deprecation, because an alias carries no
+    `@deprecated` tag. The notice is the CHANGELOG's table of old and new names, and the removal in 0.8.0.
 - **Changed constructors.** Two moved classes take different constructor arguments, named in the CHANGELOG:
   - `KeycloakEventHandler`: an event sink in place of the dispatcher and the bus;
   - `UserEntityAttributeConfig`: a property reader.
