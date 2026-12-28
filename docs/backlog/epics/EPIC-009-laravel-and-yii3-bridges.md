@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Proposed — the owner proposed it on 2026-12-25 |
+| Status | In progress — the owner opened M7 on 2026-12-28; spike [TASK-069](../tasks/TASK-069-laravel-spike.md) done; [ADR 0016](../../architecture/adr/0016-shared-bridge-core-for-framework-adapters.md) Proposed |
 | Roadmap | Step 5 / milestone M7 |
-| Decision | to write: what moves into a shared core, and the package names (ADR when the spike is done) |
+| Decision | [ADR 0016](../../architecture/adr/0016-shared-bridge-core-for-framework-adapters.md) (Proposed): `keycloak-bridge-core`, the bundle on it, `laravel-keycloak-bridge`, `yii3-keycloak-bridge` |
 | Repos | new `laravel-keycloak-bridge`, `yii3-keycloak-bridge`, maybe `keycloak-bridge-core`; keycloak-cluster |
 
 ## Goal
@@ -34,7 +34,7 @@ In:
 - **EPIC-007's quality baseline** from the first commit, with local CI lanes in `ci-local.sh`.
 
 Out:
-- Webhook receivers until EPIC-008 lands; then each bridge adds a route.
+- Nothing for webhooks any more: EPIC-008 closed on 2026-12-28, so each bridge adds the events route (ADR 0016).
 
 ## Acceptance criteria (draft)
 
