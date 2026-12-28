@@ -50,7 +50,7 @@ commands exists without Symfony types. The bundle does not use the core yet (TAS
 ## Checks
 
 - **Local CI** (`make test REPO=keycloak-bridge-core`), green on PHP 8.4, 8.5 and 8.6:
-  - 179 tests;
+  - 181 tests;
   - line coverage 98.3%, so the floor is set to 97;
   - covered-code MSI 94% on the whole source, so the floor is raised from 92 to 94.
 - **What stays uncovered:** three defensive branches that no input reaches.
@@ -66,24 +66,43 @@ commands exists without Symfony types. The bundle does not use the core yet (TAS
   that builds configs by hand can see this.
 - The core keeps the bundle 0.6 cache-key prefixes `keycloak_bridge.event.` and `keycloak_bridge.catch_up.`.
 
-## Five-role review
+## Five-role review (product-lifecycle-5-roles, 2026-12-28)
 
-- **Prototyper.** Nothing is new beyond TDD-005 §4.2. The spike's two blockers have tests.
+The first version of this section was written without running the review; the owner asked, and the review was
+then run on the code.
+
+- **Prototyper.**
+  - Nothing is new beyond TDD-005 §4.2, and the spike's two blockers have tests.
+  - `fromArray()` and the reader are proven only by unit tests. The Eloquent reader comes in TASK-072 and proves
+    them against a real model.
 - **Builder.**
-  - Typed results (`AcceptedToken`, `WebhookOutcome`, `CatchUpResult`, `ReconcileResult`) and one exception
-    with an enum replace Symfony types.
-  - The moved tests keep their assertions.
-  - New tests cover what the bundle reached only through its container. They found one test-side misuse:
-    `CallsignedLocalUserMapper` wraps only custom mappers, which is what the bundle does.
+  - **Found and fixed.** `WebhookRequestHandler` took an empty secret list or an empty secret without complaint.
+    In the bundle its Config tree refuses both. Here the client's verifier threw `InvalidArgumentException` on
+    every request instead, so each delivery got an uncaught 500 that the extension retries.
+    - The constructor now refuses both, with a test.
+    - The CHANGELOG notes it.
+  - Parity with the bundle, checked line by line:
+    - the webhook's length bound and answers;
+    - catch-up saving the cursor per page, and the page limit;
+    - the reconciler's paging and its second lookup.
+  - The new tests found one misuse on the test side: `CallsignedLocalUserMapper` wraps only custom mappers,
+    which is what the bundle does.
 - **Sweeper.**
   - The core has no Symfony in `require` or `require-dev`.
   - Dead branches are listed above, not hidden.
   - The deprecated reason was dropped rather than moved.
-- **Grower.** The README shows the two calls an adapter author needs: JWT acceptance and the webhook, with PSR-7
-  names.
+  - A test stub (`AttributeBagUser`) is no longer `final`, so a test can subclass it.
+- **Grower.** The README examples were checked against the code:
+  - `KeycloakServiceInterface` includes the acceptance interface;
+  - PSR-7's `getHeaderLine()` returns `''` for a missing header. That gives `token_not_provided` and a malformed
+    signature (401), the same as a missing one.
 - **Maintainer.**
-  - Logs keep the bundle's redaction, tested with a token, a secret in the URI and credentials in the error
-    fields.
+  - Logs keep the bundle's redaction, and the webhook body is never logged.
   - The cache keys are unchanged.
   - Mutation testing covers all of `src`.
+  - Deferred, no change from the bundle:
+    - `ReflectionPropertyReader` builds the reflection on each read;
+    - the reconciler keeps one id per Keycloak user in memory.
+
+    Both are fine at the stand's sizes and are as fast as the bundle 0.6.0.
   - No release, tag or Packagist step is taken without the owner.

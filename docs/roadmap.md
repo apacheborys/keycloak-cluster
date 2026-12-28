@@ -865,7 +865,9 @@ Still open for the owner, unchanged:
     - the property reader and `fromArray()` (the spike's two blockers);
     - the JWT authenticator, the webhook handler, catch-up and reconcile without Symfony types;
     - the bundle's quality baseline.
-  - Local CI green on PHP 8.4, 8.5 and 8.6: 179 tests, line coverage 98.3% (floor 97), MSI 94% on all of `src`
+  - Five-role review (skill): one finding, fixed. Empty webhook secrets are refused when the handler is built,
+    not on every request.
+  - Local CI green on PHP 8.4, 8.5 and 8.6: 181 tests, line coverage 98.3% (floor 97), MSI 94% on all of `src`
     (floor 94).
   - TDD-005 §4.2 corrected as built: 10 reason codes, not 11 (the bundle's deprecated one is not carried over),
     and `WebhookRequestHandler` reads the body through a closure.
