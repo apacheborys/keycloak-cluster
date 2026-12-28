@@ -73,7 +73,7 @@ Architecture" anti-pattern: one place per decision).
 | [TDD-002](tdd/TDD-002-signing-key-cache.md) | Signing-key cache: one set per realm, bounded refresh, stale on error | [EPIC-003](../backlog/epics/EPIC-003-signing-key-cache-hardening.md) | Accepted |
 | [TDD-003](tdd/TDD-003-legacy-hash-provider.md) | Legacy hash provider: verify-only providers, client and bundle export | [EPIC-005](../backlog/epics/EPIC-005-legacy-password-hash-provider.md) | Implemented |
 | [TDD-004](tdd/TDD-004-event-delivery-extension.md) | Event delivery: outbox, dispatcher, transports, realm settings, PHP receivers | [EPIC-008](../backlog/epics/EPIC-008-keycloak-event-webhooks.md) | Accepted |
-| [TDD-005](tdd/TDD-005-bridge-core-and-laravel.md) | Bridge core, the bundle on it, and the Laravel bridge | [EPIC-009](../backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) | Proposed |
+| [TDD-005](tdd/TDD-005-bridge-core-and-laravel.md) | Bridge core, the bundle on it, and the Laravel bridge | [EPIC-009](../backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) | Accepted |
 
 ## Sources
 
