@@ -76,9 +76,13 @@
 - To see that the provider is installed and working, open the admin console and go to
   **Server info → Provider info → password-hashing → Show more**. Each of its ids shows a version, `self-test: OK`
   and its limits.
-- **Event delivery** (TDD-004) is not released yet:
-  - `make events-extension` builds it from `EVENTS_SRC` (default `../keycloak-event-delivery`) into
-    `extensions/keycloak-event-delivery.jar`, `…-aws-sqs.jar` and `…-gcp-pubsub.jar`;
+- **Event delivery** (TDD-004):
+  - `make events-extension` downloads the pinned release `EVENTS_VERSION` (0.1.0) into
+    `extensions/keycloak-event-delivery.jar`, `…-aws-sqs.jar` and `…-gcp-pubsub.jar`, and checks each jar against
+    its checksum in the Makefile (`EVENTS_SHA256`, `EVENTS_SQS_SHA256`, `EVENTS_PUBSUB_SHA256`);
+  - `make events-extension-local` builds the three jars from the checkout `EVENTS_SRC` (default
+    `../keycloak-event-delivery`) instead. It leaves `extensions/.events-local-build` behind, so that
+    `make events-extension` keeps the local jars; delete the file to return to the release;
   - `make events-up` starts the stand with `docker-compose.events.yml` layered on: the stand receiver
     `events-receiver` (port 8090; with TLS on 8443 and 8444), the `http` operator policy that lets Keycloak reach
     it, ElasticMQ for the `aws-sqs` transport (queues `keycloak-events.fifo` and `keycloak-events`), the Pub/Sub
@@ -103,7 +107,7 @@
     admin-change latency with the receiver down or slow, a restart of both nodes (it stops and starts them),
     the payload check, and the 100 000-row bound. It takes a few minutes. `FITNESS_LOGINS`, `FITNESS_UPDATES` and `FITNESS_SLACK_MS` change the sample.
   - `make events-vectors-check` checks that the client's copies of the extension's signature and mapping
-    vectors (`../keycloak-php-client/tests/Fixtures/events/`) match `EVENTS_SRC/docs/`.
+    vectors (`../keycloak-php-client/tests/Fixtures/events/`) match `docs/` of the release tag `v$EVENTS_VERSION`.
   A plain `make up` recreates Keycloak without that overlay. Delete the jar to run the stand without the
   extension.
 
