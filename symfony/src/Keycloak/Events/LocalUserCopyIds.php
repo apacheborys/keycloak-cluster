@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Keycloak\Events;
 
-use Apacheborys\SymfonyKeycloakBridgeBundle\Event\LocalUserIteratorInterface;
+use Apacheborys\KeycloakBridgeCore\Events\LocalUserIteratorInterface;
 
 /** The Keycloak ids of the local copies, for keycloak:events:reconcile to find users Keycloak no longer has. */
 final readonly class LocalUserCopyIds implements LocalUserIteratorInterface

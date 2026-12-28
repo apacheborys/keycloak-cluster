@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Keycloak\Events;
 
+use Apacheborys\KeycloakBridgeCore\Events\EventHandling;
+use Apacheborys\KeycloakBridgeCore\Events\KeycloakEventHandler;
 use Apacheborys\KeycloakPhpClient\Event\EnvelopeException;
-use Apacheborys\SymfonyKeycloakBridgeBundle\Event\EventHandling;
-use Apacheborys\SymfonyKeycloakBridgeBundle\Event\KeycloakEventHandler;
 use AsyncAws\Sqs\SqsClient;
 use AsyncAws\Sqs\ValueObject\Message;
 use JsonException;

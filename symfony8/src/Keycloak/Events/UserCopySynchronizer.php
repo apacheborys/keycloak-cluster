@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Keycloak\Events;
 
+use Apacheborys\KeycloakBridgeCore\Events\KeycloakUserMissing;
+use Apacheborys\KeycloakBridgeCore\Events\KeycloakUserReconciled;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
 use Apacheborys\KeycloakPhpClient\Event\KeycloakEvent;
 use Apacheborys\KeycloakPhpClient\Event\UnknownKeycloakEvent;
@@ -18,8 +20,6 @@ use Apacheborys\KeycloakPhpClient\Event\UserRolesChanged;
 use Apacheborys\KeycloakPhpClient\Event\UserUpdated;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakNotFoundException;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
-use Apacheborys\SymfonyKeycloakBridgeBundle\Event\KeycloakUserMissing;
-use Apacheborys\SymfonyKeycloakBridgeBundle\Event\KeycloakUserReconciled;
 use Ramsey\Uuid\Uuid;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
