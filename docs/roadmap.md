@@ -238,20 +238,21 @@ local user copies up to date.
 
 ## Step 5 — other frameworks
 
-M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md). Spike done ([TASK-069](backlog/tasks/TASK-069-laravel-spike.md)); [ADR 0016](architecture/adr/0016-shared-bridge-core-for-framework-adapters.md) Proposed.
+M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md). Spike done ([TASK-069](backlog/tasks/TASK-069-laravel-spike.md)); [ADR 0016](architecture/adr/0016-shared-bridge-core-for-framework-adapters.md) accepted (option A); design [TDD-005](architecture/tdd/TDD-005-bridge-core-and-laravel.md) Proposed; rollout TASK-070 to TASK-073 (TDD-005 §7).
 
 - [x] Spike Laravel directly on the client (guard + user provider + one Artisan command)
       before extracting anything. TASK-069, 2026-12-28: all four flows work; the core is proposed in ADR 0016.
 - [ ] Extract `apacheborys/keycloak-bridge-core` only for code the second adapter needs:
-      user-entity mapping config, bootstrapper, JWT request authentication, webhook handling,
-      migration runner. Symfony bundle then depends on core.
-- [ ] `apacheborys/laravel-keycloak-bridge`: ServiceProvider, publishable `config/keycloak.php`,
-      `keycloak` auth guard, Artisan commands (bootstrap, migrate-users, events:poll),
+      user-entity mapping config, bootstrapper, JWT request authentication, webhook handling
+      (TASK-070). The "migration runner" is dropped: the bundle has none, and password export stays
+      per framework (TDD-005 §3). Symfony bundle 0.7.0 then depends on core (TASK-071).
+- [ ] `apacheborys/laravel-keycloak-bridge` (TASK-072): ServiceProvider, publishable `config/keycloak.php`,
+      `keycloak` auth guard, Artisan commands (bootstrap, check, users:export, events:catch-up/reconcile),
       webhook route → Laravel events, Laravel hasher → algorithm id. Tests with Testbench.
 - [ ] `apacheborys/yii3-keycloak-bridge`: DI config, `yiisoft/auth` authentication method
       (PSR-15), console commands, PSR-14 events.
 - [ ] Generic PSR-15 middleware (in core) for Mezzio/Slim.
-- [ ] Stand: `laravel` (and later `yii3`) service with the same flow suite.
+- [ ] Stand: `laravel` (TASK-073, and later `yii3`) service with the same flow suite.
 
 ---
 
@@ -846,6 +847,34 @@ Still open for the owner, unchanged:
   ships in bundle 0.5.2.
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
+
+### 2026-12-28 — ADR 0016 accepted; repositories created; TDD-005 proposed
+
+- The owner merged #71, accepted ADR 0016 (option A), and approved the three repositories with the same policies.
+- Created, public, each with one baseline commit:
+  - repositories: `apacheborys/keycloak-bridge-core`, `laravel-keycloak-bridge`, `yii3-keycloak-bridge`;
+  - files: MIT licence, security policy, code of conduct, contributing, issue and PR templates, code owners;
+  - no workflow, so no Actions run.
+- Settings, checked against `keycloak-event-delivery` (identical):
+  - rulesets `main` and `tags`;
+  - private vulnerability reporting, secret scanning with push protection, Dependabot alerts without automatic
+    PRs;
+  - only GitHub-owned actions and `shivammathur/setup-php` allowed, a read-only workflow token, approval for
+    every external contributor's workflows;
+  - no wiki, branches deleted after merge.
+- [TDD-005](architecture/tdd/TDD-005-bridge-core-and-laravel.md) Proposed:
+  - what moves into the core, class by class;
+  - the property reader for Eloquent, and `fromArray()` with the Config tree's defaults;
+  - the bundle 0.7.0 with aliases, its configuration unchanged;
+  - the Laravel bridge: config, the `keycloak` guard with the bundle's reasons and statuses, the trait,
+    commands, events, the PSR-16 adapter;
+  - the stand's `laravel` service;
+  - rollout TASK-070 to TASK-073.
+
+  Four questions for the owner (§9): PSR-16 in the client, Laravel 13 only, the default guard user, the PSR-15
+  middleware.
+- Five-role review in TDD-005 §10.
+- Next: the owner reviews TDD-005; then TASK-070 (the core).
 
 ### 2026-12-28 — M7 opened; TASK-069: Laravel spike
 
