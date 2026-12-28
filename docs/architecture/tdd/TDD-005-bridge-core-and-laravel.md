@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Proposed 2026-12-28, waits for the owner |
+| Status | Accepted 2026-12-28 by the owner, with the recommendations of §9 |
 | Epic | [EPIC-009](../../backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Decision | [ADR 0016](../adr/0016-shared-bridge-core-for-framework-adapters.md) (accepted by the owner 2026-12-28, option A) |
 | Evidence | [TASK-069](../../backlog/tasks/TASK-069-laravel-spike.md) (Laravel spike) |
@@ -106,10 +106,10 @@ run locally (`make test REPO=<name>`).
 | `SigningKeys\SigningKeyRefresher` | `Service\SigningKeyRefresher` | none |
 | `Jwt\JwtRequestAuthenticator` | the logic of `KeycloakJwtAuthenticator` | `authenticate(?string $authorizationHeader): AcceptedToken`. It throws `JwtAuthenticationFailure` |
 | `Jwt\AcceptedToken` | new | identifier (callsign stripped), `sub`, roles as the token carries them, the raw token, the parsed `JsonWebToken` |
-| `Jwt\JwtAuthenticationFailure`, `Jwt\FailureReason` | the reasons of `KeycloakJwtAuthenticationException` | an enum with the same 11 reason codes. `statusCode(bool $exposeInfrastructureFailure): int` gives the same 401, 403, 429, 502 or 503 |
+| `Jwt\JwtAuthenticationFailure`, `Jwt\FailureReason` | the reasons of `KeycloakJwtAuthenticationException` | an enum with the 10 reason codes the bundle emits (its deprecated `signature_validation_failed` is not carried over). `statusCode(bool $exposeInfrastructureFailure): int` gives the same 401, 403, 429, 502 or 503 |
 | `Events\KeycloakEventHandler` | `Event\KeycloakEventHandler` | dispatches through an `EventSinkInterface` |
 | `Events\EventSinkInterface`, `Events\Psr14EventSink` | new | `dispatch(object $event): void`. The bundle adds a `MessengerEventSink` |
-| `Events\WebhookRequestHandler` | the logic of `KeycloakEventWebhookController` | `handle(?int $contentLength, string $body, ?string $signature, ?string $eventId): WebhookOutcome`. It returns a status code and a JSON-ready body, the same as today's |
+| `Events\WebhookRequestHandler` | the logic of `KeycloakEventWebhookController` | `handle(?string $contentLength, Closure $readBody, ?string $signature, ?string $eventId): WebhookOutcome`. The body is read through the closure, so a declared length over the bound is refused before reading, as today. It returns a status code and a JSON-ready body, the same as today's |
 | `Events\EventsCatchUp`, `Events\EventsReconciler` | the loops of the two commands | They return a result: counts, the cursor and messages. Commands print it |
 | `Events\{EventHandling, KeycloakUserMissing, KeycloakUserReconciled, CatchUpCursorStoreInterface, CacheCatchUpCursorStore, LocalUserIteratorInterface}` | `Event\…` | none |
 
@@ -337,18 +337,18 @@ return [
 | A cache that is not shared (`array`, `file` on several hosts) breaks signing-key reuse and deduplication | `keycloak:check` warns; the README says which stores fit |
 | Laravel's release pace (a major a year) | Lanes for each supported major; one major supported at the start (§9 Q2) |
 
-## 9. Open questions (for the owner)
+## 9. Decisions (the owner, 2026-12-28: the recommendations below)
 
 1. **PSR-16 in the client.** For now the Laravel bridge uses `symfony/cache`'s `Psr16Adapter` (§4.5.6). Should a
-   later client minor accept a PSR-16 cache directly, so the bridge can drop that dependency? Recommendation: yes,
-   after the Laravel bridge 0.1.0, as a separate task.
-2. **Laravel versions.** Recommendation: Laravel 13 only. Laravel 12 receives security fixes only, until about
+   later client minor accept a PSR-16 cache directly, so the bridge can drop that dependency? **Decided:** yes,
+   after the Laravel bridge 0.1.0, as a separate task (roadmap hardening backlog).
+2. **Laravel versions.** **Decided:** Laravel 13 only. Laravel 12 receives security fixes only, until about
    February 2027. Laravel 14 gets a lane when it is released.
-3. **The default guard user.** Recommendation: `token`, as in the bundle. The alternative is `provider`, which is
+3. **The default guard user.** **Decided:** `token`, as in the bundle. The alternative is `provider`, which is
    closer to how Laravel apps usually work.
 4. **The generic PSR-15 middleware.** With `JwtRequestAuthenticator` and `WebhookRequestHandler` in the core, it
-   is a small package (psr/http-server-middleware). Recommendation: after the Laravel bridge, in its own package,
-   and only on demand.
+   is a small package (psr/http-server-middleware). **Decided:** after the Laravel bridge, in its own package, and
+   only on demand.
 
 ## 10. Review (five roles, 2026-12-28)
 

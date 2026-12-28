@@ -246,12 +246,14 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
       user-entity mapping config, bootstrapper, JWT request authentication, webhook handling
       (TASK-070). The "migration runner" is dropped: the bundle has none, and password export stays
       per framework (TDD-005 §3). Symfony bundle 0.7.0 then depends on core (TASK-071).
+      2026-12-28: the core is built and in review (keycloak-bridge-core #1); release 0.1.0 waits for the owner.
 - [ ] `apacheborys/laravel-keycloak-bridge` (TASK-072): ServiceProvider, publishable `config/keycloak.php`,
       `keycloak` auth guard, Artisan commands (bootstrap, check, users:export, events:catch-up/reconcile),
       webhook route → Laravel events, Laravel hasher → algorithm id. Tests with Testbench.
 - [ ] `apacheborys/yii3-keycloak-bridge`: DI config, `yiisoft/auth` authentication method
       (PSR-15), console commands, PSR-14 events.
-- [ ] Generic PSR-15 middleware (in core) for Mezzio/Slim.
+- [ ] Generic PSR-15 middleware for Mezzio/Slim: in its own package, after the Laravel bridge, on demand
+      (TDD-005 §9 Q4, owner 2026-12-28).
 - [ ] Stand: `laravel` (TASK-073, and later `yii3`) service with the same flow suite.
 
 ---
@@ -847,6 +849,27 @@ Still open for the owner, unchanged:
   ships in bundle 0.5.2.
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
+
+### 2026-12-28 — TDD-005 accepted; TASK-070: the bridge core
+
+- The owner merged #72 and accepted TDD-005 with the recommendations of §9:
+  - the client gets PSR-16 support later, after the Laravel bridge 0.1.0;
+  - Laravel 13 only;
+  - `token` is the guard's default user;
+  - the PSR-15 middleware comes on demand.
+
+  The two later items are in the hardening backlog.
+- [TASK-070](backlog/tasks/TASK-070-bridge-core.md): keycloak-bridge-core PR #1.
+  - What it holds:
+    - the bundle's plain-PHP classes and their tests;
+    - the property reader and `fromArray()` (the spike's two blockers);
+    - the JWT authenticator, the webhook handler, catch-up and reconcile without Symfony types;
+    - the bundle's quality baseline.
+  - Local CI green on PHP 8.4, 8.5 and 8.6: 179 tests, line coverage 98.3% (floor 97), MSI 94% on all of `src`
+    (floor 94).
+  - TDD-005 §4.2 corrected as built: 10 reason codes, not 11 (the bundle's deprecated one is not carried over),
+    and `WebhookRequestHandler` reads the body through a closure.
+- Next: the owner reviews the core PR; then the release of 0.1.0, and TASK-071 (the bundle on the core).
 
 ### 2026-12-28 — ADR 0016 accepted; repositories created; TDD-005 proposed
 
@@ -1465,3 +1488,5 @@ checked before any work, buffers cleared, and hashing refused (verify-only).
   - stand: if `JWT policy demo` fails again, keep the output and fix it (TASK-030: 24/24, not reproduced);
   - stand: make PHP 8.6 the default when a stable Xdebug supports it (TASK-030: 3.6.0alpha1 only on
     2026-12-25).
+- [ ] Client accepts a PSR-16 cache for signing keys and the realm list, so the Laravel bridge can drop
+      `symfony/cache` (TDD-005 §9 Q1, decided by the owner 2026-12-28: after the Laravel bridge 0.1.0).
