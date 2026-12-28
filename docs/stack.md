@@ -1,16 +1,17 @@
 # The stack: what works together, and the rules operators keep
 
-The project is three libraries and this demo stand. This page says which versions work together, and which rules a
+The project is two PHP libraries, two Keycloak extensions and this demo stand. This page says which versions work together, and which rules a
 service must follow by itself, because the libraries do not enforce them yet (EPIC-007 item 10). Safeguards in code
 come later, one at a time, as the owner decided on 2026-12-25.
 
 ## Repositories
 
-| Repository | What it is | Latest release (2026-12-26) |
+| Repository | What it is | Latest release (2026-12-28) |
 |---|---|---|
-| [keycloak-php-client](https://github.com/apacheborys/keycloak-php-client) | PHP client for the Keycloak Admin API and OIDC: users, roles, user profile, JWT verification, password-hash import | 0.6.0 |
-| [symfony-keycloak-bundle](https://github.com/apacheborys/symfony-keycloak-bundle) | Symfony bundle: service wiring, JWT authenticator, password-hash export | 0.5.3 |
+| [keycloak-php-client](https://github.com/apacheborys/keycloak-php-client) | PHP client for the Keycloak Admin API and OIDC: users, roles, user profile, JWT verification, password-hash import, webhook signature verifier, event parser, stored-event feed | 0.8.0 |
+| [symfony-keycloak-bundle](https://github.com/apacheborys/symfony-keycloak-bundle) | Symfony bundle: service wiring, JWT authenticator, password-hash export, Keycloak events route, catch-up and reconcile commands | 0.6.0 |
 | [keycloak-legacy-password-hash-provider-extension](https://github.com/apacheborys/keycloak-legacy-password-hash-provider-extension) | Keycloak extension: verifies imported PHP and Symfony hashes on first login, then Keycloak re-hashes | v0.1.0 |
+| [keycloak-event-delivery](https://github.com/apacheborys/keycloak-event-delivery) | Keycloak extension: user and admin events about users go to an outbox and are sent in the background, over `http` (signed webhook), AWS SQS or GCP Pub/Sub; settings per realm in the admin console | v0.1.0 (core, aws-sqs and gcp-pubsub jars) |
 | keycloak-cluster (this repository) | Demo stand: two Keycloak nodes, Postgres, Nginx, Symfony 7.4 and 8 apps; the docs of record | — |
 
 None of them is on Packagist yet. Install them from GitHub as each README shows.
@@ -21,13 +22,16 @@ None of them is on Packagist yet. Install them from GitHub as each README shows.
 |---|---|---|
 | PHP (client, bundle) | 8.4 or newer | 8.4, 8.5, 8.6 in local CI |
 | Symfony (bundle) | 7.4 and 8 | 7.4 and 8.2 in local CI; Symfony 7.4 and 8 apps on the stand |
-| Keycloak (extension) | 26.0 to 26.8 | builds and tests against 26.0.5 and 26.8.4; login checks on the stand with 26.8.4 |
+| Keycloak (legacy-hash extension) | 26.0 to 26.8 | builds and tests against 26.0.5 and 26.8.4; login checks on the stand with 26.8.4 |
 | Keycloak (client, bundle) | 26.x | end-to-end tests and the stand on 26.8.4 only. Older 26.x releases are expected to work but are not tested |
-| Java (extension) | built for Java 17; runs in Keycloak's own JVM | JDK 17 build |
+| Keycloak (event-delivery extension) | 26.0 to 26.8 | builds and tests against 26.0.5 and 26.8.4; the stand's event checks on 26.8.4 |
+| Catch-up through Keycloak's stored events (client feed, bundle `catch-up`) | 26.8 | 26.8.4. 26.0.5 lacks the API it needs; there only the full reconcile closes gaps (ADR 0015) |
+| Java (extensions) | built for Java 17; run in Keycloak's own JVM | JDK 17 build |
 | Keycloak FIPS distribution | **not supported** | — |
 
-Bundle 0.5.3 works with client 0.5.2 and 0.6. Client 0.5.2 or newer is needed for tokens with `acr` "0"
-(SSO-cookie sessions); 0.6.0 also accepts tokens without role claims. The stand runs client 0.6.0 and bundle 0.5.3.
+Bundle 0.6.0 needs client 0.8 (the event parser and feed). Client 0.5.2 or newer is needed for tokens with `acr`
+"0" (SSO-cookie sessions); 0.6.0 also accepts tokens without role claims, and 0.7.0 accepts only access tokens. The
+stand runs client 0.8.0, bundle 0.6.0, the legacy-hash extension 0.1.0 and keycloak-event-delivery 0.1.0.
 
 ## Rules the services follow by themselves
 
@@ -66,13 +70,29 @@ Until the libraries handle this (EPIC-006, coexistence rule), keep the window sh
 
 ### 5. Stay inside the tested Keycloak range
 
-Run Keycloak 26.0 to 26.8 for the extension, and 26.8 for the client and the bundle, the version their end-to-end
-tests use. Before upgrading Keycloak, run the extension's `./mvnw verify -Dkeycloak.version=<new>` and the stand's
+Run Keycloak 26.0 to 26.8 for the extensions, and 26.8 for the client and the bundle, the version their end-to-end
+tests use. Inside that range, run the latest patch: Keycloak up to 26.5.2 is affected by published Keycloak
+advisories. The extensions build against 26.0.5 only to prove they still work there. That build baseline is what
+the repositories' Dependabot alerts point at; the jars do not contain Keycloak. Before upgrading Keycloak, run the extension's `./mvnw verify -Dkeycloak.version=<new>` and the stand's
 `make demo` with `KEYCLOAK_VERSION=<new>`.
+
+### 6. Event handlers accept repeats and any order
+
+keycloak-event-delivery sends each event at least once, and 0.1.0 does not keep a user's events in order. A
+retried event is overtaken by the user's next one, and two Keycloak nodes may send a user's events at the same
+time, on a FIFO queue or with Pub/Sub ordering too.
+- The bundle drops a repeated event id for `dedupe_ttl` seconds. Two copies that arrive together may both be
+  dispatched, so handlers must also be idempotent.
+- An event says that a user changed, not to what: payloads carry ids and changed field names, no values. Read the
+  user from Keycloak in the handler, and treat "not found" as deleted, as the stand app does
+  (`UserCopySynchronizer`). Then repeats and order do no harm.
+- Run `keycloak:events:reconcile` now and then: it closes any gap the events left.
+- An admin change of a user costs about 1 ms more with delivery on (the outbox row, ADR 0013). Logins record no
+  event and cost nothing.
 
 ## Where the decisions live
 
 - Plan and review log: [roadmap](roadmap.md).
 - Decisions and designs: [architecture](architecture/README.md). Offline verification and the key cache are in
-  ADR 0008. The legacy-hash provider is in ADR 0011 and TDD-003. Webhooks through an outbox are in ADR 0012.
+  ADR 0008. The legacy-hash provider is in ADR 0011 and TDD-003. Webhooks through an outbox are in ADR 0012 to ADR 0015 and TDD-004.
 - Delivery: [backlog](backlog/README.md).

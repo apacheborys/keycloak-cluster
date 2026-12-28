@@ -209,7 +209,7 @@ the items below the original list.
 
 ## Step 4 — Keycloak events → PHP sync
 
-M6, in progress: [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md). [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md)
+M6, closed by the owner 2026-12-28: [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md). [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md)
 (Accepted; rule 1 amended by ADR 0013, accepted 2026-12-26) replaces the "async bounded executor" below with a transactional outbox, at the owner's request
 (2026-12-25): a dead endpoint must never slow down Keycloak. The plan below stays as history until the TDD is
 written.
@@ -444,7 +444,7 @@ Milestones (target versions; flashlight: names and order only, no dates):
 | M3 ✓ | Step 2: stand hardening, local CI (Packagist deferred by the owner); EPIC-004, closed 2026-12-25 | stand; client 0.4.0, bundle 0.4.x (Keycloak 26.8, Symfony 8) |
 | M4 ✓ | Step 3a: new hash provider; EPIC-005, closed 2026-12-25 | extension 0.1.0, client 0.5.0, bundle 0.5.0 |
 | M5 ✓ | Quality baseline across all repositories (EPIC-007, closed 2026-12-26) | client 0.5.1, 0.5.2, 0.6.0; bundle 0.5.3 |
-| M6 | Step 4: webhooks through a transactional outbox (EPIC-008, ADR 0012) | new extension 0.1, client/bundle minor |
+| M6 ✓ | Step 4: webhooks through a transactional outbox (EPIC-008, closed 2026-12-28) | keycloak-event-delivery 0.1.0; client 0.7.0, 0.8.0; bundle 0.5.4, 0.6.0 |
 | M7 | Step 5: Laravel and Yii3 bridges (EPIC-009) | Laravel/Yii3 packages 0.1, core 0.1 if extracted |
 | later | Step 3b: bulk migration and cut-over safeguards (EPIC-006) | bundle minor |
 
@@ -846,6 +846,46 @@ Still open for the owner, unchanged:
   ships in bundle 0.5.2.
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
+
+### 2026-12-28 — Five-role audit of the whole codebase after M6
+
+The owner closed EPIC-008 and M6, and started the audit the milestone rule asks for.
+- Read: the extension's settings, outbox store and dispatcher; the client's signature verifier; the bundle's
+  webhook route and handler; the stand app's listener; the stack page.
+- Checked on the stand (Keycloak 26.8.4, the released 0.1.0 jars), in throwaway realms that were removed
+  afterwards:
+  - the Admin API masks the webhook secret (`**********`);
+  - the order of two updates of one user (B1);
+  - a password changed by the user in Keycloak's own form.
+- `composer audit` for both stand apps and the bundle; the Dependabot alerts of every repository; the pinned
+  actions.
+
+| # | Role | Finding | Action |
+|---|------|---------|--------|
+| B1 | Builder | **A user's events can arrive out of order, on every transport.** The dispatcher claims due rows by `next_attempt_at` and never holds a user's later rows while an earlier one waits. A retried event is overtaken by the next one, and two nodes can send a user's two events at once. The README says "order holds" on a FIFO queue, and TDD-004 §1 says order is kept per user where the target supports it. Reproduced on the stand twice out of twice (`http`: the first update got a 503, the second was delivered before its retry). The stand app is not affected: it reads the user from Keycloak on every event. A consumer that trusts FIFO order is affected, and the bundle's events doc says nothing about order | Docs corrected here: no order across retries or nodes; handlers must not depend on order (stack rule 6). Backlog: the same paragraph in the bundle's `keycloak-events.md` and the extension README, with their next PRs. Proposed for the owner: a task that holds a user's later rows while an earlier row of that user is pending or leased, with the cost spelled out (one stuck event holds that user's later events until it goes dead). TDD-004 amendment first |
+| B2 | Maintainer | The supported Keycloak floor, 26.0.5, is in the range of two published Keycloak advisories (fixed after 26.5.2). The Dependabot alerts on keycloak-event-delivery (#1, #2) and on the legacy-hash extension (#1, #2) are about that build baseline. The jars do not contain Keycloak, and osv-scanner finds nothing in them | Stack rule 5 now says to run the latest 26.x patch. Dismissing the alerts as "not used in the shipped jar" is the owner's call |
+| B3 | Maintainer | Dependabot alert #3 on keycloak-event-delivery, Micrometer 1.13.5: the provided Keycloak 26.0 copy, not shipped | Same as B2 |
+| B4 | Grower | `docs/stack.md` was stale. It listed client 0.6.0 and bundle 0.5.3, left out keycloak-event-delivery, and had no rule for event consumers | Fixed here: repositories and versions, compatibility rows for event delivery and the catch-up, rule 6 (at least once, no order, deduplicate, read the user from Keycloak) |
+| B5 | Maintainer | Pinned actions: `shivammathur/setup-php` (client, bundle) is one commit behind its `v2` tag. `actions/checkout` and `actions/setup-java` are current for `v4`, but v7 and v6 exist | Backlog: refresh setup-php with the next library PR (every push starts a workflow). Major bumps are the owner's call |
+| B6 | Builder | The bundle's deduplication is check, then dispatch, then save. Two copies of one event that arrive together are both dispatched | Accepted: delivery is at least once, and handlers are idempotent (rule 6). No code change |
+| B7 | Prototyper | ADR 0007 option C (the authenticator checks `sub` against the stored Keycloak id) was to be decided "together with step 4". Step 4 is closed and it is still open. Bulk migration (EPIC-006) and the Laravel and Yii3 bridges (M7) remain unproven | ADR 0007 C: owner decision. The rest is unchanged |
+
+Closed by the audit:
+- The live `UPDATE_CREDENTIAL` check from TASK-058. A user changed their own password in Keycloak's form, and the
+  stand receiver got `user.password_changed` (26.8.4).
+
+Unchanged:
+- The cursor-pool warning, and A2, A3, A4 and A6, stay in the hardening backlog.
+- No dead code was found. The extension's guards hold: the secret is masked, the policy is checked against the
+  connected address, the payloads carry no personal data, and the outbox write has a timeout.
+
+### 2026-12-28 — M6 closed
+
+- The owner merged stand #68 and closed EPIC-008 and M6.
+- Released in M6:
+  - keycloak-event-delivery 0.1.0;
+  - client 0.7.0 and 0.8.0;
+  - bundle 0.5.4 and 0.6.0.
 
 ### 2026-12-28 — EPIC-008 acceptance check
 
@@ -1286,10 +1326,18 @@ checked before any work, buffers cleared, and hashing refused (verify-only).
       ADR 0008 (Accepted 2026-12-24), TDD-002.
 - [x] Support policy for maintenance branches. Owner decision, 2026-12-24: the libraries have no users yet, so
       `0.1` is not maintained and fixes are not backported. Revisit when the first consumer appears.
+- [ ] Audit B1 (post-M6): keep a user's events in order. The dispatcher holds a user's later rows while an
+      earlier row of that user is pending or leased. Needs a TDD-004 amendment, then the owner's go. Until then,
+      stack rule 6 says handlers must not depend on order. The bundle's `keycloak-events.md` and the extension
+      README (which says "order holds" on a FIFO queue) get the same correction with their next PRs.
+- [ ] Audit B2/B3: dismiss the Dependabot alerts on the provided Keycloak and Micrometer (owner's call).
+- [ ] Audit B5: refresh the `shivammathur/setup-php` pin in the client and the bundle with their next PR. The
+      checkout v7 and setup-java v6 majors are the owner's call.
 - [ ] Bundle events (TASK-062): warn at container build when `events.catch_up` keeps its cursor in `cache.app` or
       another pool cleared on deploy.
 - [ ] ADR 0007 option C: the authenticator cross-checks `sub` with the persisted Keycloak id, as
-      defense in depth. Decide together with step 4, where local copies carry `keycloakId`.
+      defense in depth. Decide together with step 4, where local copies carry `keycloakId`. Step 4 closed
+      2026-12-28 without the decision (audit B7): open for the owner.
 - [ ] Bundle: support Symfony 8 (TASK-029 finding). Taken up by the owner on 2026-12-25 as TASK-032 (ADR 0010):
       bundle on `^7.4 || ^8.0`, CI on both lines, and a Symfony 8 app on the stand.
 - [ ] Decision: should non-identifier mapped attributes (for example a first name) stay user-editable?

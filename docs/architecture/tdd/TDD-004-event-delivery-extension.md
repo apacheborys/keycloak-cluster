@@ -33,6 +33,9 @@ Goals:
 Non-goals:
 - Exactly-once delivery. Consumers deduplicate by event id.
 - Global ordering. Order is kept per user where the target supports it (SQS FIFO group, Pub/Sub ordering key).
+  Amended 2026-12-28 (post-M6 audit B1): in 0.1.0 that holds only within one send. A retried event is overtaken
+  by the user's next one, and two nodes may send a user's events at once. Consumers must not depend on order
+  (stack rule 6). Keeping order is a hardening backlog item.
 - Login, logout and token events. They are high-volume and of no use for keeping user copies.
 - Full representations or field values in payloads. Ids and changed field names only (ADR 0012).
 - Laravel and Yii3 receivers (EPIC-009).
