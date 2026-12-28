@@ -847,6 +847,19 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-28 — EPIC-008 acceptance check
+
+- The owner merged stand #67 (TASK-067).
+- [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md) checked against its five criteria on the released
+  0.1.0 jars. All five are met: latency, restart, one sender, payloads and the bound. The evidence is in the epic.
+- Found:
+  - an admin user change costs about 1 ms more with delivery on. That is the outbox row in its own transaction,
+    and logins are not affected;
+  - the latency fitness check was flaky, because the modes ran one after another and machine drift landed on the
+    last one. The modes now take turns over four rounds, with pooled samples: five runs out of five pass.
+  - the bound check now requires the drop to be logged at ERROR.
+- TDD-004 §6 note amended. Next: the owner decides on closing EPIC-008 and M6, then the post-M6 audit.
+
 ### 2026-12-27 — keycloak-event-delivery 0.1.0; TASK-067: the stand on the released jars
 
 - The owner merged keycloak-event-delivery #7 and stand #66 (TASK-065).
