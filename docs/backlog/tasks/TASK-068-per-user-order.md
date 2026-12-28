@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review 2026-12-28 — keycloak-event-delivery #9 and stand PR; the stand PR waits for release 0.2.0 (test 9b fails on 0.1.0) |
+| Status | Done 2026-12-28 — keycloak-event-delivery #9 merged, released in 0.2.0 (release PR #10); stand #70 pins 0.2.0 |
 | Epic | [EPIC-008](../epics/EPIC-008-keycloak-event-webhooks.md) (closed; this is the audit's follow-up) |
 | Design | [TDD-004](../../architecture/tdd/TDD-004-event-delivery-extension.md) §1, §4.2, §4.3 and §4.4 (amended) |
 | Repos | `keycloak-event-delivery`, `keycloak-cluster` |
@@ -31,7 +31,7 @@ reproduced on the stand two times out of two.
   - `evd-outbox-2`: an index on (`REALM_ID`, `USER_ID`, `CREATED_AT`).
   - `evd-outbox-3`: an index on (`STATUS`, `CREATED_AT`).
   - These are two changeSets, not one, because the stand database had already applied the first.
-- **Version** 0.2.0-SNAPSHOT. CHANGELOG: Fixed and Changed. README: Delivery → *Order per user*, and the HTTP and
+- **Version** 0.2.0, released 2026-12-28 with the owner's approval; the stand pins it with checksums. CHANGELOG: Fixed and Changed. README: Delivery → *Order per user*, and the HTTP and
   SQS sections.
 - **Stand:**
   - `make events-e2e` test 9b: ten updates of one user, alternating between the two nodes, the first four

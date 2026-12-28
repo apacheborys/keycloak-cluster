@@ -857,7 +857,9 @@ Still open for the owner, unchanged:
   - `make events-e2e` test 9b.
 - The new test fails on 0.1.0 (2 of 2) and passes on the fix, on 26.8.4 and on a fresh 26.0.5.
 - TDD-004 §1, §4.2 and §4.3 amended; stack rule 6 updated.
-- Next: the owner's review, then release 0.2.0 (owner's approval).
+- The owner merged #9 and approved the release: keycloak-event-delivery 0.2.0 (release PR #10, tag `v0.2.0`,
+  three jars with `.sha256`, two clean builds identical). This PR pins it; `make events-e2e` 10/10 and
+  `make events-flow` 5/5 on the released jars.
 
 ### 2026-12-28 — Five-role audit of the whole codebase after M6
 
@@ -1339,7 +1341,7 @@ checked before any work, buffers cleared, and hashing refused (verify-only).
 - [x] Support policy for maintenance branches. Owner decision, 2026-12-24: the libraries have no users yet, so
       `0.1` is not maintained and fixes are not backported. Revisit when the first consumer appears.
 - [ ] Audit B1 (post-M6): keep a user's events in order. The owner gave the go on 2026-12-28:
-      [TASK-068](backlog/tasks/TASK-068-per-user-order.md) is in review, with the extension README corrected.
+      [TASK-068](backlog/tasks/TASK-068-per-user-order.md) done, released in keycloak-event-delivery 0.2.0.
       Still open: the bundle's `keycloak-events.md` gets an "Order" paragraph with its next PR; a gauge of
       held users (deferred in TASK-068).
 - [ ] Audit B2/B3: dismiss the Dependabot alerts on the provided Keycloak and Micrometer (owner's call).

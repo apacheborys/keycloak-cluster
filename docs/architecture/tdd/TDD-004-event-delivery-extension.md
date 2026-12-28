@@ -35,7 +35,7 @@ Non-goals:
 - Global ordering. Order is kept per user where the target supports it (SQS FIFO group, Pub/Sub ordering key).
   Amended 2026-12-28 (post-M6 audit B1): in 0.1.0 that held only within one send. A retried event was overtaken
   by the user's next one, and two nodes could send a user's events at once. TASK-068 fixes it in the dispatcher
-  (§4.3, order per user) and in the FIFO chunking of `aws-sqs` (§4.4), for the next release.
+  (§4.3, order per user) and in the FIFO chunking of `aws-sqs` (§4.4), released in 0.2.0.
 - Login, logout and token events. They are high-volume and of no use for keeping user copies.
 - Full representations or field values in payloads. Ids and changed field names only (ADR 0012).
 - Laravel and Yii3 receivers (EPIC-009).
@@ -383,7 +383,7 @@ Amended in TASK-061 (2026-12-27): namespaces, the verifier's clock and secrets, 
 ### 4.10 Stand
 
 - **Extension jars.** `make events-extension` downloads them, pinned with checksums like the legacy-hash jar
-  (release 0.1.0 since TASK-067); `make events-extension-local` builds them from `EVENTS_SRC` for unreleased
+  (release 0.1.0 since TASK-067, 0.2.0 since TASK-068); `make events-extension-local` builds them from `EVENTS_SRC` for unreleased
   changes.
 - **Events overlay** (changed in TASK-060 from a compose profile, because the Keycloak nodes need extra options).
   `docker-compose.events.yml`, layered by `make events-up`, adds:

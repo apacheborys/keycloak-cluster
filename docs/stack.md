@@ -11,7 +11,7 @@ come later, one at a time, as the owner decided on 2026-12-25.
 | [keycloak-php-client](https://github.com/apacheborys/keycloak-php-client) | PHP client for the Keycloak Admin API and OIDC: users, roles, user profile, JWT verification, password-hash import, webhook signature verifier, event parser, stored-event feed | 0.8.0 |
 | [symfony-keycloak-bundle](https://github.com/apacheborys/symfony-keycloak-bundle) | Symfony bundle: service wiring, JWT authenticator, password-hash export, Keycloak events route, catch-up and reconcile commands | 0.6.0 |
 | [keycloak-legacy-password-hash-provider-extension](https://github.com/apacheborys/keycloak-legacy-password-hash-provider-extension) | Keycloak extension: verifies imported PHP and Symfony hashes on first login, then Keycloak re-hashes | v0.1.0 |
-| [keycloak-event-delivery](https://github.com/apacheborys/keycloak-event-delivery) | Keycloak extension: user and admin events about users go to an outbox and are sent in the background, over `http` (signed webhook), AWS SQS or GCP Pub/Sub; settings per realm in the admin console | v0.1.0 (core, aws-sqs and gcp-pubsub jars) |
+| [keycloak-event-delivery](https://github.com/apacheborys/keycloak-event-delivery) | Keycloak extension: user and admin events about users go to an outbox and are sent in the background, over `http` (signed webhook), AWS SQS or GCP Pub/Sub; settings per realm in the admin console | v0.2.0 (core, aws-sqs and gcp-pubsub jars) |
 | keycloak-cluster (this repository) | Demo stand: two Keycloak nodes, Postgres, Nginx, Symfony 7.4 and 8 apps; the docs of record | — |
 
 None of them is on Packagist yet. Install them from GitHub as each README shows.
@@ -31,7 +31,7 @@ None of them is on Packagist yet. Install them from GitHub as each README shows.
 
 Bundle 0.6.0 needs client 0.8 (the event parser and feed). Client 0.5.2 or newer is needed for tokens with `acr`
 "0" (SSO-cookie sessions); 0.6.0 also accepts tokens without role claims, and 0.7.0 accepts only access tokens. The
-stand runs client 0.8.0, bundle 0.6.0, the legacy-hash extension 0.1.0 and keycloak-event-delivery 0.1.0.
+stand runs client 0.8.0, bundle 0.6.0, the legacy-hash extension 0.1.0 and keycloak-event-delivery 0.2.0.
 
 ## Rules the services follow by themselves
 
@@ -78,11 +78,10 @@ the repositories' Dependabot alerts point at; the jars do not contain Keycloak. 
 
 ### 6. Event handlers accept repeats and any order
 
-keycloak-event-delivery sends each event at least once. 0.1.0 does not keep a user's events in order: a retried
-event is overtaken by the user's next one, and two Keycloak nodes may send a user's events at the same time, on a
-FIFO queue or with Pub/Sub ordering too. The fix (TASK-068) is on `main` for the next release. Even then, order
-holds only on the webhook, a FIFO queue and Pub/Sub with ordering, and a dead event lets the user's next ones
-pass. So write handlers that do not depend on order.
+keycloak-event-delivery sends each event at least once. Since 0.2.0 it keeps each user's events in the order
+they were recorded (0.1.0 did not: a retried event was overtaken by the user's next one). That order holds only
+on the webhook, a FIFO queue and Pub/Sub with ordering. A dead event lets the user's next ones pass. Events of
+one user in the same millisecond have no order. So write handlers that do not depend on order.
 - The bundle drops a repeated event id for `dedupe_ttl` seconds. Two copies that arrive together may both be
   dispatched, so handlers must also be idempotent.
 - An event says that a user changed, not to what: payloads carry ids and changed field names, no values. Read the
