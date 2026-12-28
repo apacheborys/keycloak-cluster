@@ -2,7 +2,8 @@
 
 ## Status
 
-Proposed (2026-12-28, after the TASK-069 spike). Waits for the owner.
+Accepted by the owner on 2026-12-28, option A (proposed the same day, after the TASK-069 spike). The design is
+[TDD-005](../tdd/TDD-005-bridge-core-and-laravel.md).
 
 ## Context
 
@@ -30,7 +31,7 @@ Proposed (2026-12-28, after the TASK-069 spike). Waits for the owner.
   - password export is a few framework-specific lines (`PasswordDto::fromPhpHash()`), so there is nothing to
     share.
 
-## Decision (proposed)
+## Decision
 
 1. **A new package, `apacheborys/keycloak-bridge-core`**, PHP 8.4, with no framework dependency (PSR interfaces
    only). It holds:
@@ -59,7 +60,8 @@ Proposed (2026-12-28, after the TASK-069 spike). Waits for the owner.
    PSR-16 directly is decided in the Laravel TDD.
 4. **`apacheborys/yii3-keycloak-bridge`** follows on the same core.
 5. Each new repository gets the policies, licence and quality baseline of the others (EPIC-007), and local CI
-   lanes. Creating the repositories needs the owner's approval.
+   lanes. The owner approved them on 2026-12-28. They were created that day, with a baseline commit
+   and the same settings as `keycloak-event-delivery`.
 
 ## Options considered
 
