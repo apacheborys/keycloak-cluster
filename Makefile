@@ -20,10 +20,10 @@ EXTENSION_URL = https://github.com/apacheborys/keycloak-legacy-password-hash-pro
 EXTENSION_JAR = extensions/keycloak-legacy-hash.jar
 # Event delivery extension (TDD-004): the pinned release, each jar checked against a checksum kept here.
 # `make events-extension-local` builds EVENTS_SRC instead, for unreleased changes.
-EVENTS_VERSION ?= 0.1.0
-EVENTS_SHA256 ?= 8dd6a568e8e1d4c522f9fcfc9a1bf2795df993c1eb778081f339dad34fec1d8f
-EVENTS_SQS_SHA256 ?= 5fe084155c02f97bb97b14cc2121d43c9978ff3eef4aae24c9e2fad24d48f8dc
-EVENTS_PUBSUB_SHA256 ?= 7eafbe0fcfa844c8e5e0de56f7d90c11ea520b6c76edd42708ea985b38062b89
+EVENTS_VERSION ?= 0.2.0
+EVENTS_SHA256 ?= 6caf1d5f921687ba11e76e49e6da36c68f8e1c50cfaea8df9e1f8f5ee173b333
+EVENTS_SQS_SHA256 ?= 9f470026f4f034b7adb004742d29ebcbe043e5fa4c154391240009553d113e05
+EVENTS_PUBSUB_SHA256 ?= 7801d398375334eb3ada38b8009e65f2b9254d3a0c8e8401143809bae335d618
 EVENTS_URL = https://github.com/apacheborys/keycloak-event-delivery/releases/download/v$(EVENTS_VERSION)
 EVENTS_SRC ?= ../keycloak-event-delivery
 EVENTS_JAR = extensions/keycloak-event-delivery.jar

@@ -77,7 +77,7 @@
   **Server info → Provider info → password-hashing → Show more**. Each of its ids shows a version, `self-test: OK`
   and its limits.
 - **Event delivery** (TDD-004):
-  - `make events-extension` downloads the pinned release `EVENTS_VERSION` (0.1.0) into
+  - `make events-extension` downloads the pinned release `EVENTS_VERSION` (0.2.0) into
     `extensions/keycloak-event-delivery.jar`, `…-aws-sqs.jar` and `…-gcp-pubsub.jar`, and checks each jar against
     its checksum in the Makefile (`EVENTS_SHA256`, `EVENTS_SQS_SHA256`, `EVENTS_PUBSUB_SHA256`);
   - `make events-extension-local` builds the three jars from the checkout `EVENTS_SRC` (default

@@ -33,9 +33,9 @@ Goals:
 Non-goals:
 - Exactly-once delivery. Consumers deduplicate by event id.
 - Global ordering. Order is kept per user where the target supports it (SQS FIFO group, Pub/Sub ordering key).
-  Amended 2026-12-28 (post-M6 audit B1): in 0.1.0 that holds only within one send. A retried event is overtaken
-  by the user's next one, and two nodes may send a user's events at once. Consumers must not depend on order
-  (stack rule 6). Keeping order is a hardening backlog item.
+  Amended 2026-12-28 (post-M6 audit B1): in 0.1.0 that held only within one send. A retried event was overtaken
+  by the user's next one, and two nodes could send a user's events at once. TASK-068 fixes it in the dispatcher
+  (§4.3, order per user) and in the FIFO chunking of `aws-sqs` (§4.4), released in 0.2.0.
 - Login, logout and token events. They are high-volume and of no use for keeping user copies.
 - Full representations or field values in payloads. Ids and changed field names only (ADR 0012).
 - Laravel and Yii3 receivers (EPIC-009).
@@ -115,8 +115,10 @@ The cloud jars depend on `core` with `provided` scope. An operator copies `core`
 | `LAST_ERROR` | varchar(255) | short reason, never a response body |
 | `CREATED_AT` | bigint | |
 
-Index on (`STATUS`, `NEXT_ATTEMPT_AT`). Only the primary key constrains a row, so an insert cannot fail on our own
-data.
+Index on (`STATUS`, `NEXT_ATTEMPT_AT`). TASK-068 adds (`REALM_ID`, `USER_ID`, `CREATED_AT`) and (`STATUS`,
+`CREATED_AT`) in new changeSets `evd-outbox-2` and `evd-outbox-3`, for the order check and the oldest-first claim:
+with 100 000 pending rows the claim takes 0.4 ms, 48 ms without the second. Only the primary key constrains a row,
+so an insert cannot fail on our own data.
 
 ### 4.3 Dispatcher (background)
 
@@ -131,6 +133,12 @@ data.
     sent;
   - locked with `PESSIMISTIC_WRITE` and lock timeout -2, which Hibernate writes as `SKIP LOCKED` (JPQL through
     the `OutboxEntity` mapping, added in TASK-059);
+  - oldest first (`CREATED_AT`, then `ID`; TASK-068);
+  - **order per user** (TASK-068): a user's row is not claimed while an earlier `PENDING` row of that user is in
+    backoff or leased. After the select, rows behind an earlier pending row of their user that is not in the claim
+    are dropped from it: another node may have locked that row a moment ago, and `SKIP LOCKED` hid it. A `DEAD` row
+    holds nothing. Rows without a user and rows of one user in the same millisecond have no order. The cost: a
+    failing event holds its user's later events until it is delivered or dead; other users are not held;
   - then `LEASE_OWNER` = node and `LEASE_UNTIL` = now + `lease` (default 60 s) are set, and the transaction
     commits.
   - Two nodes never claim the same row. A node that dies leaves leases that expire, and the rows are claimed
@@ -202,7 +210,7 @@ certificate is checked against.
 | Transport | Sends | Delivered | Retry | Dead |
 |---|---|---|---|---|
 | `http` (core) | one POST per message, in order, JSON envelope; headers `X-Keycloak-Event-Id`, `X-Keycloak-Signature: t=<ts>,v1=<hex HMAC-SHA256(secret, ts + "." + body)>`; connect 2 s, request 5 s; redirects not followed; after a retry, the rest of the batch is not sent and is retried | 2xx | timeout, connection or TLS error, 408, 429, 5xx (`Retry-After` honoured); settings or address refused by policy at send time (changed in TASK-060, as for every transport since TASK-059) | any other status, 3xx included |
-| `aws-sqs` | `SendMessageBatch` (10 per call); body = envelope; attributes `eventId`, `type`, `realm`, `occurredAt`; FIFO queue (`.fifo`): `MessageGroupId` = user id (or realm), `MessageDeduplicationId` = event id. SDK retries off; connect 2 s, read 5 s, the call bounded by the deadline; on a FIFO queue, after a call with a retry the rest of the batch is retried unsent (TASK-064) | entry succeeded | throttling, 5xx, timeout, SQS not reached, `senderFault=false` entries, any other error (TASK-064: an unknown 4xx is retried, not dropped) | 403, `AccessDenied`, `NonExistentQueue` / `QueueDoesNotExist` (the JSON protocol's name), `senderFault=true` entries |
+| `aws-sqs` | `SendMessageBatch` (10 per call); body = envelope; attributes `eventId`, `type`, `realm`, `occurredAt`; FIFO queue (`.fifo`): `MessageGroupId` = user id (or realm), `MessageDeduplicationId` = event id. SDK retries off; connect 2 s, read 5 s, the call bounded by the deadline; on a FIFO queue, after a call with a retry the rest of the batch is retried unsent (TASK-064); a FIFO call carries at most one event per group, so a refused entry cannot swap two of a user's events (TASK-068) | entry succeeded | throttling, 5xx, timeout, SQS not reached, `senderFault=false` entries, any other error (TASK-064: an unknown 4xx is retried, not dropped) | 403, `AccessDenied`, `NonExistentQueue` / `QueueDoesNotExist` (the JSON protocol's name), `senderFault=true` entries |
 | `gcp-pubsub` | REST `topics.publish` (100 per call); data = envelope; same attributes; `orderingKey` = user id when `gcp-pubsub.ordering` is on; token from Application Default Credentials, cached until expiry, sent only over https (TASK-065: the emulator over http gets none); connect 2 s, call 5 s, the token lookup within the deadline; redirects not followed; with ordering, after a failed call the rest of the batch is retried unsent | 2xx (a call succeeds or fails as a whole) | 429, 5xx, `UNAVAILABLE`, timeout; (TASK-065) 401, no token, any other status | 403, 404 |
 
 ### 4.5 Realm settings (admin console and Admin REST API)
@@ -375,7 +383,7 @@ Amended in TASK-061 (2026-12-27): namespaces, the verifier's clock and secrets, 
 ### 4.10 Stand
 
 - **Extension jars.** `make events-extension` downloads them, pinned with checksums like the legacy-hash jar
-  (release 0.1.0 since TASK-067); `make events-extension-local` builds them from `EVENTS_SRC` for unreleased
+  (release 0.1.0 since TASK-067, 0.2.0 since TASK-068); `make events-extension-local` builds them from `EVENTS_SRC` for unreleased
   changes.
 - **Events overlay** (changed in TASK-060 from a compose profile, because the Keycloak nodes need extra options).
   `docker-compose.events.yml`, layered by `make events-up`, adds:
