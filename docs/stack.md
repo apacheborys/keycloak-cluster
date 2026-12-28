@@ -78,9 +78,11 @@ the repositories' Dependabot alerts point at; the jars do not contain Keycloak. 
 
 ### 6. Event handlers accept repeats and any order
 
-keycloak-event-delivery sends each event at least once, and 0.1.0 does not keep a user's events in order. A
-retried event is overtaken by the user's next one, and two Keycloak nodes may send a user's events at the same
-time, on a FIFO queue or with Pub/Sub ordering too.
+keycloak-event-delivery sends each event at least once. 0.1.0 does not keep a user's events in order: a retried
+event is overtaken by the user's next one, and two Keycloak nodes may send a user's events at the same time, on a
+FIFO queue or with Pub/Sub ordering too. The fix (TASK-068) is on `main` for the next release. Even then, order
+holds only on the webhook, a FIFO queue and Pub/Sub with ordering, and a dead event lets the user's next ones
+pass. So write handlers that do not depend on order.
 - The bundle drops a repeated event id for `dedupe_ttl` seconds. Two copies that arrive together may both be
   dispatched, so handlers must also be idempotent.
 - An event says that a user changed, not to what: payloads carry ids and changed field names, no values. Read the

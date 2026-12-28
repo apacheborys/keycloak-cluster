@@ -847,6 +847,18 @@ Still open for the owner, unchanged:
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
 
+### 2026-12-28 — TASK-068: per-user order (audit B1)
+
+- The owner merged the audit (#69) and gave the go for B1.
+- [TASK-068](backlog/tasks/TASK-068-per-user-order.md) in review, in the keycloak-event-delivery PR and this PR:
+  - the dispatcher claims oldest first and holds a user's row behind an earlier pending one;
+  - `aws-sqs` FIFO calls carry one event per group;
+  - two indexes in new changeSets;
+  - `make events-e2e` test 9b.
+- The new test fails on 0.1.0 (2 of 2) and passes on the fix, on 26.8.4 and on a fresh 26.0.5.
+- TDD-004 §1, §4.2 and §4.3 amended; stack rule 6 updated.
+- Next: the owner's review, then release 0.2.0 (owner's approval).
+
 ### 2026-12-28 — Five-role audit of the whole codebase after M6
 
 The owner closed EPIC-008 and M6, and started the audit the milestone rule asks for.
@@ -1326,10 +1338,10 @@ checked before any work, buffers cleared, and hashing refused (verify-only).
       ADR 0008 (Accepted 2026-12-24), TDD-002.
 - [x] Support policy for maintenance branches. Owner decision, 2026-12-24: the libraries have no users yet, so
       `0.1` is not maintained and fixes are not backported. Revisit when the first consumer appears.
-- [ ] Audit B1 (post-M6): keep a user's events in order. The dispatcher holds a user's later rows while an
-      earlier row of that user is pending or leased. Needs a TDD-004 amendment, then the owner's go. Until then,
-      stack rule 6 says handlers must not depend on order. The bundle's `keycloak-events.md` and the extension
-      README (which says "order holds" on a FIFO queue) get the same correction with their next PRs.
+- [ ] Audit B1 (post-M6): keep a user's events in order. The owner gave the go on 2026-12-28:
+      [TASK-068](backlog/tasks/TASK-068-per-user-order.md) is in review, with the extension README corrected.
+      Still open: the bundle's `keycloak-events.md` gets an "Order" paragraph with its next PR; a gauge of
+      held users (deferred in TASK-068).
 - [ ] Audit B2/B3: dismiss the Dependabot alerts on the provided Keycloak and Micrometer (owner's call).
 - [ ] Audit B5: refresh the `shivammathur/setup-php` pin in the client and the bundle with their next PR. The
       checkout v7 and setup-java v6 majors are the owner's call.

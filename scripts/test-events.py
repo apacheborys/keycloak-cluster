@@ -10,7 +10,9 @@ delivery settings at the receiver, and checks:
 - retries after 503, then delivery; a dead row after 410;
 - a node killed during a send: the other node sends the event after the lease expires;
 - a broken or locked outbox table: logins and admin changes still succeed, and an ERROR is logged (ADR 0013);
-- TLS (TASK-064): a receiver signed by the stand CA in truststore-paths is trusted, a self-signed one is not.
+- TLS (TASK-064): a receiver signed by the stand CA in truststore-paths is trusted, a self-signed one is not;
+- per-user order (TASK-068): a user's updates through both nodes, some of them retried, arrive in the order they
+  happened.
 """
 
 import json
@@ -313,6 +315,39 @@ class EventDeliveryTest(unittest.TestCase):
             self.assertEqual([], self.events_for(user_id, "user.created"), "no request reaches an untrusted host")
         finally:
             point_at(HOOK)
+
+    def test_9b_a_users_events_arrive_in_order(self):
+        tokens = {name: self.token(base) for name, base in NODES.items()}
+        user_id, _ = self.create_user("evd-order")
+        wait_until("user.created", lambda: self.delivered(user_id, "user.created"))
+
+        def update(i):
+            name = "keycloak-1" if i % 2 == 0 else "keycloak-2"
+            path = f"/admin/realms/{REALM}/users/{user_id}"
+            self.assertEqual(204, call(NODES[name], "PUT", path, tokens[name], {"firstName": f"Order{i}"})[0])
+
+        receiver("status:503")
+        try:
+            for i in range(4):
+                update(i)
+            # Test 9 leaves retries behind, so the realm's circuit may be paused for up to 60 s.
+            wait_until("a refused attempt", lambda: self.events_for(user_id, "user.updated"), 90)
+        finally:
+            receiver("ok")
+        for i in range(4, 10):
+            update(i)
+
+        def first_deliveries():
+            ok = sorted(self.delivered(user_id, "user.updated"), key=lambda r: r["at"])
+            first = {}
+            for r in ok:
+                first.setdefault(r["id"], r)
+            return list(first.values()) if len(first) >= 10 else None
+
+        got = wait_until("ten updates delivered", first_deliveries, 120)
+        occurred = [json.loads(r["body"])["occurredAt"] for r in got]
+        self.assertEqual(sorted(occurred), occurred, "a later update overtook an earlier one")
+        print(f"\n  order: 10 updates through both nodes, {len(self.events_for(user_id, 'user.updated'))} attempts")
 
 
 if __name__ == "__main__":
