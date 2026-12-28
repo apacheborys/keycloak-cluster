@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-bridge-core PR #1; release 0.1.0 after the owner approves |
+| Status | Done 2026-12-28 — keycloak-bridge-core #1 merged, released as 0.1.0 (tag and GitHub release; no Packagist); stand #73 |
 | Epic | [EPIC-009](../epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Design | [TDD-005](../../architecture/tdd/TDD-005-bridge-core-and-laravel.md) §4.1, §4.2, §4.4, §5, §6 |
 | Repos | `keycloak-bridge-core`, `keycloak-cluster` |

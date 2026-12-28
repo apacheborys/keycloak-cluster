@@ -246,7 +246,7 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
       user-entity mapping config, bootstrapper, JWT request authentication, webhook handling
       (TASK-070). The "migration runner" is dropped: the bundle has none, and password export stays
       per framework (TDD-005 §3). Symfony bundle 0.7.0 then depends on core (TASK-071).
-      2026-12-28: the core is built and in review (keycloak-bridge-core #1); release 0.1.0 waits for the owner.
+      2026-12-28: core 0.1.0 released (keycloak-bridge-core #1). Bundle on the core in review (TASK-071).
 - [ ] `apacheborys/laravel-keycloak-bridge` (TASK-072): ServiceProvider, publishable `config/keycloak.php`,
       `keycloak` auth guard, Artisan commands (bootstrap, check, users:export, events:catch-up/reconcile),
       webhook route → Laravel events, Laravel hasher → algorithm id. Tests with Testbench.
@@ -849,6 +849,25 @@ Still open for the owner, unchanged:
   ships in bundle 0.5.2.
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
+
+### 2026-12-28 — core 0.1.0 released; TASK-071: the bundle on the core
+
+- The owner merged keycloak-bridge-core #1 and stand #73. Core 0.1.0 is tagged and has a GitHub release; it is
+  not on Packagist.
+- [TASK-071](backlog/tasks/TASK-071-bundle-on-core.md): bundle 0.7.0 on the core (symfony-keycloak-bundle #40).
+  - The fresh-clone stand runs the 0.6 apps unchanged on it. That found three gaps that the class aliases did
+    not cover, and each is now fixed and tested:
+    - old service ids;
+    - the old mapper name in config;
+    - listeners on the old event names.
+  - Messenger handlers that name the two moved events must be switched by hand. The CHANGELOG says so.
+  - `make demo`, `demo-sf8` and `events-flow` green.
+- `scripts/ci-local.sh`: a lane was reported FAILED after all its steps passed, whenever the last file of a tar
+  batch was missing. Fixed.
+- TDD-005 §4.3 corrected as built: aliases load eagerly, and static analysis shows no deprecation for them.
+- Five-role review (skill): two findings, fixed.
+  - The Messenger sink had lost its test.
+  - The events doc named the moved interfaces without a namespace.
 
 ### 2026-12-28 — TDD-005 accepted; TASK-070: the bridge core
 
