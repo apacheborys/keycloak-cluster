@@ -5,6 +5,7 @@ Each run creates the realm events-fitness with delivery to the stand receiver, a
 
 1. Latency: password logins and admin user updates (which record an event), p50 and p95 over many requests, with
    the target down and with the target answering after 30 s, stay within the baseline (delivery off) plus 10 %.
+   The modes take turns over FITNESS_ROUNDS rounds and their samples are pooled.
 2. Restart: events recorded before both Keycloak nodes stop are delivered after they start, none lost, ids stable.
 3. One sender and 6. a broken or locked outbox are checked by `make events-e2e` (tests 3, 7 and 8).
 4. Payloads: no envelope received in this run carries an email address, a credential key or a value of the
@@ -45,6 +46,9 @@ PASSWORD = "Fitness-login-0123"
 LOGINS = int(os.environ.get("FITNESS_LOGINS", "500"))
 UPDATES = int(os.environ.get("FITNESS_UPDATES", "200"))
 WARM_UP = 30
+# The three modes take turns, ROUNDS times, and each mode's samples are pooled: drift of the machine during the run
+# (another container, the JIT, the page cache) then falls on every mode alike instead of on the one measured last.
+ROUNDS = max(1, int(os.environ.get("FITNESS_ROUNDS", "4")))
 BOUND = 100_000
 # The criterion is 10 %; on a laptop a few milliseconds of jitter exceed 10 % of a 20 ms request, so the
 # stand also accepts a fixed slack. Real environments compare with their own baseline.
@@ -143,35 +147,44 @@ class EventDeliveryFitness(unittest.TestCase):
         status, _ = call(GATEWAY, "PUT", f"/admin/realms/{REALM}/users/{self.user_id}", token, body)
         self.assertEqual(204, status)
 
-    def measure(self):
+    def sample(self, samples):
         token = admin_token()
         for i in range(WARM_UP):
             self.login()
             self.update(token, i)
-        logins = [timed(self.login) for _ in range(LOGINS)]
-        updates = [timed(lambda i=i: self.update(token, i)) for i in range(UPDATES)]
-        return {
-            name: (percentile(values, 0.5), percentile(values, 0.95))
-            for name, values in (("logins", logins), ("updates", updates))
-        }
+        samples["logins"] += [timed(self.login) for _ in range(LOGINS // ROUNDS)]
+        samples["updates"] += [timed(lambda i=i: self.update(token, i)) for i in range(UPDATES // ROUNDS)]
 
     def test_1_latency_with_the_target_down_or_slow(self):
-        self.delivery(enabled=False)
-        baseline = self.measure()
-        self.delivery(url=DOWN)
-        down = self.measure()
-        self.delivery()
-        receiver("slow:30000")
+        modes = {
+            "baseline": {"logins": [], "updates": []},
+            "down": {"logins": [], "updates": []},
+            "slow": {"logins": [], "updates": []},
+        }
         try:
-            slow = self.measure()
+            for _ in range(ROUNDS):
+                # Rows left by the previous round would be sent while the next one is measured.
+                psql(f"DELETE FROM evd_outbox WHERE realm_id = '{self.realm_id}'")
+                self.delivery(enabled=False)
+                self.sample(modes["baseline"])
+                self.delivery(url=DOWN)
+                self.sample(modes["down"])
+                self.delivery()
+                receiver("slow:30000")
+                self.sample(modes["slow"])
+                receiver("ok")
         finally:
             receiver("ok")
+        stats = {
+            mode: {name: (percentile(v, 0.5), percentile(v, 0.95)) for name, v in samples.items()}
+            for mode, samples in modes.items()
+        }
         print()
         for name in ("logins", "updates"):
-            base_p50, base_p95 = baseline[name]
+            base_p50, base_p95 = stats["baseline"][name]
             print(f"  {name:8} p50/p95 ms: baseline {base_p50:.1f}/{base_p95:.1f}", end="")
-            for label, run in (("down", down), ("slow", slow)):
-                p50, p95 = run[name]
+            for label in ("down", "slow"):
+                p50, p95 = stats[label][name]
                 print(f", {label} {p50:.1f}/{p95:.1f}", end="")
                 for share, value, limit in (("p50", p50, base_p50), ("p95", p95, base_p95)):
                     allowed = max(limit * 1.1, limit + SLACK_MS)
@@ -263,7 +276,12 @@ class EventDeliveryFitness(unittest.TestCase):
         )
         elapsed = time.monotonic() - started
         print(f"\n  with {BOUND + 500} rows due in a paused realm, an event was delivered in {elapsed:.1f} s")
-        wait_until("housekeeping to drop the oldest rows", lambda: "dropped the" in logs_since(since), 150, 5)
+        wait_until(
+            "housekeeping to drop the oldest rows",
+            lambda: any("ERROR" in line and "dropped the" in line for line in logs_since(since).splitlines()),
+            150,
+            5,
+        )
         depth = psql(f"SELECT count(*) FROM evd_outbox WHERE realm_id = '{self.realm_id}' AND status = 'PENDING'")
         self.assertLessEqual(int(depth.stdout.strip()), BOUND)
         oldest = psql("SELECT count(*) FROM evd_outbox WHERE id IN ('fitness-1', 'fitness-500')")

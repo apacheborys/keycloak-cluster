@@ -457,7 +457,8 @@ From EPIC-008's acceptance criteria and the ADRs' compliance sections:
 Automated in TASK-063: 1, 2, 4 and 5 in `make events-fitness`; 3 and 6 in `make events-e2e`. Notes:
 - Logins record no event (no mapped type), so 1 also measures admin user updates, which do.
 - 1 allows the stand a fixed slack (5 ms by default) on top of the 10 %: a few milliseconds of laptop jitter exceed
-  10 % of a 20 ms request.
+  10 % of a 20 ms request. The three modes take turns over `FITNESS_ROUNDS` rounds (4) with their samples pooled,
+  so drift during the run falls on every mode alike (EPIC-008 acceptance check, 2026-12-28).
 - 5 inserts the rows directly, due, in a paused realm, so the dispatcher lists them on every tick (TASK-059), and
   checks that another realm's event is still delivered within seconds.
 
