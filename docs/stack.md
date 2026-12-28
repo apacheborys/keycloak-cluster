@@ -9,7 +9,8 @@ come later, one at a time, as the owner decided on 2026-12-25.
 | Repository | What it is | Latest release (2026-12-28) |
 |---|---|---|
 | [keycloak-php-client](https://github.com/apacheborys/keycloak-php-client) | PHP client for the Keycloak Admin API and OIDC: users, roles, user profile, JWT verification, password-hash import, webhook signature verifier, event parser, stored-event feed | 0.8.0 |
-| [symfony-keycloak-bundle](https://github.com/apacheborys/symfony-keycloak-bundle) | Symfony bundle: service wiring, JWT authenticator, password-hash export, Keycloak events route, catch-up and reconcile commands | 0.6.0 |
+| [symfony-keycloak-bundle](https://github.com/apacheborys/symfony-keycloak-bundle) | Symfony bundle on the core: service wiring, JWT authenticator, password-hash export, Keycloak events route, catch-up and reconcile commands | 0.7.0 |
+| [keycloak-bridge-core](https://github.com/apacheborys/keycloak-bridge-core) | Framework-free core shared by the bridges: user-entity mapping, profile bootstrap, JWT request authentication, webhook handling, catch-up and reconcile | 0.1.0 |
 | [keycloak-legacy-password-hash-provider-extension](https://github.com/apacheborys/keycloak-legacy-password-hash-provider-extension) | Keycloak extension: verifies imported PHP and Symfony hashes on first login, then Keycloak re-hashes | v0.1.0 |
 | [keycloak-event-delivery](https://github.com/apacheborys/keycloak-event-delivery) | Keycloak extension: user and admin events about users go to an outbox and are sent in the background, over `http` (signed webhook), AWS SQS or GCP Pub/Sub; settings per realm in the admin console | v0.2.0 (core, aws-sqs and gcp-pubsub jars) |
 | keycloak-cluster (this repository) | Demo stand: two Keycloak nodes, Postgres, Nginx, Symfony 7.4 and 8 apps; the docs of record | — |
@@ -20,7 +21,7 @@ None of them is on Packagist yet. Install them from GitHub as each README shows.
 
 | | Supported | Tested |
 |---|---|---|
-| PHP (client, bundle) | 8.4 or newer | 8.4, 8.5, 8.6 in local CI |
+| PHP (client, core, bundle) | 8.4 or newer | 8.4, 8.5, 8.6 in local CI |
 | Symfony (bundle) | 7.4 and 8 | 7.4 and 8.2 in local CI; Symfony 7.4 and 8 apps on the stand |
 | Keycloak (legacy-hash extension) | 26.0 to 26.8 | builds and tests against 26.0.5 and 26.8.4; login checks on the stand with 26.8.4 |
 | Keycloak (client, bundle) | 26.x | end-to-end tests and the stand on 26.8.4 only. Older 26.x releases are expected to work but are not tested |
@@ -29,9 +30,9 @@ None of them is on Packagist yet. Install them from GitHub as each README shows.
 | Java (extensions) | built for Java 17; run in Keycloak's own JVM | JDK 17 build |
 | Keycloak FIPS distribution | **not supported** | — |
 
-Bundle 0.6.0 needs client 0.8 (the event parser and feed). Client 0.5.2 or newer is needed for tokens with `acr`
+Bundle 0.7.0 needs core 0.1 and client 0.8 (the event parser and feed); core 0.1 needs client 0.8. Client 0.5.2 or newer is needed for tokens with `acr`
 "0" (SSO-cookie sessions); 0.6.0 also accepts tokens without role claims, and 0.7.0 accepts only access tokens. The
-stand runs client 0.8.0, bundle 0.6.0, the legacy-hash extension 0.1.0 and keycloak-event-delivery 0.2.0.
+stand runs client 0.8.0, core 0.1.0, bundle 0.7.0, the legacy-hash extension 0.1.0 and keycloak-event-delivery 0.2.0.
 
 ## Rules the services follow by themselves
 

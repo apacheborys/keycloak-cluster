@@ -449,7 +449,7 @@ Milestones (target versions; flashlight: names and order only, no dates):
 | M4 ✓ | Step 3a: new hash provider; EPIC-005, closed 2026-12-25 | extension 0.1.0, client 0.5.0, bundle 0.5.0 |
 | M5 ✓ | Quality baseline across all repositories (EPIC-007, closed 2026-12-26) | client 0.5.1, 0.5.2, 0.6.0; bundle 0.5.3 |
 | M6 ✓ | Step 4: webhooks through a transactional outbox (EPIC-008, closed 2026-12-28) | keycloak-event-delivery 0.1.0; client 0.7.0, 0.8.0; bundle 0.5.4, 0.6.0 |
-| M7 | Step 5: Laravel and Yii3 bridges (EPIC-009) | Laravel/Yii3 packages 0.1, core 0.1 if extracted |
+| M7 | Step 5: Laravel and Yii3 bridges (EPIC-009) | core 0.1.0, bundle 0.7.0 (released 2026-12-28); Laravel/Yii3 packages 0.1 |
 | later | Step 3b: bulk migration and cut-over safeguards (EPIC-006) | bundle minor |
 
 The 2026-12-25 project review split the old M4 (3a + 3b). The owner then set the order: quality (M5), webhooks

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Done 2026-12-28 — bundle 0.7.0 released (symfony-keycloak-bundle #40); the stand runs on it (the pin PR) |
+| Status | Done 2026-12-28 — bundle 0.7.0 released (symfony-keycloak-bundle #40); the stand runs on it (keycloak-cluster #75) |
 | Epic | [EPIC-009](../epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Design | [TDD-005](../../architecture/tdd/TDD-005-bridge-core-and-laravel.md) §4.3, §5, §7 |
 | Repos | `symfony-keycloak-bundle`, `keycloak-cluster` |
@@ -104,3 +104,22 @@ below).
     boot.
   - Logs and redaction are the core's, checked by its tests and by the stand's JWT policy and failure flows.
   - No release, tag or Packagist step is taken without the owner.
+
+## Five-role review of the release and the pin (product-lifecycle-5-roles, 2026-12-28)
+
+- **Prototyper.** Nothing to explore: the pin repeats the fresh-clone check of 0.7.0 on the released tags.
+- **Builder.** No old class name is left in the apps' `src`, `tests` or `config`. The clone runs printed no
+  deprecation. `composer audit` of both locks finds no advisory.
+- **Sweeper.** The lock diff only adds the core and raises the bundle. `shared-policy.php` stays identical in both
+  apps, as `check-app-drift.sh` requires.
+- **Grower.**
+  - **Found and fixed.** The bundle README's install lacked the core's VCS repository, so `composer require` of
+    0.7.0 from the README needed a step it did not show (the quick-start got it in the release commit).
+    symfony-keycloak-bundle #41 adds it. The README commands, run in an empty project, install client 0.8.0,
+    core 0.1.0 and bundle 0.7.0.
+  - **Found and fixed.** `docs/stack.md` still named bundle 0.6.0 and had no core row; the roadmap's M7 row now
+    names the releases.
+- **Maintainer.**
+  - `shared-policy.php` reads private properties: a white-box check of the stand, not API, and it breaks loudly
+    when the bundle changes them.
+  - Deferred: nginx keeps old Keycloak addresses after the events overlay recreates the nodes (roadmap log).
