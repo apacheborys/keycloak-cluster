@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Done 2026-12-29: findings below; the decisions go to the owner (see "Questions for the owner") |
+| Status | Done 2026-12-29 (keycloak-cluster #79 merged by the owner). The owner agreed with the recommendations: `keycloak-psr15-middleware` created, client PSR-16 before the Yii3 bridge, design in [TDD-006](../../architecture/tdd/TDD-006-psr15-middleware-psr16-and-yii3.md) (Proposed) |
 | Epic | [EPIC-009](../epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7), TDD-005 §7 step 5 |
 | Repos | none (throwaway code, not kept) |
 | Size | S |
