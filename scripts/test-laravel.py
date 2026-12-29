@@ -137,7 +137,7 @@ class LaravelStandTest(unittest.TestCase):
     def test_2_exported_users_log_in_with_their_old_password(self):
         users = {algo: self.local_user(algo) for algo in ("bcrypt", "argon2id")}
         output = artisan("keycloak:users:export")
-        self.assertIn("2 exported", output.replace("users ", ""), output)
+        self.assertIn(": 2 exported,", output)
         for algo, (email, password, local_id) in users.items():
             with self.subTest(algo=algo):
                 row = json.loads(artisan("stand:user:show", email))
@@ -148,7 +148,7 @@ class LaravelStandTest(unittest.TestCase):
                 status, body = protected(LARAVEL, token)
                 self.assertEqual(200, status, body)
                 self.assertEqual(local_id, body["user_identifier"])
-        self.assertIn("0 exported", artisan("keycloak:users:export").replace("users ", ""), "a second run is a no-op")
+        self.assertIn(": 0 exported,", artisan("keycloak:users:export"), "a second run is a no-op")
 
     def refused_tokens(self):
         """Each token the apps must refuse, with the status and reason both give."""

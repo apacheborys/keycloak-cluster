@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — laravel-keycloak-bridge #1; release 0.1.0 waits for the owner |
+| Status | Done 2026-12-29 — laravel-keycloak-bridge #1 merged, 0.1.0 released (GitHub tag; not on Packagist) |
 | Epic | [EPIC-009](../epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Design | [TDD-005](../../architecture/tdd/TDD-005-bridge-core-and-laravel.md) §4.5, §5, §6 |
 | Repos | `laravel-keycloak-bridge`, `keycloak-cluster` |
@@ -87,5 +87,6 @@ A Laravel 13 application gets what the Symfony bundle gives, through the core:
 
 ## Next
 
-- The owner merges laravel-keycloak-bridge #1 and decides on releasing 0.1.0.
-- TASK-073: the stand's `laravel` service and suite, and the one-copy fitness test.
+- Done: the owner merged #1 and 0.1.0 was released on 2026-12-29.
+- [TASK-073](TASK-073-stand-laravel.md), the stand's Laravel app, found that 0.1.0 does not install in a new
+  Laravel 13 app, which locks Guzzle 8. The fix is in laravel-keycloak-bridge #2, planned as 0.1.1.
