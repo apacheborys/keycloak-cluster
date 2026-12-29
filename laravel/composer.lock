@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c4a380c4e9c9fb32edb91a9e33e20ec7",
+    "content-hash": "9588564afe6de7e62cf9ae48a4d04dea",
     "packages": [
         {
             "name": "apacheborys/keycloak-bridge-core",
@@ -210,16 +210,16 @@
         },
         {
             "name": "apacheborys/laravel-keycloak-bridge",
-            "version": "dev-fix/guzzle-8",
+            "version": "0.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/laravel-keycloak-bridge",
-                "reference": "557e6720ce83e97a06f943d5eddccf4801590b1b"
+                "reference": "4e1c639ce36ce77127b29b89588a9f6d74af5d09"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/laravel-keycloak-bridge/zipball/557e6720ce83e97a06f943d5eddccf4801590b1b",
-                "reference": "557e6720ce83e97a06f943d5eddccf4801590b1b",
+                "url": "https://api.github.com/repos/apacheborys/laravel-keycloak-bridge/zipball/4e1c639ce36ce77127b29b89588a9f6d74af5d09",
+                "reference": "4e1c639ce36ce77127b29b89588a9f6d74af5d09",
                 "shasum": ""
             },
             "require": {
@@ -328,7 +328,7 @@
                 "oidc",
                 "user-migration"
             ],
-            "time": "2026-12-29T10:38:16+00:00"
+            "time": "2026-12-29T11:23:37+00:00"
         },
         {
             "name": "beberlei/assert",
@@ -9264,9 +9264,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "apacheborys/laravel-keycloak-bridge": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

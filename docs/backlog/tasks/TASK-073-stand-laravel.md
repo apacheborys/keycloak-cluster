@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-cluster PR; it needs laravel-keycloak-bridge #2 and a 0.1.1 release, both waiting for the owner |
+| Status | In review — keycloak-cluster #77, on laravel-keycloak-bridge 0.1.1 |
 | Epic | [EPIC-009](../epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Design | [TDD-005](../../architecture/tdd/TDD-005-bridge-core-and-laravel.md) §4.6, §6.2, §6.3 |
 | Repos | `keycloak-cluster`, `laravel-keycloak-bridge` |
@@ -65,8 +65,8 @@ exists in one copy.
   3.8, but 0.1.0 required `^7.9` and `^2.7`. laravel-keycloak-bridge #2 accepts both majors:
   - local CI is green on Guzzle 8 (the lock);
   - the 110 tests pass on Guzzle 7.19 and psr7 2.13.
-  - Until 0.1.1 is released, the stand app requires the PR branch `dev-fix/guzzle-8`. After the release it moves
-    to `^0.1.1`, before this PR is merged.
+  - The owner merged #2, and 0.1.1 was released on 2026-12-29. The stand app requires `^0.1.1`, and
+    `make suite-laravel` passes on it.
 - **The client parses a token before it checks the issuer and the audience.** A token without the claims it
   requires is `malformed_token`:
   - a master admin-cli token has no `sub`, `acr`, `email_verified` or `preferred_username`;
@@ -81,7 +81,7 @@ exists in one copy.
 
 | Role | Finding | Outcome |
 |---|---|---|
-| Prototyper | The app requires the bridge's PR branch | Kept until 0.1.1: switched to `^0.1.1` before the merge (above) |
+| Prototyper | The app required the bridge's PR branch | Switched to `^0.1.1` after the release |
 | Builder | The `^7.9` lower bound of bridge #2 was not exercised: CI resolves Guzzle 8 | Ran the 110 tests on Guzzle 7.19 and psr7 2.13: pass |
 | Builder | The test compared export output after an odd `replace("users ", "")` | Simplified to the command's own `": 2 exported,"` |
 | Builder | On a new stand the Symfony app may still be installing `vendor/` when test 3 compares with it | The test waits for it (up to 300 s) |
@@ -93,7 +93,8 @@ exists in one copy.
 
 ## Next
 
-- The owner merges laravel-keycloak-bridge #2 and releases 0.1.1. The stand app then moves to `^0.1.1`.
-- The owner merges this PR.
+- The owner merges #77.
+- TASK-074 (owner, 2026-12-29): the Symfony app's commands in the Laravel app, with the same operations and
+  results, and more than one command for the events webhook.
 - `demo-laravel` joins `make demo` once it is stable (TDD-005 §4.6).
 - Then the Yii3 bridge.

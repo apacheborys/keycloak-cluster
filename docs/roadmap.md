@@ -254,14 +254,14 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
       2026-12-29: in review (laravel-keycloak-bridge #1,
       [TASK-072](backlog/tasks/TASK-072-laravel-bridge.md)); the client's `PasswordDto::fromPhpHash()` recognises
       the hash, so the bridge needs no hasher mapping. 2026-12-29: merged, 0.1.0 released (GitHub tag only).
-      0.1.1 (laravel-keycloak-bridge #2) accepts Guzzle 8, which a new Laravel 13 app locks.
+      0.1.1 (laravel-keycloak-bridge #2, released 2026-12-29) accepts Guzzle 8, which a new Laravel 13 app locks.
 - [ ] `apacheborys/yii3-keycloak-bridge`: DI config, `yiisoft/auth` authentication method
       (PSR-15), console commands, PSR-14 events.
 - [ ] Generic PSR-15 middleware for Mezzio/Slim: in its own package, after the Laravel bridge, on demand
       (TDD-005 §9 Q4, owner 2026-12-28).
 - [ ] Stand: `laravel` (TASK-073, and later `yii3`) service with the same flow suite.
       2026-12-29: `laravel` in review ([TASK-073](backlog/tasks/TASK-073-stand-laravel.md)): `make demo-laravel`,
-      `make events-flow-laravel`, and the one-copy check; it waits for bridge 0.1.1.
+      `make events-flow-laravel`, and the one-copy check; on bridge 0.1.1 (keycloak-cluster #77).
 
 ---
 
@@ -875,8 +875,8 @@ Still open for the owner, unchanged:
   - The client reports a token that lacks required claims as `malformed_token` before it checks the issuer.
     Both apps answer the same.
 - Five-role review: four findings fixed; the skeleton's unused migrations are kept on purpose (TASK-073).
-- Next: the owner's decision on bridge #2 and 0.1.1. Then the stand moves to `^0.1.1`, and the owner decides on
-  this PR.
+- The owner merged bridge #2, and 0.1.1 is released. The stand app is on `^0.1.1`.
+- Next: the owner merges #77. TASK-074 brings the Symfony app's commands to the Laravel app (owner, 2026-12-29).
 
 ### 2026-12-29 — TASK-072: the Laravel bridge in review
 

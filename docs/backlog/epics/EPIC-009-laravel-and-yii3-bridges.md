@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress — the owner opened M7 on 2026-12-28; spike [TASK-069](../tasks/TASK-069-laravel-spike.md) done; [ADR 0016](../../architecture/adr/0016-shared-bridge-core-for-framework-adapters.md) accepted 2026-12-28; [TDD-005](../../architecture/tdd/TDD-005-bridge-core-and-laravel.md) accepted 2026-12-28; [TASK-070](../tasks/TASK-070-bridge-core.md) core 0.1.0 released; [TASK-071](../tasks/TASK-071-bundle-on-core.md) bundle 0.7.0 released, the stand on it; [TASK-072](../tasks/TASK-072-laravel-bridge.md) Laravel bridge 0.1.0 released; [TASK-073](../tasks/TASK-073-stand-laravel.md) the stand's Laravel app in review (needs bridge #2, 0.1.1) |
+| Status | In progress — the owner opened M7 on 2026-12-28; spike [TASK-069](../tasks/TASK-069-laravel-spike.md) done; [ADR 0016](../../architecture/adr/0016-shared-bridge-core-for-framework-adapters.md) accepted 2026-12-28; [TDD-005](../../architecture/tdd/TDD-005-bridge-core-and-laravel.md) accepted 2026-12-28; [TASK-070](../tasks/TASK-070-bridge-core.md) core 0.1.0 released; [TASK-071](../tasks/TASK-071-bundle-on-core.md) bundle 0.7.0 released, the stand on it; [TASK-072](../tasks/TASK-072-laravel-bridge.md) Laravel bridge 0.1.0 released; [TASK-073](../tasks/TASK-073-stand-laravel.md) the stand's Laravel app in review (keycloak-cluster #77, bridge 0.1.1) |
 | Roadmap | Step 5 / milestone M7 |
 | Decision | [ADR 0016](../../architecture/adr/0016-shared-bridge-core-for-framework-adapters.md) (Accepted, option A): `keycloak-bridge-core`, the bundle on it, `laravel-keycloak-bridge`, `yii3-keycloak-bridge` |
 | Repos | `keycloak-bridge-core`, `laravel-keycloak-bridge`, `yii3-keycloak-bridge` (created 2026-12-28), `symfony-keycloak-bundle`, keycloak-cluster |
