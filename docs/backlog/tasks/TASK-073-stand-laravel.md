@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — keycloak-cluster #77, on laravel-keycloak-bridge 0.1.1 |
+| Status | Done — keycloak-cluster #77 merged by the owner 2026-12-29, on laravel-keycloak-bridge 0.1.1 |
 | Epic | [EPIC-009](../epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Design | [TDD-005](../../architecture/tdd/TDD-005-bridge-core-and-laravel.md) §4.6, §6.2, §6.3 |
 | Repos | `keycloak-cluster`, `laravel-keycloak-bridge` |
