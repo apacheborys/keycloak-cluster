@@ -209,6 +209,56 @@ services:
     networks:
       - keycloak-net
 
+  # The Laravel 13 app on laravel-keycloak-bridge (TDD-005 §4.6, TASK-073): `make demo-laravel`. Same image and
+  # entrypoint (localhost proxy, php -S) as the Symfony apps, so the token issuer is the same; its own database.
+  laravel:
+    profiles: [laravel]
+    build:
+      context: .
+      dockerfile: symfony.Dockerfile
+      args:
+        PHP_VERSION: ${SYMFONY_PHP_VERSION:-8.4}
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      LOG_CHANNEL: stderr
+      CACHE_STORE: file
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: ${POSTGRES_DB_LARAVEL:-laravel}
+      DB_USERNAME: ${POSTGRES_USER_SYM}
+      DB_PASSWORD: ${POSTGRES_PASSWORD_SYM}
+      KEYCLOAK_BASE_URL: ${KEYCLOAK_BRIDGE_BASE_URL:-http://localhost:8080}
+      KEYCLOAK_CALLSIGN: laravel
+      KEYCLOAK_CLIENT_REALM: ${KEYCLOAK_BRIDGE_CLIENT_REALM}
+      KEYCLOAK_USER_REALM: ${KEYCLOAK_BRIDGE_USER_REALM}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_BRIDGE_CLIENT_ID}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_BRIDGE_CLIENT_SECRET}
+      KEYCLOAK_TOKEN_ISSUER: ${KEYCLOAK_BRIDGE_TOKEN_ISSUER:-http://localhost:8080/realms/demo}
+      KEYCLOAK_AUDIENCE: ${KEYCLOAK_BRIDGE_AUDIENCE:-account}
+      # provider: the guard loads the local user by the token's identifier, so the route shows the Eloquent id.
+      KEYCLOAK_USER_MODE: provider
+      # Keycloak events: the same demo secret and reader client as the Symfony app (`make events-bootstrap`).
+      KEYCLOAK_EVENTS_ENABLED: "1"
+      KEYCLOAK_EVENTS_SECRET: ${EVENTS_WEBHOOK_SECRET:-stand-events-secret-not-for-production}
+      KEYCLOAK_EVENTS_CATCH_UP_ENABLED: "1"
+      KEYCLOAK_EVENTS_CLIENT_ID: ${KEYCLOAK_EVENTS_READER_CLIENT_ID:-events-reader}
+      KEYCLOAK_EVENTS_CLIENT_SECRET: ${KEYCLOAK_EVENTS_READER_CLIENT_SECRET:-local-events-reader-secret-not-for-production}
+      KEYCLOAK_LOCALHOST_PROXY: ${KEYCLOAK_LOCALHOST_PROXY:-1}
+      KEYCLOAK_LOCALHOST_PROXY_PORT: ${KEYCLOAK_LOCALHOST_PROXY_PORT:-8080}
+      KEYCLOAK_LOCALHOST_PROXY_TARGET: ${KEYCLOAK_LOCALHOST_PROXY_TARGET:-nginx:80}
+    working_dir: /app
+    volumes:
+      - ./laravel:/app
+    ports:
+      - "${STAND_BIND_ADDRESS:-127.0.0.1}:${LARAVEL_PORT:-8009}:8000"
+    networks:
+      - keycloak-net
+
 volumes:
   postgres-data:
 
