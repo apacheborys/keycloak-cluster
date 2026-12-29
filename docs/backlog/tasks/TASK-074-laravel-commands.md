@@ -94,3 +94,30 @@ does the same operations with the same results. The webhook feature gets more th
   such classes with a note. Deferred to a bridge patch, in the roadmap review log.
 - **The guard in provider mode needs a provider on every guard,** so one app cannot have both a provider route
   and a token route. The stand needs token mode only. This is recorded, not changed.
+
+## Five-role review (product-lifecycle-5-roles, 2026-12-29)
+
+- **Prototyper.** No shortcuts are left for later. Each command is a real port onto the core and the bridge, and
+  none of them wraps the Symfony app. The parity script masks only ids, names, times, the callsign and the
+  framework names, and it says which outputs differ by design.
+- **Builder.** Fixed:
+  - `make demo-laravel` did not run the Symfony migrations, which the parity script needs: the fresh clone failed.
+  - The load run's workers started `bin/console` in the Laravel app.
+  - The webhook check's requests had no timeout; they now have 10 s in both apps.
+- **Sweeper.**
+  - `WebhookContractCheck` loses its hand-written UUID helper (ramsey/uuid is in all three apps) and a
+    temporary variable.
+  - Comments that named the bundle where the core does the work are corrected.
+  - The removed `stand:events` helper, the event listener and the provider-mode route go with it.
+- **Grower.**
+  - `keycloak:events:status` gives an operator one view of what the events did. It now warns when an event reached
+    the listener more than once.
+  - `webhook-check` checks the route without Keycloak, so it is the first command to run after wiring the
+    webhook.
+- **Maintainer.**
+  - The webhook check signs with the configured secret but never prints it.
+  - It removes the rows it wrote, and it uses a random user id, so it touches no real copy.
+  - All SQL is bound.
+  - TASK-073's events migration was rewritten in place. That is safe only because #77 is not merged: an existing
+    stand needs `php artisan migrate:fresh` for the `laravel` database (stand data only).
+  - Deferred: the bridge's `keycloak:users:export` and non-Eloquent classes (above).

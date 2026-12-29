@@ -68,6 +68,11 @@ final class KeycloakEventsStatusCommand extends Command
                 $row['last'],
             ], $summary['events']),
         );
+        $repeats = array_sum(array_map(static fn (array $row): int => $row['deliveries'] - $row['events'], $summary['events']));
+        if ($repeats > 0) {
+            // Deduplication failed, or its store was cleared (a cache clear on the stand): look before trusting the copies.
+            $io->warning(sprintf('%d event(s) reached the listener more than once.', $repeats));
+        }
 
         return Command::SUCCESS;
     }

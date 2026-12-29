@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Keycloak\Events;
 
 use Closure;
+use Ramsey\Uuid\Uuid;
 
 /**
  * The webhook route's contract with keycloak-event-delivery's http transport (TDD-004 §4.9), checked with deliveries
@@ -41,7 +42,7 @@ final readonly class WebhookContractCheck
         $unknown = $this->envelope('user.stand_check', $userId);
         $large = $this->envelope('user.updated', $userId, str_repeat('x', self::MAX_BODY_BYTES));
 
-        $results = [
+        return [
             $this->expect('signed event', $event, $signature, 200, 'dispatched', $event, 1),
             $this->expect('same delivery again', $event, $signature, 200, 'duplicate', $event, 1),
             $this->expect('retry, signed again', $event, $this->sign($event, $now + 1), 200, 'duplicate', $event, 1),
@@ -54,8 +55,6 @@ final readonly class WebhookContractCheck
             $this->expect('over 64 KiB', $large, $this->sign($large, $now), 413, 'too_large'),
             $this->expect('unknown event type', $unknown, $this->sign($unknown, $now), 200, 'dispatched', $unknown, 1),
         ];
-
-        return $results;
     }
 
     /**
@@ -101,7 +100,7 @@ final readonly class WebhookContractCheck
     {
         $envelope = [
             'specversion' => '1',
-            'id' => self::uuid4(),
+            'id' => Uuid::uuid4()->toString(),
             'type' => $type,
             'source' => 'keycloak',
             'realm' => $this->realm,
@@ -120,14 +119,5 @@ final readonly class WebhookContractCheck
     private function sign(string $body, int $timestamp, ?string $secret = null): string
     {
         return sprintf('t=%d,v1=%s', $timestamp, hash_hmac('sha256', $timestamp . '.' . $body, $secret ?? $this->secret));
-    }
-
-    public static function uuid4(): string
-    {
-        $bytes = random_bytes(16);
-        $bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
-        $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
-
-        return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
     }
 }

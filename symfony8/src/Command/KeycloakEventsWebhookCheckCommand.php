@@ -6,6 +6,7 @@ namespace App\Command;
 
 use App\Keycloak\Events\UserCopyStore;
 use App\Keycloak\Events\WebhookContractCheck;
+use Ramsey\Uuid\Uuid;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -55,10 +56,10 @@ final class KeycloakEventsWebhookCheckCommand extends Command
             return Command::INVALID;
         }
 
-        $userId = WebhookContractCheck::uuid4();
+        $userId = Uuid::uuid4()->toString();
         $check = new WebhookContractCheck(
             post: function (string $body, array $headers) use ($url): array {
-                $response = $this->http->request('POST', $url, ['headers' => $headers, 'body' => $body]);
+                $response = $this->http->request('POST', $url, ['headers' => $headers, 'body' => $body, 'timeout' => 10]);
                 $answer = json_decode($response->getContent(false), true);
 
                 return [$response->getStatusCode(), is_array($answer) ? $answer : []];

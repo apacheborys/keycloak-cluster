@@ -189,7 +189,7 @@ suite-sf8: ## Advanced suite on the Symfony 8 app
 e2e: ## Client e2e against the running stand (CLIENT=<path>, default ../keycloak-php-client)
 	./scripts/e2e-local.sh $(CLIENT)
 
-demo-laravel: .env up wait bootstrap up-laravel suite-laravel ## The Laravel app on laravel-keycloak-bridge (./laravel, port 8009 or LARAVEL_PORT; TASK-073)
+demo-laravel: .env up wait bootstrap migrate up-laravel suite-laravel ## The Laravel app on laravel-keycloak-bridge (./laravel, port 8009 or LARAVEL_PORT; TASK-073)
 	@echo "Laravel demo is green."
 
 up-laravel: .env ## Build and start the Laravel app, create its database, run its migrations

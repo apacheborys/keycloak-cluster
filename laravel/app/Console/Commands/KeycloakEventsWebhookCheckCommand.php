@@ -9,6 +9,7 @@ use App\Keycloak\Events\WebhookContractCheck;
 use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\Factory as HttpClient;
+use Ramsey\Uuid\Uuid;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
 use Throwable;
@@ -57,10 +58,10 @@ final class KeycloakEventsWebhookCheckCommand extends Command
             return Command::INVALID;
         }
 
-        $userId = WebhookContractCheck::uuid4();
+        $userId = Uuid::uuid4()->toString();
         $check = new WebhookContractCheck(
             post: function (string $body, array $headers) use ($url): array {
-                $response = $this->http->withHeaders($headers)->withBody($body, 'application/json')->post($url);
+                $response = $this->http->timeout(10)->withHeaders($headers)->withBody($body, 'application/json')->post($url);
 
                 return [$response->status(), (array) ($response->json() ?? [])];
             },
