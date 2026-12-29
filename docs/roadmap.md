@@ -290,6 +290,9 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
 - Five-role review in TDD-006 §10. Found: the Laravel bridge's later move to `SimpleCachePool` changes stored
   cache keys (now in §8, with an upgrade note); `local_user_not_found` is not a core reason (§9 Q5).
 - The owner accepted TDD-006 with the five recommendations of §9 and merged #80. TASK-076 (client 0.9.0) starts.
+- [TASK-076](backlog/tasks/TASK-076-client-psr16.md) is in review. The five-role review found that a failing
+  PSR-16 store threw through the pool, where symfony/cache's adapter degrades. Fixed: a read is a miss, and the
+  failure is logged without the store's message.
 
 ### 2026-12-29 — TASK-073 and TASK-074 done; the Yii3 spike opens
 
@@ -1626,3 +1629,5 @@ checked before any work, buffers cleared, and hashing refused (verify-only).
 - [ ] Client accepts a PSR-16 cache for signing keys and the realm list, so the Laravel bridge can drop
       `symfony/cache` (TDD-005 §9 Q1, decided by the owner 2026-12-28: after the Laravel bridge 0.1.0).
       2026-12-29: due before the Yii3 bridge (owner); design TDD-006 §4.2, TASK-076 (client 0.9.0).
+      2026-12-29: in review ([TASK-076](backlog/tasks/TASK-076-client-psr16.md)): `Cache\SimpleCachePool`, the
+      factory takes either cache; release 0.9.0 after the owner's approval.
