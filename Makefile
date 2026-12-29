@@ -11,6 +11,8 @@ CLIENT ?=
 WAIT_SECONDS ?= 300
 SYMFONY8_PORT ?= 8008
 export SYMFONY8_PORT
+LARAVEL_PORT ?= 8009
+export LARAVEL_PORT
 # Legacy password hash provider (ADR 0011): a pinned release, checked against a checksum kept here, never one
 # downloaded next to the jar. `make extension-local` builds EXTENSION_SRC instead, for unreleased changes.
 EXTENSION_VERSION ?= 0.1.0
@@ -31,7 +33,7 @@ EVENTS_SQS_JAR = extensions/keycloak-event-delivery-aws-sqs.jar
 EVENTS_PUBSUB_JAR = extensions/keycloak-event-delivery-gcp-pubsub.jar
 COMPOSE_EVENTS = docker compose -f docker-compose.yml -f docker-compose.events.yml
 
-.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-extension-local events-up events-e2e events-bootstrap events-flow events-fitness events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8
+.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-extension-local events-up events-e2e events-bootstrap events-flow events-fitness events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8 demo-laravel up-laravel suite-laravel events-flow-laravel
 
 help: ## List the targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{ printf "  make %-12s %s\n", $$1, $$2 }'
@@ -184,3 +186,26 @@ suite-sf8: ## Advanced suite on the Symfony 8 app
 
 e2e: ## Client e2e against the running stand (CLIENT=<path>, default ../keycloak-php-client)
 	./scripts/e2e-local.sh $(CLIENT)
+
+demo-laravel: .env up wait bootstrap up-laravel suite-laravel ## The Laravel app on laravel-keycloak-bridge (./laravel, port 8009 or LARAVEL_PORT; TASK-073)
+	@echo "Laravel demo is green."
+
+up-laravel: .env ## Build and start the Laravel app, create its database, run its migrations
+	docker compose --profile laravel up -d --build laravel
+	@# The init script runs only on a new Postgres volume; it is idempotent, so run it for older volumes too.
+	docker compose exec -T postgres bash /docker-entrypoint-initdb.d/02-symfony-db.sh
+	@# The container installs vendor/ on first start, then serves on $(LARAVEL_PORT).
+	@deadline=$$(( $$(date +%s) + $(WAIT_SECONDS) )); \
+	until curl -s -o /dev/null http://localhost:$(LARAVEL_PORT)/up; do \
+	  (( $$(date +%s) < deadline )) || { echo "timeout waiting for the Laravel app" >&2; exit 1; }; \
+	  sleep 3; \
+	done; echo "ready: http://localhost:$(LARAVEL_PORT)"
+	docker compose exec -T laravel php artisan migrate --force
+
+suite-laravel: ## Laravel app: bootstrap, export and first login, JWT answers equal to the Symfony app's, one copy of the logic
+	./scripts/check-one-copy.sh
+	python3 scripts/test-laravel.py
+
+events-flow-laravel: events-up up-laravel ## Keycloak changes reach the Laravel app: webhook, catch-up, reconcile
+	python3 scripts/bootstrap-events.py
+	python3 scripts/test-laravel.py --events

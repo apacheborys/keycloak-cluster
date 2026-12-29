@@ -19,4 +19,8 @@ WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${POSTGRES_DB_SYM}')\
 -- The Symfony 8 app (ADR 0010); make demo-sf8 re-runs this script, so an older volume gets it too.
 SELECT 'CREATE DATABASE "${POSTGRES_DB_SYM8:-symfony8}" OWNER "${POSTGRES_USER_SYM}"'
 WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${POSTGRES_DB_SYM8:-symfony8}')\gexec
+
+-- The Laravel app (TASK-073); make demo-laravel re-runs this script as well.
+SELECT 'CREATE DATABASE "${POSTGRES_DB_LARAVEL:-laravel}" OWNER "${POSTGRES_USER_SYM}"'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${POSTGRES_DB_LARAVEL:-laravel}')\gexec
 EOSQL
