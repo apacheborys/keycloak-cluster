@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review: on the branch of TASK-073 (keycloak-cluster #77), waiting for #77 |
+| Status | Done — keycloak-cluster #78 merged by the owner 2026-12-29 |
 | Epic | [EPIC-009](../epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Design | [TDD-005](../../architecture/tdd/TDD-005-bridge-core-and-laravel.md) §4.6, §6.3; [TDD-004](../../architecture/tdd/TDD-004-keycloak-events.md) §4.9 |
 | Repos | `keycloak-cluster` |

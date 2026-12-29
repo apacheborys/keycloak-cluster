@@ -257,18 +257,40 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
       0.1.1 (laravel-keycloak-bridge #2, released 2026-12-29) accepts Guzzle 8, which a new Laravel 13 app locks.
 - [ ] `apacheborys/yii3-keycloak-bridge`: DI config, `yiisoft/auth` authentication method
       (PSR-15), console commands, PSR-14 events.
+      2026-12-29: spike done ([TASK-075](backlog/tasks/TASK-075-yii3-spike.md)): the core works unchanged;
+      `yiisoft/auth`'s middleware loses the failure reason and 503, so the bridge needs the PSR-15 middleware; the
+      app provides the users to export. Next: the design note TDD-006 (Proposed).
 - [ ] Generic PSR-15 middleware for Mezzio/Slim: in its own package, after the Laravel bridge, on demand
       (TDD-005 §9 Q4, owner 2026-12-28).
 - [ ] Stand: `laravel` (TASK-073, and later `yii3`) service with the same flow suite.
-      2026-12-29: `laravel` in review ([TASK-073](backlog/tasks/TASK-073-stand-laravel.md)): `make demo-laravel`,
-      `make events-flow-laravel`, and the one-copy check; on bridge 0.1.1 (keycloak-cluster #77).
+      2026-12-29: `laravel` done ([TASK-073](backlog/tasks/TASK-073-stand-laravel.md), #77): `make demo-laravel`,
+      `make events-flow-laravel`, and the one-copy check; on bridge 0.1.1.
       2026-12-29: the Symfony app's commands in the Laravel app, with the same results, and the webhook checks
-      `keycloak:events:webhook-check` and `keycloak:events:status` in all three apps: in review
-      ([TASK-074](backlog/tasks/TASK-074-laravel-commands.md)).
+      `keycloak:events:webhook-check` and `keycloak:events:status` in all three apps: done
+      ([TASK-074](backlog/tasks/TASK-074-laravel-commands.md), #78). `yii3` follows the Yii3 bridge.
 
 ---
 
 ## Review log
+
+### 2026-12-29 — TASK-073 and TASK-074 done; the Yii3 spike opens
+
+- The owner merged #77 and #78. The Laravel side of M7 is in place:
+  - the core;
+  - the bundle on the core;
+  - laravel-keycloak-bridge 0.1.1;
+  - the stand's `laravel` app with the Symfony app's commands.
+- [TASK-075](backlog/tasks/TASK-075-yii3-spike.md), the Yii3 spike on the core, is done. The core works
+  unchanged: JWT, mapping a plain entity, bootstrap, export of a `yiisoft/security` hash with the first login,
+  and the webhook with Yii's PSR-14 dispatcher.
+- Found:
+  - `yiisoft/auth`'s `Authentication` middleware loses the failure reason and cannot answer 503. The PSR-15
+    middleware (TDD-005 §9 Q4: its own package, on demand) now has its demand.
+  - Yii3 has no standard user store, so the app provides the users to export.
+  - Client PSR-16 support (§9 Q1) is due before the Yii3 bridge.
+- Waiting for the owner: creating `keycloak-psr15-middleware`, then TDD-006 (Proposed).
+- Still deferred until the owner decides on a 0.1.2: the bridge patch for `keycloak:users:export` and classes
+  that are not Eloquent models.
 
 ### 2026-12-29 — TASK-074: the Symfony app's commands in the Laravel app; webhook checks
 
