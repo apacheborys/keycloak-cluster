@@ -293,6 +293,12 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
 - [TASK-076](backlog/tasks/TASK-076-client-psr16.md) is in review. The five-role review found that a failing
   PSR-16 store threw through the pool, where symfony/cache's adapter degrades. Fixed: a read is a miss, and the
   failure is logged without the store's message.
+- The owner merged keycloak-php-client #58 and approved the releases: client 0.9.0, then core 0.1.1
+  (`^0.8 || ^0.9`, tests pass on both; its README no longer says "no release yet").
+- The owner asked to refresh the GitHub profile (`apacheborys/apacheborys`, PR #1, merged): it now lists the
+  whole toolkit. The repositories keycloak-cluster, keycloak-php-client and symfony-keycloak-bundle got
+  descriptions.
+- Next: TASK-077, `keycloak-psr15-middleware` 0.1.0.
 
 ### 2026-12-29 — TASK-073 and TASK-074 done; the Yii3 spike opens
 
@@ -1626,8 +1632,9 @@ checked before any work, buffers cleared, and hashing refused (verify-only).
   - stand: if `JWT policy demo` fails again, keep the output and fix it (TASK-030: 24/24, not reproduced);
   - stand: make PHP 8.6 the default when a stable Xdebug supports it (TASK-030: 3.6.0alpha1 only on
     2026-12-25).
-- [ ] Client accepts a PSR-16 cache for signing keys and the realm list, so the Laravel bridge can drop
+- [x] Client accepts a PSR-16 cache for signing keys and the realm list, so the Laravel bridge can drop
       `symfony/cache` (TDD-005 §9 Q1, decided by the owner 2026-12-28: after the Laravel bridge 0.1.0).
       2026-12-29: due before the Yii3 bridge (owner); design TDD-006 §4.2, TASK-076 (client 0.9.0).
-      2026-12-29: in review ([TASK-076](backlog/tasks/TASK-076-client-psr16.md)): `Cache\SimpleCachePool`, the
-      factory takes either cache; release 0.9.0 after the owner's approval.
+      2026-12-29: done ([TASK-076](backlog/tasks/TASK-076-client-psr16.md)): `Cache\SimpleCachePool`, the
+      factory takes either cache. Client 0.9.0 released (keycloak-php-client #58); core 0.1.1 accepts it
+      (keycloak-bridge-core #2). The Laravel bridge moves to it in 0.2.0 (TDD-006 §9 Q2).

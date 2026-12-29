@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review: keycloak-php-client PR (branch `feat/psr16-cache`); release 0.9.0 after the owner's approval |
+| Status | Done 2026-12-29: keycloak-php-client #58 merged by the owner; client 0.9.0 and core 0.1.1 released |
 | Epic | [EPIC-009](../epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Design | [TDD-006](../../architecture/tdd/TDD-006-psr15-middleware-psr16-and-yii3.md) §4.2, §9 Q1 (accepted 2026-12-29) |
 | Repos | `keycloak-php-client`; this stand (docs) |
@@ -72,6 +72,7 @@ keycloak-bridge-core's two PSR-6 users.
 
 ## Next
 
-1. The owner merges the client PR and approves the 0.9.0 release.
-2. Core 0.1.1: `apacheborys/keycloak-php-client ^0.8 || ^0.9`.
+1. ~~The owner merges the client PR and approves the 0.9.0 release.~~ Done 2026-12-29.
+2. ~~Core 0.1.1: `apacheborys/keycloak-php-client ^0.8 || ^0.9`.~~ Done 2026-12-29 (keycloak-bridge-core #2): the
+   core's suite passes on client 0.9.0 and, with `--prefer-lowest`, on 0.8.0.
 3. TASK-077: `keycloak-psr15-middleware` 0.1.0.
