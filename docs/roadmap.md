@@ -260,7 +260,8 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
       2026-12-29: spike done ([TASK-075](backlog/tasks/TASK-075-yii3-spike.md)): the core works unchanged;
       `yiisoft/auth`'s middleware loses the failure reason and 503, so the bridge needs the PSR-15 middleware; the
       app provides the users to export. 2026-12-29: design
-      [TDD-006](architecture/tdd/TDD-006-psr15-middleware-psr16-and-yii3.md) Proposed; rollout TASK-076 to TASK-079.
+      [TDD-006](architecture/tdd/TDD-006-psr15-middleware-psr16-and-yii3.md) accepted by the owner with the §9
+      recommendations; rollout TASK-076 to TASK-079.
 - [ ] Generic PSR-15 middleware for Mezzio/Slim: in its own package, after the Laravel bridge, on demand
       (TDD-005 §9 Q4, owner 2026-12-28). 2026-12-29: the Yii3 bridge is the demand; the owner approved
       `apacheborys/keycloak-psr15-middleware` (public, baseline only); design TDD-006 §4.3, TASK-077.
@@ -288,7 +289,7 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
   - the stand's `yii3` app with three-app parity and a Keycloak outage check.
 - Five-role review in TDD-006 §10. Found: the Laravel bridge's later move to `SimpleCachePool` changes stored
   cache keys (now in §8, with an upgrade note); `local_user_not_found` is not a core reason (§9 Q5).
-- Waiting for the owner: TDD-006 and its five questions (§9). No code starts before.
+- The owner accepted TDD-006 with the five recommendations of §9 and merged #80. TASK-076 (client 0.9.0) starts.
 
 ### 2026-12-29 — TASK-073 and TASK-074 done; the Yii3 spike opens
 

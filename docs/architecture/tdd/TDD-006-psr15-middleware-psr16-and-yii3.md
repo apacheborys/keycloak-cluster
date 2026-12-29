@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Proposed 2026-12-29: waiting for the owner's decision (§9) |
+| Status | Accepted 2026-12-29 by the owner, with the recommendations of §9 |
 | Epic | [EPIC-009](../../backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Decision | [ADR 0016](../adr/0016-shared-bridge-core-for-framework-adapters.md) (Accepted, option A); [TDD-005](TDD-005-bridge-core-and-laravel.md) §9 Q1 and Q4 |
 | Evidence | [TASK-075](../../backlog/tasks/TASK-075-yii3-spike.md) (Yii3 spike) |
@@ -289,7 +289,7 @@ interface ExportableUserSourceInterface
 | Laravel 0.2.0 moves from `symfony/cache`'s `Psr16Adapter` to `SimpleCachePool`, so the stored keys change: the signing keys and the realm list are fetched again once; the deduplication window starts empty, so a redelivered event can be dispatched twice; the catch-up cursor is not found, so the next catch-up starts as a first run | The upgrade note says so and asks for `keycloak:events:catch-up` right after the deploy; listeners are already required to be idempotent (ADR 0015). The Yii3 bridge starts on `SimpleCachePool`, so it is not affected |
 | The export interface is implemented wrongly, for example `markExported()` not saved | `keycloak:check` and the export's rerun: a user created twice fails with Keycloak's conflict and is reported `FAILED` |
 
-## 9. Questions for the owner
+## 9. Decisions (the owner, 2026-12-29: the recommendations below)
 
 1. **PSR-16 in the client as an adapter class.** Recommended: `SimpleCachePool` in the client, and the factory
    takes either cache (§4.2). The alternative is a PSR-16 code path inside the signing-key cache, which doubles
