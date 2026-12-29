@@ -134,8 +134,10 @@ events-e2e: events-up ## Event delivery on both nodes: policy, signed delivery, 
 events-bootstrap: ## Demo realm: event storage, the catch-up's reader client, delivery to the Symfony route
 	python3 scripts/bootstrap-events.py
 
-events-flow: events-up migrate ## Keycloak changes reach the Symfony app's local copy: webhook, catch-up, reconcile, SQS, Pub/Sub
+events-flow: events-up migrate ## Keycloak changes reach the Symfony app's local copy: webhook contract, webhook, catch-up, reconcile, SQS, Pub/Sub
+	docker compose exec -T symfony php bin/console keycloak:events:webhook-check
 	python3 scripts/test-events-flow.py
+	docker compose exec -T symfony php bin/console keycloak:events:status
 
 events-fitness: events-up ## Fitness functions (TDD-004 §6): latency with the target down or slow, restart, payloads, bound
 	python3 scripts/test-events-fitness.py
@@ -202,10 +204,13 @@ up-laravel: .env ## Build and start the Laravel app, create its database, run it
 	done; echo "ready: http://localhost:$(LARAVEL_PORT)"
 	docker compose exec -T laravel php artisan migrate --force
 
-suite-laravel: ## Laravel app: bootstrap, export and first login, JWT answers equal to the Symfony app's, one copy of the logic
+suite-laravel: ## Laravel app: its advanced suite, bootstrap, export and first login, JWT answers and command results equal to the Symfony app's, one copy of the logic
 	./scripts/check-one-copy.sh
+	docker compose exec -T laravel composer run keycloak:advanced-suite
 	python3 scripts/test-laravel.py
+	python3 scripts/test-app-parity.py
 
-events-flow-laravel: events-up up-laravel ## Keycloak changes reach the Laravel app: webhook, catch-up, reconcile
-	python3 scripts/bootstrap-events.py
-	python3 scripts/test-laravel.py --events
+events-flow-laravel: events-up up-laravel ## Keycloak changes reach the Laravel app: webhook contract, webhook, catch-up, reconcile, SQS, Pub/Sub
+	docker compose exec -T laravel php artisan keycloak:events:webhook-check
+	python3 scripts/test-events-flow.py --app laravel
+	docker compose exec -T laravel php artisan keycloak:events:status

@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""The stand commands give the same results in the Symfony and Laravel apps (TASK-074). Run by `make suite-laravel`.
+
+Each command runs in both apps and must succeed in both. Where the operations are the same, the output must be the
+same too, once run ids, generated names, keys and times are masked. What may differ: each app's callsign, the
+framework's own names in step labels and printed configuration (jwt-policy:demo), and password-export's scenarios
+(each app exports the hashes its framework stores: Symfony's hashers, Laravel's bcrypt and argon drivers).
+"""
+
+import difflib
+import re
+import subprocess
+import sys
+
+from eventstand import ROOT
+
+APPS = {"symfony": ["symfony", "php", "bin/console"], "laravel": ["laravel", "php", "artisan"]}
+
+# Lines each app words in its framework's terms; masked before the comparison.
+FRAMEWORK_WORDS = [
+    (r"protected Symfony Security endpoint|protected Laravel guard endpoint", "protected endpoint"),
+    (r"KeycloakJwtAuthenticator|JwtRequestAuthenticator", "authenticator"),
+    (r"client / Symfony|client / Laravel", "client / app"),
+    (r"running firewall|running guard", "running app"),
+    (r"\b(symfony|laravel)\.<uuid>", "<callsign>.<uuid>"),  # each app has its own callsign
+]
+
+# Command, and whether its output must be the same (False: both must pass; the difference is described above).
+COMMANDS = [
+    ("keycloak:identifier-attribute:check", True),
+    ("keycloak:functional-suite", True),
+    ("keycloak:role-management:flow", True),
+    ("keycloak:jwt-authorization:flow", True),
+    ("keycloak:authenticator-failure:flow", True),
+    ("keycloak:custom-mapper:flow", True),
+    ("keycloak:local-id-fallback:flow", True),
+    ("keycloak:password-export:flow", False),
+    ("keycloak:jwt-policy:demo", False),
+    ("keycloak:events:webhook-check", True),
+]
+
+
+def normalise(text):
+    text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+    text = re.sub(r"^\[\d{4}-\d\d-\d\d [^\]]*\] .*$", "", text, flags=re.MULTILINE)  # log lines
+    text = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "<uuid>", text)
+    text = re.sub(r"\b[0-9a-f]{8,32}\b", "<hex>", text)
+    text = re.sub(r"\d{14}", "<stamp>", text)
+    text = re.sub(r"expires_in=\d+", "expires_in=N", text)
+    text = re.sub(r"after \d+\.\d s", "after N s", text)
+    for pattern, replacement in FRAMEWORK_WORDS:
+        text = re.sub(pattern, replacement, text)
+    # SymfonyStyle wraps blocks at the terminal width; compare words, line by line of the joined text.
+    lines = [line.strip(" -=") for line in text.splitlines()]
+    return [" ".join(line.split()) for line in lines if line]
+
+
+def run(app, command):
+    result = subprocess.run(
+        ["docker", "compose", "exec", "-T", *APPS[app], command],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return result.returncode, result.stdout + result.stderr
+
+
+def main():
+    failed = []
+    for command, same_output in COMMANDS:
+        results = {app: run(app, command) for app in APPS}
+        codes = {app: code for app, (code, _) in results.items()}
+        if any(codes.values()):
+            failed.append(command)
+            print(f"FAIL {command}: exit codes {codes}")
+            for app, (code, output) in results.items():
+                if code:
+                    print(f"--- {app}\n{output[-2000:]}")
+            continue
+        if same_output:
+            diff = list(
+                difflib.unified_diff(
+                    normalise(results["symfony"][1]),
+                    normalise(results["laravel"][1]),
+                    "symfony",
+                    "laravel",
+                    n=0,
+                    lineterm="",
+                )
+            )
+            if diff:
+                failed.append(command)
+                print(f"FAIL {command}: the outputs differ\n" + "\n".join(diff))
+                continue
+        print(f"OK   {command}" + ("" if same_output else " (both pass; output differs by design)"))
+    if failed:
+        print(f"\n{len(failed)} of {len(COMMANDS)} commands differ: {', '.join(failed)}")
+        return 1
+    print(f"\nAll {len(COMMANDS)} commands give the same results in both apps.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

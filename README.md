@@ -20,7 +20,9 @@ make demo   # build, start, bootstrap Keycloak, migrate, run all flows; idempote
 - Symfony app: http://localhost:8000; its [JWT endpoints](docs/stand/checks.md#jwt-debug-endpoints-symfony-http).
 - `make demo-sf8` runs the same flows in a second app on Symfony 8 (http://localhost:8008).
 - `make demo-laravel` runs a Laravel 13 app on laravel-keycloak-bridge (http://localhost:8009): bootstrap, password
-  export and first login, the same JWT answers as the Symfony app; `make events-flow-laravel` adds its events.
+  export and first login, the same JWT answers and command results as the Symfony app; `make events-flow-laravel`
+  adds its events. `keycloak:events:webhook-check` checks an app's webhook route with signed deliveries, and
+  `keycloak:events:status` shows what the events did.
 - `make lint` checks the stand's shell and Python scripts, the Dockerfile, and that `symfony/` and `symfony8/` share
   the same code.
 - `make e2e` runs the client's end-to-end tests against the stand (needs `../keycloak-php-client`).

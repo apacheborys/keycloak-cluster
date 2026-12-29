@@ -262,10 +262,29 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
 - [ ] Stand: `laravel` (TASK-073, and later `yii3`) service with the same flow suite.
       2026-12-29: `laravel` in review ([TASK-073](backlog/tasks/TASK-073-stand-laravel.md)): `make demo-laravel`,
       `make events-flow-laravel`, and the one-copy check; on bridge 0.1.1 (keycloak-cluster #77).
+      2026-12-29: the Symfony app's commands in the Laravel app, with the same results, and the webhook checks
+      `keycloak:events:webhook-check` and `keycloak:events:status` in all three apps: in review
+      ([TASK-074](backlog/tasks/TASK-074-laravel-commands.md)).
 
 ---
 
 ## Review log
+
+### 2026-12-29 — TASK-074: the Symfony app's commands in the Laravel app; webhook checks
+
+- The owner asked for the same commands in the Laravel app, with the same results, and for more than one command
+  to check the webhooks.
+- [TASK-074](backlog/tasks/TASK-074-laravel-commands.md):
+  - every Symfony stand command runs in the Laravel app on the core and the bridge, with
+    `keycloak:advanced-suite`;
+  - `scripts/test-app-parity.py` runs ten commands in both apps and compares their results;
+  - `keycloak:events:webhook-check` (11 signed-delivery scenarios) and `keycloak:events:status` are in the
+    Symfony, Symfony 8 and Laravel apps;
+  - `test-events-flow.py --app laravel` runs the five events paths on the Laravel app.
+- Changed from TASK-073: the Laravel guard runs in token mode, as the Symfony app's, because the flows' users are
+  in-memory.
+- Deferred, for a bridge patch: `keycloak:users:export` without `--model` fails on a mapped class that is not an
+  Eloquent model, although `keycloak:check` accepts it. Proposed: skip it with a note.
 
 ### 2026-12-24 — review of baseline work and this plan (5 roles)
 

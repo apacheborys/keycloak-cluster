@@ -30,12 +30,6 @@ Artisan::command('stand:user:show {email}', function (string $email) {
     $this->line(json_encode(Illuminate\Support\Facades\DB::table('users')->where('email', $email)->first(['id', 'keycloak_id'])));
 })->purpose('Print a local user\'s id and keycloak_id as JSON');
 
-Artisan::command('stand:events {--after=0}', function () {
-    $this->line(json_encode(Illuminate\Support\Facades\DB::table('keycloak_received_events')
-        ->where('id', '>', (int) $this->option('after'))->orderBy('id')->get()));
-})->purpose('Print the Keycloak events received after an id, as JSON');
-
 Artisan::command('stand:reset', function () {
-    Illuminate\Support\Facades\DB::table('keycloak_received_events')->delete();
     Illuminate\Support\Facades\DB::table('users')->where('email', 'like', 'laravel-stand-%')->delete();
-})->purpose('Remove the stand test users and the received events');
+})->purpose('Remove the stand test users');

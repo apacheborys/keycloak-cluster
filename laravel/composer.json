@@ -11,6 +11,7 @@
     "require": {
         "php": "^8.4",
         "apacheborys/laravel-keycloak-bridge": "^0.1.1",
+        "async-aws/sqs": "^2.0",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0"
     },
@@ -38,6 +39,31 @@
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+        ],
+        "keycloak:bootstrap": "php artisan keycloak:bootstrap",
+        "keycloak:signing-keys-refresh": "php artisan keycloak:signing-keys:refresh",
+        "keycloak:identifier-check": "php artisan keycloak:identifier-attribute:check",
+        "keycloak:jwt-policy": "php artisan keycloak:jwt-policy:demo",
+        "keycloak:functional-suite": "php artisan keycloak:functional-suite",
+        "keycloak:role-flow": "php artisan keycloak:role-management:flow",
+        "keycloak:jwt-flow": "php artisan keycloak:jwt-authorization:flow",
+        "keycloak:authenticator-failure-flow": "php artisan keycloak:authenticator-failure:flow",
+        "keycloak:mapper-flow": "php artisan keycloak:custom-mapper:flow",
+        "keycloak:local-id-fallback-flow": "php artisan keycloak:local-id-fallback:flow",
+        "keycloak:password-export-flow": "php artisan keycloak:password-export:flow",
+        "keycloak:events-webhook-check": "php artisan keycloak:events:webhook-check",
+        "keycloak:advanced-suite": [
+            "@keycloak:bootstrap",
+            "@keycloak:signing-keys-refresh",
+            "@keycloak:identifier-check",
+            "@keycloak:jwt-policy",
+            "@keycloak:functional-suite",
+            "@keycloak:role-flow",
+            "@keycloak:jwt-flow",
+            "@keycloak:authenticator-failure-flow",
+            "@keycloak:mapper-flow",
+            "@keycloak:local-id-fallback-flow",
+            "@keycloak:password-export-flow"
         ]
     },
     "extra": {
