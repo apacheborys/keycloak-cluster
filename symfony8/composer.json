@@ -90,7 +90,8 @@
         ],
         "keycloak:jwt-policy": "php bin/console keycloak:jwt-policy:demo",
         "keycloak:bootstrap": "php bin/console keycloak:bootstrap",
-        "keycloak:identifier-check": "php bin/console keycloak:identifier-attribute:check"
+        "keycloak:identifier-check": "php bin/console keycloak:identifier-attribute:check",
+        "keycloak:events-webhook-check": "php bin/console keycloak:events:webhook-check"
     },
     "conflict": {
         "symfony/symfony": "*"

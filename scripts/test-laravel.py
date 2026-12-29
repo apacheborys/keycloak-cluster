@@ -3,33 +3,29 @@
 
 - Bootstrap: the identifier attribute stays optional, also after a second run (ADR 0003).
 - Moving users: local users with bcrypt and argon2id hashes go to Keycloak with `keycloak:users:export`; each
-  logs in with its old password, and the protected route answers with the local user's id.
+  logs in with its old password, and the protected route answers with the local user's id (the identifier
+  claim, as the Symfony app's KeycloakJwtUser).
 - JWT: a token without the identifier claim, a missing, malformed, foreign-realm, wrong-audience, ID and forged
   token are refused with their reasons; the Symfony app gives the same status and reason for each (§6.3). The
   client parses a token before it checks the issuer, so a token without its required claims (an ID token has no
   `scope`, a master admin-cli token no `sub`) is `malformed_token`.
-- With `--events` (the events overlay, `make events-flow-laravel`): webhook, catch-up and reconcile reach the app.
+- Events: `make events-flow-laravel` runs `test-events-flow.py --app laravel` (TASK-074).
 """
 
 import base64
 import json
-import os
-import subprocess
-import sys
-import time
 import unittest
 import uuid
 
-from eventstand import GATEWAY, ROOT, admin_token, call, compose, env, wait_until
+from eventstand import GATEWAY, admin_token, call, compose, env, wait_until
 
 LARAVEL = "http://localhost:8009"
 SYMFONY = "http://localhost:8000"
 ROUTE = "/api/protected/me"
-LARAVEL_HOOK = "http://laravel:8000/keycloak/events"
 PREFIX = "laravel-stand-"
 FOREIGN_REALM = "laravel-stand-foreign"
 ATTRIBUTE = "external-user-id"
-EVENTS = "--events" in sys.argv
+EXPORT_MODEL = "--model=App\\Models\\User"
 
 
 def artisan(*args):
@@ -45,8 +41,8 @@ def answering(base):
         return False
 
 
-def protected(base, token=None):
-    status, body = call(base, "GET", ROUTE, token)
+def protected(base, token=None, route=ROUTE):
+    status, body = call(base, "GET", route, token)
     return status, body if isinstance(body, dict) else {}
 
 
@@ -136,7 +132,9 @@ class LaravelStandTest(unittest.TestCase):
 
     def test_2_exported_users_log_in_with_their_old_password(self):
         users = {algo: self.local_user(algo) for algo in ("bcrypt", "argon2id")}
-        output = artisan("keycloak:users:export")
+        # The stand also maps the flow commands' in-memory LocalUser and FixtureUser, which are not Eloquent models:
+        # the export would count them as failed, so it is given the model.
+        output = artisan("keycloak:users:export", EXPORT_MODEL)
         self.assertIn(": 2 exported,", output)
         for algo, (email, password, local_id) in users.items():
             with self.subTest(algo=algo):
@@ -148,7 +146,7 @@ class LaravelStandTest(unittest.TestCase):
                 status, body = protected(LARAVEL, token)
                 self.assertEqual(200, status, body)
                 self.assertEqual(local_id, body["user_identifier"])
-        self.assertIn(": 0 exported,", artisan("keycloak:users:export"), "a second run is a no-op")
+        self.assertIn(": 0 exported,", artisan("keycloak:users:export", EXPORT_MODEL), "a second run is a no-op")
 
     def refused_tokens(self):
         """Each token the apps must refuse, with the status and reason both give."""
@@ -267,65 +265,6 @@ class LaravelStandTest(unittest.TestCase):
                 symfony = protected(SYMFONY, token)
                 self.assertEqual((laravel[0], laravel[1].get("reason")), (symfony[0], symfony[1].get("reason")))
 
-    @unittest.skipUnless(EVENTS, "needs the events overlay: make events-flow-laravel")
-    def test_4_events_reach_the_app(self):
-        email, _, _ = self.local_user("argon2id")
-        artisan("keycloak:users:export")
-        keycloak_id = json.loads(artisan("stand:user:show", email))["keycloak_id"]
-
-        def received(event, after):
-            rows = json.loads(artisan("stand:events", f"--after={after}"))
-            return [r for r in rows if r["event"] == event and r["keycloak_user_id"] == keycloak_id]
-
-        def last_id():
-            rows = json.loads(artisan("stand:events"))
-            return rows[-1]["id"] if rows else 0
-
-        def rename(first_name):
-            status, user = self.admin_call("GET", f"/users/{keycloak_id}")
-            self.assertEqual(200, status)
-            status, _ = self.admin_call("PUT", f"/users/{keycloak_id}", {**user, "firstName": first_name})
-            self.assertEqual(204, status)
-
-        # The realm delivers to this app while the test runs, then to the Symfony app again (bootstrap-events.py).
-        events_bootstrap("on", LARAVEL_HOOK)
-        try:
-            artisan("keycloak:events:catch-up", "--since=now")
-            with self.subTest("webhook"):
-                after = last_id()
-                rename("Webhook")
-                wait_until("the webhook's user.updated", lambda: received("user.updated", after), timeout=30)
-            with self.subTest("catch-up"):
-                artisan("keycloak:events:catch-up")
-                after = last_id()
-                events_bootstrap("off", LARAVEL_HOOK)
-                rename("CatchUp")
-                time.sleep(1)
-                self.assertFalse(received("user.updated", after), "delivery is off")
-                artisan("keycloak:events:catch-up")
-                self.assertEqual(1, len(received("user.updated", after)), "one event from the store")
-                artisan("keycloak:events:catch-up")
-                self.assertEqual(1, len(received("user.updated", after)), "read again, dispatched once")
-            with self.subTest("reconcile"):
-                after = last_id()
-                artisan("keycloak:events:reconcile")
-                self.assertTrue(received("KeycloakUserReconciled", after))
-        finally:
-            events_bootstrap("on")
-
-
-def events_bootstrap(delivery, webhook_url=None):
-    extra = {"EVENTS_WEBHOOK_URL": webhook_url} if webhook_url else {}
-    result = subprocess.run(
-        [sys.executable, "scripts/bootstrap-events.py", "--delivery", delivery],
-        cwd=ROOT,
-        check=False,
-        capture_output=True,
-        text=True,
-        env={**os.environ, **extra},
-    )
-    assert result.returncode == 0, f"bootstrap-events.py --delivery {delivery}: {result.stdout}{result.stderr}"
-
 
 if __name__ == "__main__":
-    unittest.main(argv=[a for a in sys.argv if a != "--events"], verbosity=2)
+    unittest.main(verbosity=2)

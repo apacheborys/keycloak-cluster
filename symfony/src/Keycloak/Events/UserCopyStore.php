@@ -123,4 +123,62 @@ final readonly class UserCopyStore
             yield (string) $id;
         }
     }
+
+    /**
+     * How many times the event arrived (0: never), for keycloak:events:webhook-check.
+     */
+    public function receivedCount(string $realm, string $eventId): int
+    {
+        $count = $this->connection->fetchOne(
+            'SELECT received_count FROM keycloak_received_events WHERE realm = :realm AND event_id = :id',
+            ['realm' => $realm, 'id' => $eventId],
+        );
+
+        return $count === false ? 0 : (int) $count;
+    }
+
+    /**
+     * Removes what a check recorded for a user that exists only in the check.
+     */
+    public function forget(string $realm, string $userId): void
+    {
+        $this->connection->executeStatement(
+            'DELETE FROM keycloak_received_events WHERE realm = :realm AND user_id = :user',
+            ['realm' => $realm, 'user' => $userId],
+        );
+        $this->connection->executeStatement(
+            'DELETE FROM keycloak_user_copies WHERE realm = :realm AND keycloak_id = CAST(:user AS UUID)',
+            ['realm' => $realm, 'user' => $userId],
+        );
+    }
+
+    /**
+     * @return array{copies: int, deleted: int, events: list<array{type: string, events: int, deliveries: int,
+     *     last: string}>}
+     */
+    public function summary(string $realm): array
+    {
+        $copies = $this->connection->fetchAssociative(
+            'SELECT COUNT(*) FILTER (WHERE NOT deleted) AS active, COUNT(*) FILTER (WHERE deleted) AS deleted
+             FROM keycloak_user_copies WHERE realm = :realm',
+            ['realm' => $realm],
+        );
+        $events = $this->connection->fetchAllAssociative(
+            "SELECT type, COUNT(*) AS events, SUM(received_count) AS deliveries,
+                    TO_CHAR(MAX(occurred_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS last
+             FROM keycloak_received_events WHERE realm = :realm GROUP BY type ORDER BY type",
+            ['realm' => $realm],
+        );
+
+        return [
+            'copies' => (int) (is_array($copies) ? $copies['active'] : 0),
+            'deleted' => (int) (is_array($copies) ? $copies['deleted'] : 0),
+            'events' => array_map(static fn (array $row): array => [
+                'type' => (string) $row['type'],
+                'events' => (int) $row['events'],
+                'deliveries' => (int) $row['deliveries'],
+                'last' => (string) $row['last'],
+            ], $events),
+        ];
+    }
 }

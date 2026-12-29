@@ -38,7 +38,7 @@ return [
         'expose_infrastructure_failure_status' => true,
         // 'token': a KeycloakTokenUser built from the token, no database read.
         // 'provider': the guard's user provider loads the local user by the token's identifier.
-        'user' => env('KEYCLOAK_USER_MODE', 'token'),
+        'user' => 'token',
     ],
 
     'user_entities' => [
@@ -46,6 +46,18 @@ return [
         App\Models\User::class => [
             'realm' => env('KEYCLOAK_USER_REALM'),
             'attributes_map' => [['property' => 'id', 'required' => false]],
+        ],
+        // The flow commands' users (TASK-074), as the Symfony app's: an in-memory user with role creation, and a
+        // fixture user with a custom mapper.
+        App\Keycloak\LocalUser::class => [
+            'realm' => env('KEYCLOAK_USER_REALM'),
+            'attributes_map' => [['property' => 'id', 'required' => false]],
+            'role' => ['allow_creation' => true],
+        ],
+        App\Keycloak\FixtureUser::class => [
+            'realm' => env('KEYCLOAK_MAPPER_REALM'),
+            'attributes_map' => [['property' => 'id', 'required' => false]],
+            'mapper' => App\Keycloak\Mapper\FixtureUserMapper::class,
         ],
     ],
 

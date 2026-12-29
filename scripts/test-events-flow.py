@@ -9,9 +9,14 @@
    transport's contract (eventId attribute, message group = user id).
 5. Pub/Sub (TASK-065): the gcp-pubsub transport publishes to the emulator with ordering; `--via=pubsub` pulls the
    subscription and checks the eventId attribute and the ordering key (user id).
-Delivery is switched back on, over http, at the end, also after a failure.
+Delivery is switched back on, over http to the Symfony app, at the end, also after a failure.
+
+`--app laravel` runs the same paths on the Laravel app (TASK-074): delivery goes to its webhook route and the flow is
+its `php artisan keycloak:events:flow`.
 """
 
+import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -20,27 +25,38 @@ ROOT = Path(__file__).resolve().parents[1]
 COMPOSE = ["docker", "compose", "-f", "docker-compose.yml", "-f", "docker-compose.events.yml"]
 
 
-def run(*command):
+APPS = {
+    "symfony": {"console": ["symfony", "php", "bin/console"], "hook": None},
+    "laravel": {"console": ["laravel", "php", "artisan"], "hook": "http://laravel:8000/keycloak/events"},
+}
+
+
+def run(*command, env=None):
     print("+", " ".join(command), flush=True)
-    return subprocess.run(command, cwd=ROOT, check=False).returncode == 0
+    return subprocess.run(command, cwd=ROOT, check=False, env=env).returncode == 0
 
 
-def bootstrap(delivery, transport="http"):
-    return run(sys.executable, "scripts/bootstrap-events.py", "--delivery", delivery, "--transport", transport)
+def bootstrap(delivery, transport="http", hook=None):
+    env = {**os.environ, "EVENTS_WEBHOOK_URL": hook} if hook else None
+    return run(sys.executable, "scripts/bootstrap-events.py", "--delivery", delivery, "--transport", transport, env=env)
 
 
-def flow(via):
-    return run(*COMPOSE, "exec", "-T", "symfony", "php", "bin/console", "keycloak:events:flow", f"--via={via}")
+def flow(app, via):
+    return run(*COMPOSE, "exec", "-T", *app["console"], "keycloak:events:flow", f"--via={via}")
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--app", choices=sorted(APPS), default="symfony")
+    app = APPS[parser.parse_args().app]
+    hook = app["hook"]
     results = {}
     try:
-        results["webhook"] = bootstrap("on") and flow("webhook")
-        results["catch-up"] = bootstrap("off") and flow("catch-up")
-        results["reconcile"] = flow("reconcile")
-        results["sqs"] = bootstrap("on", "aws-sqs") and flow("sqs")
-        results["pubsub"] = bootstrap("on", "gcp-pubsub") and flow("pubsub")
+        results["webhook"] = bootstrap("on", hook=hook) and flow(app, "webhook")
+        results["catch-up"] = bootstrap("off", hook=hook) and flow(app, "catch-up")
+        results["reconcile"] = flow(app, "reconcile")
+        results["sqs"] = bootstrap("on", "aws-sqs") and flow(app, "sqs")
+        results["pubsub"] = bootstrap("on", "gcp-pubsub") and flow(app, "pubsub")
     finally:
         bootstrap("on")
     for via, ok in results.items():
