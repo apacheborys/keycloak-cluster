@@ -242,11 +242,12 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
 
 - [x] Spike Laravel directly on the client (guard + user provider + one Artisan command)
       before extracting anything. TASK-069, 2026-12-28: all four flows work; the core is proposed in ADR 0016.
-- [ ] Extract `apacheborys/keycloak-bridge-core` only for code the second adapter needs:
+- [x] Extract `apacheborys/keycloak-bridge-core` only for code the second adapter needs:
       user-entity mapping config, bootstrapper, JWT request authentication, webhook handling
       (TASK-070). The "migration runner" is dropped: the bundle has none, and password export stays
       per framework (TDD-005 §3). Symfony bundle 0.7.0 then depends on core (TASK-071).
-      2026-12-28: core 0.1.0 released (keycloak-bridge-core #1). Bundle on the core in review (TASK-071).
+      2026-12-28: core 0.1.0 released (keycloak-bridge-core #1); bundle 0.7.0 on the core released
+      (symfony-keycloak-bundle #40, TASK-071), and the stand runs on it.
 - [ ] `apacheborys/laravel-keycloak-bridge` (TASK-072): ServiceProvider, publishable `config/keycloak.php`,
       `keycloak` auth guard, Artisan commands (bootstrap, check, users:export, events:catch-up/reconcile),
       webhook route → Laravel events, Laravel hasher → algorithm id. Tests with Testbench.
@@ -448,7 +449,7 @@ Milestones (target versions; flashlight: names and order only, no dates):
 | M4 ✓ | Step 3a: new hash provider; EPIC-005, closed 2026-12-25 | extension 0.1.0, client 0.5.0, bundle 0.5.0 |
 | M5 ✓ | Quality baseline across all repositories (EPIC-007, closed 2026-12-26) | client 0.5.1, 0.5.2, 0.6.0; bundle 0.5.3 |
 | M6 ✓ | Step 4: webhooks through a transactional outbox (EPIC-008, closed 2026-12-28) | keycloak-event-delivery 0.1.0; client 0.7.0, 0.8.0; bundle 0.5.4, 0.6.0 |
-| M7 | Step 5: Laravel and Yii3 bridges (EPIC-009) | Laravel/Yii3 packages 0.1, core 0.1 if extracted |
+| M7 | Step 5: Laravel and Yii3 bridges (EPIC-009) | core 0.1.0, bundle 0.7.0 (released 2026-12-28); Laravel/Yii3 packages 0.1 |
 | later | Step 3b: bulk migration and cut-over safeguards (EPIC-006) | bundle minor |
 
 The 2026-12-25 project review split the old M4 (3a + 3b). The owner then set the order: quality (M5), webhooks
@@ -849,6 +850,20 @@ Still open for the owner, unchanged:
   ships in bundle 0.5.2.
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
+
+### 2026-12-28 — bundle 0.7.0 released; the stand on it (TASK-071 done)
+
+- The owner merged symfony-keycloak-bundle #40 and stand #74. Bundle 0.7.0 is tagged and has a GitHub release;
+  it is not on Packagist.
+- The release commit adds the core's VCS repository to the quick-start install and the upgrade notes: Composer
+  does not inherit repositories, so `composer require` of 0.7.0 needed it.
+- The stand pins bundle `^0.7` (core 0.1.0 in the locks), imports the moved classes by their core names, and
+  `shared-policy.php` reads the policy from the core authenticator. A fresh clone of the pin branch runs `make
+  demo`, `demo-sf8` and `events-flow` green.
+- Deferred: in that run, `events-flow` after `demo-sf8` recreated the Keycloak containers, and nginx kept their
+  old addresses until it was restarted. nginx resolves its upstreams once at start; a `resolver` with
+  re-resolution would remove the manual restart. Stand hardening, not blocking M7.
+- Next: TASK-072, the Laravel bridge.
 
 ### 2026-12-28 — core 0.1.0 released; TASK-071: the bundle on the core
 

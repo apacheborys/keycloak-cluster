@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use Apacheborys\KeycloakBridgeCore\Callsign\CallsignValuePrefixer;
+use Apacheborys\KeycloakBridgeCore\Config\UserEntityConfig;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakAuthenticationException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakAuthorizationException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakErrorContext;
@@ -14,10 +16,8 @@ use Apacheborys\KeycloakPhpClient\Exception\KeycloakServerException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakTransportException;
 use Apacheborys\KeycloakPhpClient\Service\KeycloakJwtAcceptanceServiceInterface;
 use Apacheborys\KeycloakPhpClient\ValueObject\KeycloakClientConfig;
-use Apacheborys\SymfonyKeycloakBridgeBundle\Model\UserEntityConfig;
 use Apacheborys\SymfonyKeycloakBridgeBundle\Security\Exception\KeycloakJwtAuthenticationException;
 use Apacheborys\SymfonyKeycloakBridgeBundle\Security\KeycloakJwtAuthenticator;
-use Apacheborys\SymfonyKeycloakBridgeBundle\Service\Internal\CallsignValuePrefixer;
 use App\Keycloak\LocalUser;
 use Closure;
 use Psr\Log\LoggerInterface;

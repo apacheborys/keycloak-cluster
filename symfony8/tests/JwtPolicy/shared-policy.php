@@ -63,7 +63,10 @@ try {
     $kernel->boot();
     $container = $kernel->getContainer();
     $services = [
-        [$container->get(KeycloakJwtAuthenticator::class), 'allowedIssuers', 'allowedAudiences'],
+        // Since bundle 0.7 the acceptance policy is held by the core's JwtRequestAuthenticator inside it.
+        [(new ReflectionProperty(KeycloakJwtAuthenticator::class, 'authenticator'))->getValue(
+            $container->get(KeycloakJwtAuthenticator::class),
+        ), 'allowedIssuers', 'allowedAudiences'],
         [$container->get(KeycloakJwtDebugController::class), 'allowedIssuers', 'allowedAudiences'],
         [$container->get(JwtPolicyDemoCommand::class), 'configuredIssuers', 'configuredAudiences'],
     ];
@@ -75,7 +78,7 @@ try {
             throw new RuntimeException($service::class . ' received a different audience policy.');
         }
     }
-    foreach ([$services[0][0], $services[2][0]] as $service) {
+    foreach ([$container->get(KeycloakJwtAuthenticator::class), $services[2][0]] as $service) {
         if ((new ReflectionProperty($service, 'exposeInfrastructureFailureStatus'))->getValue($service) !== false) {
             throw new RuntimeException($service::class . ' ignored the configured failure-status policy.');
         }

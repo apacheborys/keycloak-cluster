@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review — symfony-keycloak-bundle #40; release 0.7.0 after the owner approves |
+| Status | Done 2026-12-28 — bundle 0.7.0 released (symfony-keycloak-bundle #40); the stand runs on it (keycloak-cluster #75) |
 | Epic | [EPIC-009](../epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Design | [TDD-005](../../architecture/tdd/TDD-005-bridge-core-and-laravel.md) §4.3, §5, §7 |
 | Repos | `symfony-keycloak-bundle`, `keycloak-cluster` |
@@ -47,8 +47,10 @@ below).
     analyser asked.
 - **The deprecated `signature_validation_failed` reason** was announced for removal in 0.6, but 0.6 kept it. It
   now goes in 0.8.0, together with the aliases.
-- **CHANGELOG** `[Unreleased]`: upgrade notes, with a table of old and new names. The docs now name the core
+- **CHANGELOG** `[0.7.0]`: upgrade notes, with a table of old and new names. The docs now name the core
   classes.
+- **Release commit.** The quick-start install and the upgrade notes add the core's VCS repository: Composer does
+  not inherit repositories from dependencies, so `composer require` of 0.7.0 needs it until Packagist.
 
 ## Checks
 
@@ -61,21 +63,22 @@ below).
 
 ## Stand changes
 
-- **With the 0.7.0 pin, not in this task's stand PR.** The stand still pins 0.6, where the new property does not
-  exist. `tests/JwtPolicy/shared-policy.php` (both apps) reads private properties of the bundle's authenticator;
-  it will read the acceptance policy from the core authenticator inside it. This is a white-box test, not API.
-  The change was run in the fresh-clone check above.
-- **In this task's stand PR: `scripts/ci-local.sh`.** The tar filter `[ -e "$f" ] && printf` returned 1 when the last file of a batch did
-  not exist, such as a deletion not yet staged. With `pipefail`, every lane was then reported FAILED even though
-  all its steps passed. The filter is now an `if`.
-- **TDD-005 §4.3, as built:**
+- **#74: `scripts/ci-local.sh`.** The tar filter `[ -e "$f" ] && printf` returned 1 when the last file of a batch
+  did not exist, such as a deletion not yet staged. With `pipefail`, every lane was then reported FAILED even
+  though all its steps passed. The filter is now an `if`.
+- **#74: TDD-005 §4.3, as built:**
   - why the aliases load eagerly;
   - PHPStan resolves the old names but reports no deprecation, so the CHANGELOG is the notice.
-
-## Next, after the 0.7.0 release
-
-The stand pins bundle 0.7.0, takes the `shared-policy.php` change, and switches its imports to the core names. Until then, the stand's old names are the
-check that the aliases work.
+- **The pin PR, after the 0.7.0 release:**
+  - both apps require bundle `^0.7` and add the core's VCS repository; the locks add core 0.1.0;
+  - the apps import the moved classes by their core names;
+  - `tests/JwtPolicy/shared-policy.php` (both apps) reads private properties of the bundle's authenticator, a
+    white-box test and not API. It now reads the acceptance policy from the core authenticator inside it.
+- **Checked on a fresh clone of the pin branch** (`COMPOSE_PROJECT_NAME=kc-t71b`, bundle 0.7.0 and core 0.1.0
+  from their GitHub tags): `make demo`, `make demo-sf8` and `make events-flow` green, all five event paths.
+  - *Stand quirk, seen in this run; not from this change.* `events-flow` after `demo-sf8` recreated the Keycloak containers for the
+    events overlay, and nginx kept their old addresses (`no live upstreams`), so `make wait` timed out. Restarting
+    nginx fixed it. Recorded in the roadmap review log as deferred.
 
 ## Five-role review (product-lifecycle-5-roles, 2026-12-28)
 
@@ -101,3 +104,22 @@ check that the aliases work.
     boot.
   - Logs and redaction are the core's, checked by its tests and by the stand's JWT policy and failure flows.
   - No release, tag or Packagist step is taken without the owner.
+
+## Five-role review of the release and the pin (product-lifecycle-5-roles, 2026-12-28)
+
+- **Prototyper.** Nothing to explore: the pin repeats the fresh-clone check of 0.7.0 on the released tags.
+- **Builder.** No old class name is left in the apps' `src`, `tests` or `config`. The clone runs printed no
+  deprecation. `composer audit` of both locks finds no advisory.
+- **Sweeper.** The lock diff only adds the core and raises the bundle. `shared-policy.php` stays identical in both
+  apps, as `check-app-drift.sh` requires.
+- **Grower.**
+  - **Found and fixed.** The bundle README's install lacked the core's VCS repository, so `composer require` of
+    0.7.0 from the README needed a step it did not show (the quick-start got it in the release commit).
+    symfony-keycloak-bundle #41 adds it. The README commands, run in an empty project, install client 0.8.0,
+    core 0.1.0 and bundle 0.7.0.
+  - **Found and fixed.** `docs/stack.md` still named bundle 0.6.0 and had no core row; the roadmap's M7 row now
+    names the releases.
+- **Maintainer.**
+  - `shared-policy.php` reads private properties: a white-box check of the stand, not API, and it breaks loudly
+    when the bundle changes them.
+  - Deferred: nginx keeps old Keycloak addresses after the events overlay recreates the nodes (roadmap log).

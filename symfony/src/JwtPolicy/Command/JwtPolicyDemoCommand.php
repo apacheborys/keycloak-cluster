@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\JwtPolicy\Command;
 
-use Apacheborys\KeycloakPhpClient\Service\KeycloakJwtAcceptanceServiceInterface;
-use Apacheborys\SymfonyKeycloakBridgeBundle\Model\UserEntityConfig;
-use Apacheborys\SymfonyKeycloakBridgeBundle\Security\KeycloakJwtAuthenticator;
-use Apacheborys\SymfonyKeycloakBridgeBundle\Service\Internal\CallsignValuePrefixer;
+use Apacheborys\KeycloakBridgeCore\Callsign\CallsignValuePrefixer;
+use Apacheborys\KeycloakBridgeCore\Config\UserEntityConfig;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
+use Apacheborys\KeycloakPhpClient\Service\KeycloakJwtAcceptanceServiceInterface;
+use Apacheborys\SymfonyKeycloakBridgeBundle\Security\KeycloakJwtAuthenticator;
 use App\JwtPolicy\Demo\SignedTokenProvider;
 use App\JwtPolicy\PolicyEvaluator;
 use InvalidArgumentException;
