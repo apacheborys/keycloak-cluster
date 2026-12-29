@@ -238,7 +238,7 @@ local user copies up to date.
 
 ## Step 5 — other frameworks
 
-M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md). Spike done ([TASK-069](backlog/tasks/TASK-069-laravel-spike.md)); [ADR 0016](architecture/adr/0016-shared-bridge-core-for-framework-adapters.md) accepted (option A); design [TDD-005](architecture/tdd/TDD-005-bridge-core-and-laravel.md) Proposed; rollout TASK-070 to TASK-073 (TDD-005 §7).
+M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md). Spike done ([TASK-069](backlog/tasks/TASK-069-laravel-spike.md)); [ADR 0016](architecture/adr/0016-shared-bridge-core-for-framework-adapters.md) accepted (option A); design [TDD-005](architecture/tdd/TDD-005-bridge-core-and-laravel.md) accepted; rollout TASK-070 to TASK-073 (TDD-005 §7).
 
 - [x] Spike Laravel directly on the client (guard + user provider + one Artisan command)
       before extracting anything. TASK-069, 2026-12-28: all four flows work; the core is proposed in ADR 0016.
@@ -251,6 +251,9 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
 - [ ] `apacheborys/laravel-keycloak-bridge` (TASK-072): ServiceProvider, publishable `config/keycloak.php`,
       `keycloak` auth guard, Artisan commands (bootstrap, check, users:export, events:catch-up/reconcile),
       webhook route → Laravel events, Laravel hasher → algorithm id. Tests with Testbench.
+      2026-12-29: in review (laravel-keycloak-bridge #1,
+      [TASK-072](backlog/tasks/TASK-072-laravel-bridge.md)); the client's `PasswordDto::fromPhpHash()` recognises
+      the hash, so the bridge needs no hasher mapping.
 - [ ] `apacheborys/yii3-keycloak-bridge`: DI config, `yiisoft/auth` authentication method
       (PSR-15), console commands, PSR-14 events.
 - [ ] Generic PSR-15 middleware for Mezzio/Slim: in its own package, after the Laravel bridge, on demand
@@ -850,6 +853,19 @@ Still open for the owner, unchanged:
   ships in bundle 0.5.2.
 - Merged by the owner; bundle 0.5.2 released, and the stand apps require `^0.5.2` (`make suite`, `make suite-sf8`
   and `make legacy-hash` green). Next: item 4 (coverage floor).
+
+### 2026-12-29 — TASK-072: the Laravel bridge in review
+
+- The owner merged stand #75 (the stand on bundle 0.7.0) and bundle #41 (README: the core's repository).
+- [TASK-072](backlog/tasks/TASK-072-laravel-bridge.md): laravel-keycloak-bridge #1. It contains the provider, the
+  config, the `keycloak` guard in both user modes, Eloquent support, six commands and events. 110 Testbench tests
+  run against a PSR-18 fake Keycloak that signs real tokens. Local CI green on PHP 8.4 to 8.6, coverage 97.65%,
+  MSI 96%.
+- `events.enabled` requires a secret, as the core's handler does (a change from TDD-005).
+- Five-role review: the README example, a redundant Guzzle option and an unexplained raw config read are fixed.
+- Deferred: the Guzzle timeouts of the bridge are not under test (the tests bind the fake client). Low risk: the
+  values come straight from `keycloak.http`.
+- Next: the owner's decision on #1 and 0.1.0, then TASK-073.
 
 ### 2026-12-28 — bundle 0.7.0 released; the stand on it (TASK-071 done)
 
