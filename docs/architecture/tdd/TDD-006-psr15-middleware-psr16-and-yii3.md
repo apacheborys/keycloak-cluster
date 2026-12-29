@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted 2026-12-29 by the owner, with the recommendations of §9 |
+| Status | Accepted 2026-12-29 by the owner, with the recommendations of §9; amended 2026-12-29 by the owner's decision §9 Q6 (§4.6) |
 | Epic | [EPIC-009](../../backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Decision | [ADR 0016](../adr/0016-shared-bridge-core-for-framework-adapters.md) (Accepted, option A); [TDD-005](TDD-005-bridge-core-and-laravel.md) §9 Q1 and Q4 |
 | Evidence | [TASK-075](../../backlog/tasks/TASK-075-yii3-spike.md) (Yii3 spike) |
@@ -44,7 +44,8 @@ Non-goals:
 - Session (browser) login through `yiisoft/user`. The middleware is for bearer tokens of API requests, as the
   Symfony firewall and the Laravel guard are.
 - Mezzio and Slim packages. They use `keycloak-psr15-middleware` directly; the README shows the wiring.
-- Changes to the core. None are needed (TASK-075).
+- Changes to the core's existing classes. None are needed (TASK-075). The core 0.2.0 only adds the shared
+  configuration and assembly of §4.6 (amendment, §9 Q6).
 - Packagist (deferred by the owner): installation from GitHub tags.
 
 ## 3. Current state
@@ -63,14 +64,15 @@ Non-goals:
 ### 4.1 Packages
 
 ```
-keycloak-php-client 0.9  ←  keycloak-bridge-core 0.1  ←  keycloak-psr15-middleware 0.1  ←  yii3-keycloak-bridge 0.1
+keycloak-php-client 0.9  ←  keycloak-bridge-core 0.2  ←  keycloak-psr15-middleware 0.1  ←  yii3-keycloak-bridge 0.1
 ```
 
 | Package | Namespace | Requires |
 |---|---|---|
 | `apacheborys/keycloak-php-client` 0.9.0 | unchanged | + `psr/simple-cache ^3` |
 | `apacheborys/keycloak-psr15-middleware` | `Apacheborys\KeycloakPsr15\` | php ^8.4, core ^0.1, `psr/http-server-middleware ^1`, `psr/http-server-handler ^1`, `psr/http-factory ^1`, `psr/http-message ^1 \|\| ^2` |
-| `apacheborys/yii3-keycloak-bridge` | `Apacheborys\Yii3KeycloakBridge\` | core ^0.1, middleware ^0.1, client ^0.9, `yiisoft/auth`, `yiisoft/config`, `yiisoft/router`, `yiisoft/yii-console`, `psr/simple-cache ^3`, `symfony/console`, `guzzlehttp/guzzle ^7 \|\| ^8` |
+| `apacheborys/keycloak-bridge-core` 0.2.0 | unchanged | client ^0.9 (was `^0.8 \|\| ^0.9`), + `psr/http-client ^1`, `psr/http-factory ^1`, `psr/simple-cache ^3` (§4.6) |
+| `apacheborys/yii3-keycloak-bridge` | `Apacheborys\Yii3KeycloakBridge\` | core ^0.2, middleware ^0.1, client ^0.9, `yiisoft/auth`, `yiisoft/config`, `yiisoft/router`, `yiisoft/yii-console`, `psr/simple-cache ^3`, `symfony/console`, `guzzlehttp/guzzle ^7 \|\| ^8` |
 
 The Yii packages' constraints are the ones the `yiisoft/app-api` template locks when TASK-078 starts (the spike used
 `yiisoft/auth` 3.3). Each repository has the quality baseline of EPIC-007 and a lane in `scripts/ci-local.sh`,
@@ -241,6 +243,49 @@ interface ExportableUserSourceInterface
   `make suite-yii3` and `make events-flow-yii3`, like the Laravel targets. The one-copy check covers the new
   repositories.
 
+### 4.6 Core 0.2.0: the shared configuration and assembly (amendment, §9 Q6)
+
+TASK-078 found that about 470 lines of the Laravel bridge 0.1 hold no Laravel code, and that the Yii3 bridge needs
+the same lines: `Config\BridgeConfig` and `ConfigReader` (the checked `keycloak` array, about 270 lines) and the
+construction of the client and the core services in `KeycloakServiceProvider` (about 200). A second copy would
+pass the one-copy check, which looks for core classes, but would drift. They move to the core.
+
+- **`Config\BridgeConfig`** (from the Laravel bridge, the common keys only):
+  - `fromArray(array $config, string $prefix = 'keycloak')`: the keys and defaults of §4.4.1 and the Laravel
+    bridge, with errors that name the full key under `$prefix` (`apacheborys/yii3-keycloak-bridge.base_url …`);
+  - `clientConfig()` and `catchUpClientConfig()` build the client's `KeycloakClientConfig`; the second throws a
+    `LogicException` naming `<prefix>.events.catch_up.enabled` when the catch-up is off;
+  - keys one framework has, such as Laravel's `cache_store` and each bridge's `security.user` modes, stay in the
+    bridge. It reads them with the same reader.
+- **`Config\ConfigReader`** is public (it was internal in the Laravel bridge), with `oneOf($key, $allowed,
+  $default)` for a mode such as `security.user`.
+- **`Assembly\BridgeServices`.** One object, built from the config and the app's PSR objects. Each method builds
+  its service on first call and returns the same one afterwards, so a framework container exposes them as lazy
+  shared entries.
+  - It takes:
+    - the `BridgeConfig`;
+    - a PSR-18 client, PSR-17 request and stream factories;
+    - a PSR-6 pool or a PSR-16 cache (wrapped once in the client's `SimpleCachePool`);
+    - an `EventSinkInterface` and a PSR-3 logger;
+    - two optional closures: one that gives the app's custom mapper by class name (the container), and one that
+      gives the `PropertyReaderInterface` for a user class (Laravel's Eloquent reader).
+  - It returns:
+    - `keycloakHttpClient()`, `keycloakService()`;
+    - `userEntities()`, `callsignPrefixer()`;
+    - `jwtRequestAuthenticator()`, `bootstrapper()`, `signingKeyRefresher()`;
+    - `eventHandler()`, `webhookRequestHandler()`;
+    - `reconciler(LocalUserIteratorInterface)`, `catchUp(?CatchUpCursorStoreInterface)`: the app's iterator, and the
+      cache cursor store unless the app gives its own.
+  - The HTTP client and its timeouts stay in the bridge: Guzzle is the bridges' choice, not the core's.
+- **What the bridges keep.** The framework's container wiring, guards or middleware, commands, routes and the
+  user store. The Laravel bridge moves to the core's classes in 0.2.0, with `SimpleCachePool` (§9 Q2).
+- **Version.** New public classes, and the client constraint narrows to `^0.9`, so a minor: 0.2.0. The Laravel
+  bridge 0.1 keeps `^0.1` and is not affected.
+- **Tests.** `BridgeConfig` takes the Laravel bridge's config tests, with the framework keys removed and a test of
+  the prefix. `BridgeServices` is tested with a fake Keycloak (PSR-18) and in-memory caches: each service is built
+  once, a custom mapper comes from the closure, a mapper that is not a mapper is refused, the catch-up refuses
+  when it is off, a PSR-16 cache is wrapped. The core's Infection floor (94) holds.
+
 ## 5. Test plan (test pyramid)
 
 - **Client.** `SimpleCachePool` against a PSR-16 array cache: hit, miss, cached `null` and `false`, TTL from both
@@ -277,9 +322,11 @@ interface ExportableUserSourceInterface
    with `^0.8 || ^0.9` (§9 Q2). Releases need the owner's approval.
 2. **TASK-077.** `keycloak-psr15-middleware` 0.1.0: the middleware, the webhook handler, CI, a README with
    Mezzio and Slim wiring.
-3. **TASK-078.** `yii3-keycloak-bridge` 0.1.0: config plugin, DI, authentication, events, commands, tests.
-4. **TASK-079.** The stand's `yii3` app and its commands, the three-app parity, the outage check.
-5. **Then** the M7 close: EPIC-009 acceptance, and the whole-codebase five-role audit before M8.
+3. **TASK-080.** Core 0.2.0: `BridgeConfig`, `ConfigReader` and `BridgeServices` (§4.6). The release needs the
+   owner's approval.
+4. **TASK-078.** `yii3-keycloak-bridge` 0.1.0 on core 0.2: config plugin, DI, authentication, events, commands, tests.
+5. **TASK-079.** The stand's `yii3` app and its commands, the three-app parity, the outage check.
+6. **Then** the M7 close: EPIC-009 acceptance, and the whole-codebase five-role audit before M8.
 
 ## 8. Risks
 
@@ -310,6 +357,10 @@ interface ExportableUserSourceInterface
 5. **`local_user_not_found` in the core.** Recommended: leave the core 0.1 as it is, and add the case to
    `FailureReason` with a fixed 401 in the core's next minor, when something else needs one. Until then the reason
    string is a constant in the Laravel bridge and in the middleware, checked by the parity script.
+
+6. **Shared configuration and assembly in the core** (the owner, 2026-12-29, after TASK-078's first step). The
+   options were to move the Laravel bridge's framework-free configuration and assembly into the core 0.2.0 (A),
+   or to copy them into the Yii3 bridge (B). The owner chose A: §4.6.
 
 ## 10. Review (five roles, 2026-12-29)
 

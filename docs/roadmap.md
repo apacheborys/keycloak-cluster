@@ -261,7 +261,9 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
       `yiisoft/auth`'s middleware loses the failure reason and 503, so the bridge needs the PSR-15 middleware; the
       app provides the users to export. 2026-12-29: design
       [TDD-006](architecture/tdd/TDD-006-psr15-middleware-psr16-and-yii3.md) accepted by the owner with the §9
-      recommendations; rollout TASK-076 to TASK-079.
+      recommendations; rollout TASK-076 to TASK-079. 2026-12-29: the owner amended it (§4.6, §9 Q6): the
+      shared configuration and assembly go into the core 0.2.0 first
+      ([TASK-080](backlog/tasks/TASK-080-core-shared-assembly.md)).
 - [ ] Generic PSR-15 middleware for Mezzio/Slim: in its own package, after the Laravel bridge, on demand
       (TDD-005 §9 Q4, owner 2026-12-28). 2026-12-29: the Yii3 bridge is the demand; the owner approved
       `apacheborys/keycloak-psr15-middleware` (public, baseline only); design TDD-006 §4.3, TASK-077.
@@ -307,6 +309,13 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
 - The owner merged it; 0.1.0 is released. Found at the release: the new repository lacked the `main` and `tags`
   rulesets and the Actions limits of the others. They were copied from `yii3-keycloak-bridge`.
 - Next: TASK-078, the Yii3 bridge.
+- TASK-078, step 1: the `yiisoft/config` plugin merges a vendor package's `params`, `di` and console commands
+  into a fresh `yiisoft/app-api` app, and the app's params override them recursively. The template has no
+  `yiisoft/auth`, `yiisoft/cache` or `yiisoft/security`.
+- Found at that step: about 470 lines of the Laravel bridge (its config parser and its service assembly) have no
+  Laravel code, and the Yii3 bridge needs them. The owner chose to move them into the core 0.2.0 (TDD-006 §4.6,
+  §9 Q6). [TASK-080](backlog/tasks/TASK-080-core-shared-assembly.md) is in review (keycloak-bridge-core #3).
+  Deferred: the core's Infection floor from 94 to 95.
 
 ### 2026-12-29 — TASK-073 and TASK-074 done; the Yii3 spike opens
 
