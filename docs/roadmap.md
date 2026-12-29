@@ -265,8 +265,8 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
 - [ ] Generic PSR-15 middleware for Mezzio/Slim: in its own package, after the Laravel bridge, on demand
       (TDD-005 §9 Q4, owner 2026-12-28). 2026-12-29: the Yii3 bridge is the demand; the owner approved
       `apacheborys/keycloak-psr15-middleware` (public, baseline only); design TDD-006 §4.3, TASK-077.
-      2026-12-29: in review ([TASK-077](backlog/tasks/TASK-077-psr15-middleware.md), keycloak-psr15-middleware #1);
-      release 0.1.0 after the owner's approval.
+      2026-12-29: done ([TASK-077](backlog/tasks/TASK-077-psr15-middleware.md), keycloak-psr15-middleware #1);
+      0.1.0 released.
 - [ ] Stand: `laravel` (TASK-073, and later `yii3`) service with the same flow suite.
       2026-12-29: `laravel` done ([TASK-073](backlog/tasks/TASK-073-stand-laravel.md), #77): `make demo-laravel`,
       `make events-flow-laravel`, and the one-copy check; on bridge 0.1.1.
@@ -304,6 +304,9 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
 - [TASK-077](backlog/tasks/TASK-077-psr15-middleware.md) is in review (keycloak-psr15-middleware #1): the JWT
   middleware and the webhook handler, at a 100% mutation floor. Infection and the review removed a pair check
   and a constant (TDD-006 §4.3.1, as built). A run against a real Keycloak comes with TASK-078 and TASK-079.
+- The owner merged it; 0.1.0 is released. Found at the release: the new repository lacked the `main` and `tags`
+  rulesets and the Actions limits of the others. They were copied from `yii3-keycloak-bridge`.
+- Next: TASK-078, the Yii3 bridge.
 
 ### 2026-12-29 — TASK-073 and TASK-074 done; the Yii3 spike opens
 

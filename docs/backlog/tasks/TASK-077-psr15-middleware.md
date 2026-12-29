@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review: keycloak-psr15-middleware #1; release 0.1.0 after the owner's approval |
+| Status | Done 2026-12-29: keycloak-psr15-middleware #1 merged by the owner; 0.1.0 released |
 | Epic | [EPIC-009](../epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Design | [TDD-006](../../architecture/tdd/TDD-006-psr15-middleware-psr16-and-yii3.md) §4.3 (accepted 2026-12-29) |
 | Repos | `keycloak-psr15-middleware`; this stand (docs) |
@@ -80,5 +80,7 @@ condition as an equivalent mutant.
 
 ## Next
 
-1. The owner merges keycloak-psr15-middleware #1 and approves the 0.1.0 release.
+1. ~~The owner merges keycloak-psr15-middleware #1 and approves the 0.1.0 release.~~ Done 2026-12-29. At the
+   release, the repository got the `main` and `tags` rulesets and the Actions limits of the other repositories
+   (selected actions only, read-only workflow token): they had not been copied when it was created.
 2. TASK-078: `yii3-keycloak-bridge` 0.1.0, which starts by proving the `yiisoft/config` plugin.
