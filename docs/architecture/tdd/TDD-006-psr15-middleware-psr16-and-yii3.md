@@ -122,6 +122,9 @@ new KeycloakAuthenticationMiddleware(
   - That reason is not in the core's `FailureReason`: the Laravel bridge has it as its own constant. The
     middleware gets one too, so the string is in two adapters (§9 Q5).
 - **Optional paths.** None. Routing decides where the middleware runs, as in Mezzio and Slim.
+- *As built (TASK-077):* the constructor also takes the resolver (`resolveIdentity:`, attribute `identity` by
+  default), and the check that the attribute and resolver come together is gone. It guarded no case the simpler
+  form leaves open.
 
 #### 4.3.2 `KeycloakWebhookHandler`
 
