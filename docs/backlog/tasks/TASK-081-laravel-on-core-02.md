@@ -46,8 +46,8 @@ still had `BridgeConfig` and `ConfigReader`, which moved into core 0.2, and repe
 
 ## Checks
 
-- laravel-keycloak-bridge local CI passed on PHP 8.4, 8.5 and 8.6: 111 tests, line coverage 96.85%, mutation code
-  coverage 100%, covered MSI 96%.
+- laravel-keycloak-bridge local CI passed on PHP 8.4, 8.5 and 8.6, on the final commit: 111 tests, line coverage
+  96.86%, mutation code coverage 100%, covered MSI 97%.
 - symfony-keycloak-bundle local CI passed on PHP 8.4, 8.5 and 8.6 with Symfony 7.4 and 8.2: 244 tests, on core
   0.2.0 and client 0.9.0. The same tests also pass on core 0.1.1 and client 0.8.0.
 - The stand, with all apps on core 0.2.0:
@@ -58,6 +58,22 @@ still had `BridgeConfig` and `ConfigReader`, which moved into core 0.2, and repe
   The results are in the roadmap review log of 2026-12-30.
 - **Temporary.** The stand takes the bundle and the Laravel bridge from their PR branches. They move to the releases
   before this is merged.
+
+## Five-role review (product-lifecycle-5-roles, 2026-12-30)
+
+- **Prototyper.** The two PR branches are temporary, and Next lists them. The outbox idea is recorded as Step 6
+  and not designed yet.
+- **Builder.** The 0.1 container entries keep resolving, with a test. The upgrade steps for the removed classes are
+  in the CHANGELOG. Both lines of the bundle are tested.
+- **Sweeper.** 334 lines and two dependencies (`symfony/cache`, `psr/cache`) leave the Laravel bridge. The core
+  keeps the config tests of its own keys. The stand has one line of versions.
+- **Grower.** A Symfony app can now take the same client and core as the other bridges, and the bundle's quick start
+  shows the timeouts.
+- **Maintainer.**
+  - The cache keys change once (CHANGELOG).
+  - The client's keys hold URLs, so SimpleCachePool hashes them (`kc.` + xxh128). The core's keys start with
+    `keycloak_bridge.`. Neither can collide with an app's own keys in a shared Laravel store.
+  - The admin token stays in the app's cache, as in 0.1.
 
 ## Next
 
