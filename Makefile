@@ -13,6 +13,8 @@ SYMFONY8_PORT ?= 8008
 export SYMFONY8_PORT
 LARAVEL_PORT ?= 8009
 export LARAVEL_PORT
+YII3_PORT ?= 8010
+export YII3_PORT
 # Legacy password hash provider (ADR 0011): a pinned release, checked against a checksum kept here, never one
 # downloaded next to the jar. `make extension-local` builds EXTENSION_SRC instead, for unreleased changes.
 EXTENSION_VERSION ?= 0.1.0
@@ -33,7 +35,7 @@ EVENTS_SQS_JAR = extensions/keycloak-event-delivery-aws-sqs.jar
 EVENTS_PUBSUB_JAR = extensions/keycloak-event-delivery-gcp-pubsub.jar
 COMPOSE_EVENTS = docker compose -f docker-compose.yml -f docker-compose.events.yml
 
-.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-extension-local events-up events-e2e events-bootstrap events-flow events-fitness events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8 demo-laravel up-laravel suite-laravel events-flow-laravel
+.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-extension-local events-up events-e2e events-bootstrap events-flow events-fitness events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8 demo-laravel up-laravel suite-laravel events-flow-laravel demo-yii3 up-yii3 suite-yii3 events-flow-yii3
 
 help: ## List the targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{ printf "  make %-12s %s\n", $$1, $$2 }'
@@ -205,7 +207,7 @@ up-laravel: .env ## Build and start the Laravel app, create its database, run it
 	docker compose exec -T laravel php artisan migrate --force
 
 suite-laravel: ## Laravel app: its advanced suite, bootstrap, export and first login, JWT answers and command results equal to the Symfony app's, one copy of the logic
-	./scripts/check-one-copy.sh
+	./scripts/check-one-copy.sh laravel
 	docker compose exec -T laravel composer run keycloak:advanced-suite
 	python3 scripts/test-laravel.py
 	python3 scripts/test-app-parity.py
@@ -214,3 +216,28 @@ events-flow-laravel: events-up up-laravel ## Keycloak changes reach the Laravel 
 	docker compose exec -T laravel php artisan keycloak:events:webhook-check
 	python3 scripts/test-events-flow.py --app laravel
 	docker compose exec -T laravel php artisan keycloak:events:status
+
+demo-yii3: .env up wait bootstrap migrate up-yii3 suite-yii3 ## The Yii3 app on yii3-keycloak-bridge (./yii3, port 8010 or YII3_PORT; TASK-079)
+	@echo "Yii3 demo is green."
+
+up-yii3: .env ## Build and start the Yii3 app, create its database and tables
+	docker compose --profile yii3 up -d --build yii3
+	docker compose exec -T postgres bash /docker-entrypoint-initdb.d/02-symfony-db.sh
+	@# The container installs vendor/ on first start, then serves on $(YII3_PORT).
+	@deadline=$$(( $$(date +%s) + $(WAIT_SECONDS) )); \
+	until curl -s -o /dev/null http://localhost:$(YII3_PORT)/; do \
+	  (( $$(date +%s) < deadline )) || { echo "timeout waiting for the Yii3 app" >&2; exit 1; }; \
+	  sleep 3; \
+	done; echo "ready: http://localhost:$(YII3_PORT)"
+	docker compose exec -T yii3 ./yii stand:schema
+
+suite-yii3: ## Yii3 app: its advanced suite, bootstrap, export and first login, JWT answers, the outage, command results equal to the Symfony app's
+	./scripts/check-one-copy.sh yii3
+	docker compose exec -T yii3 composer run keycloak:advanced-suite
+	python3 scripts/test-yii3.py
+	python3 scripts/test-app-parity.py --apps symfony,yii3
+
+events-flow-yii3: events-up up-yii3 ## Keycloak changes reach the Yii3 app: webhook contract, webhook, catch-up, reconcile, SQS, Pub/Sub
+	docker compose exec -T yii3 ./yii keycloak:events:webhook-check
+	python3 scripts/test-events-flow.py --app yii3
+	docker compose exec -T yii3 ./yii keycloak:events:status

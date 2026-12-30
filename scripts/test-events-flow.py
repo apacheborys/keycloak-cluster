@@ -11,8 +11,8 @@
    subscription and checks the eventId attribute and the ordering key (user id).
 Delivery is switched back on, over http to the Symfony app, at the end, also after a failure.
 
-`--app laravel` runs the same paths on the Laravel app (TASK-074): delivery goes to its webhook route and the flow is
-its `php artisan keycloak:events:flow`.
+`--app laravel` runs the same paths on the Laravel app (TASK-074), `--app yii3` on the Yii3 app (TASK-079): delivery
+goes to the app's webhook route and the flow is its own `keycloak:events:flow`.
 """
 
 import argparse
@@ -28,6 +28,7 @@ COMPOSE = ["docker", "compose", "-f", "docker-compose.yml", "-f", "docker-compos
 APPS = {
     "symfony": {"console": ["symfony", "php", "bin/console"], "hook": None},
     "laravel": {"console": ["laravel", "php", "artisan"], "hook": "http://laravel:8000/keycloak/events"},
+    "yii3": {"console": ["yii3", "./yii"], "hook": "http://yii3:8000/keycloak/events"},
 }
 
 

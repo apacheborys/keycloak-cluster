@@ -255,7 +255,7 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
       [TASK-072](backlog/tasks/TASK-072-laravel-bridge.md)); the client's `PasswordDto::fromPhpHash()` recognises
       the hash, so the bridge needs no hasher mapping. 2026-12-29: merged, 0.1.0 released (GitHub tag only).
       0.1.1 (laravel-keycloak-bridge #2, released 2026-12-29) accepts Guzzle 8, which a new Laravel 13 app locks.
-- [ ] `apacheborys/yii3-keycloak-bridge`: DI config, `yiisoft/auth` authentication method
+- [x] `apacheborys/yii3-keycloak-bridge`: DI config, `yiisoft/auth` authentication method
       (PSR-15), console commands, PSR-14 events.
       2026-12-29: spike done ([TASK-075](backlog/tasks/TASK-075-yii3-spike.md)): the core works unchanged;
       `yiisoft/auth`'s middleware loses the failure reason and 503, so the bridge needs the PSR-15 middleware; the
@@ -264,17 +264,21 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
       recommendations; rollout TASK-076 to TASK-079. 2026-12-29: the owner amended it (§4.6, §9 Q6): the
       shared configuration and assembly go into the core 0.2.0 first
       ([TASK-080](backlog/tasks/TASK-080-core-shared-assembly.md), core 0.2.0 released 2026-12-30).
+      2026-12-30: done ([TASK-078](backlog/tasks/TASK-078-yii3-bridge.md), yii3-keycloak-bridge #1); 0.1.0 released
+      (GitHub tag only), on keycloak-psr15-middleware 0.1.2.
 - [ ] Generic PSR-15 middleware for Mezzio/Slim: in its own package, after the Laravel bridge, on demand
       (TDD-005 §9 Q4, owner 2026-12-28). 2026-12-29: the Yii3 bridge is the demand; the owner approved
       `apacheborys/keycloak-psr15-middleware` (public, baseline only); design TDD-006 §4.3, TASK-077.
       2026-12-29: done ([TASK-077](backlog/tasks/TASK-077-psr15-middleware.md), keycloak-psr15-middleware #1);
-      0.1.0 released.
+      0.1.0 released. 2026-12-30: 0.1.1 (core 0.2) and 0.1.2 (the no-token answer of the other apps,
+      keycloak-psr15-middleware #3) released.
 - [ ] Stand: `laravel` (TASK-073, and later `yii3`) service with the same flow suite.
       2026-12-29: `laravel` done ([TASK-073](backlog/tasks/TASK-073-stand-laravel.md), #77): `make demo-laravel`,
       `make events-flow-laravel`, and the one-copy check; on bridge 0.1.1.
       2026-12-29: the Symfony app's commands in the Laravel app, with the same results, and the webhook checks
       `keycloak:events:webhook-check` and `keycloak:events:status` in all three apps: done
       ([TASK-074](backlog/tasks/TASK-074-laravel-commands.md), #78). `yii3` follows the Yii3 bridge.
+      2026-12-30: `yii3` in review ([TASK-079](backlog/tasks/TASK-079-stand-yii3.md), #85), on bridge 0.1.0.
 
 ---
 
@@ -336,6 +340,27 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
       user in both bridges, with the bulk migration (EPIC-006).
 - The owner merged keycloak-psr15-middleware #2; 0.1.1 is released. The bridge's local CI passed again against
   the release, on a fresh clone of yii3-keycloak-bridge #1.
+- [TASK-079](backlog/tasks/TASK-079-stand-yii3.md) is in review as a draft (branch `feat/task-079-stand-yii3`): the
+  stand's `yii3` app with the other apps' commands.
+  - Passed: `make suite-yii3`; the three-app parity check (10 of 10 commands); `make events-flow-yii3` (5 of 5
+    paths).
+  - Found and fixed: the middleware answered a request without a token unlike the other apps
+    (keycloak-psr15-middleware #3, proposed 0.1.2). The Yii3 bridge did not bind the catch-up cursor store
+    (yii3-keycloak-bridge #1).
+  - As built: with Keycloak down, a cached key still verifies, and an uncached one gets 401
+    `token_validation_failed`, not the 503 TDD-006 §5 expected.
+  - Five-role review (2026-12-30), in TASK-079. Deferred:
+    - an HTTP client timeout for the Symfony apps, which wait 60 s for a key during an outage;
+    - the Laravel app's unused imports.
+- The owner merged keycloak-psr15-middleware #3; 0.1.2 is released. The Yii3 bridge requires `^0.1.2`, and its local
+  CI passed (59 tests). `make suite-yii3` passed again on the release. Five-role review of this release step
+  (2026-12-30): no findings.
+  - Checked: the CHANGELOG compare links; the stand's lock (middleware 0.1.2 at the merge commit, the bridge at
+    f32a966); the bridge's consumer test takes the middleware by its constraint.
+  - The ruleset that restricts tag creation let the owner's token through.
+- The owner merged yii3-keycloak-bridge #1; 0.1.0 is released (GitHub tag only). The owner merged #84 (the TASK-078
+  docs). TASK-079 moves to the bridge `^0.1`. `make demo-yii3` passed on a fresh clone with empty volumes (kc-t79); #85 is out of
+  draft.
 
 ### 2026-12-29 — TASK-073 and TASK-074 done; the Yii3 spike opens
 

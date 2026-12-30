@@ -271,6 +271,65 @@ services:
     networks:
       - keycloak-net
 
+  # The Yii3 app on yii3-keycloak-bridge (TDD-006 §4.5, TASK-079): `make demo-yii3`. Same image and entrypoint as
+  # the Laravel app; its own database and callsign.
+  yii3:
+    profiles: [yii3]
+    build:
+      context: .
+      dockerfile: symfony.Dockerfile
+      args:
+        PHP_VERSION: ${SYMFONY_PHP_VERSION:-8.4}
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: "false"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: ${POSTGRES_DB_YII3:-yii3}
+      DB_USERNAME: ${POSTGRES_USER_SYM}
+      DB_PASSWORD: ${POSTGRES_PASSWORD_SYM}
+      KEYCLOAK_BASE_URL: ${KEYCLOAK_BRIDGE_BASE_URL:-http://localhost:8080}
+      KEYCLOAK_CALLSIGN: yii3
+      KEYCLOAK_CLIENT_REALM: ${KEYCLOAK_BRIDGE_CLIENT_REALM}
+      KEYCLOAK_USER_REALM: ${KEYCLOAK_BRIDGE_USER_REALM}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_BRIDGE_CLIENT_ID}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_BRIDGE_CLIENT_SECRET}
+      KEYCLOAK_TOKEN_ISSUER: ${KEYCLOAK_BRIDGE_TOKEN_ISSUER:-http://localhost:8080/realms/demo}
+      KEYCLOAK_AUDIENCE: ${KEYCLOAK_BRIDGE_AUDIENCE:-account}
+      # Keycloak events: the same demo secret and reader client as the Symfony app (`make events-bootstrap`).
+      KEYCLOAK_EVENTS_ENABLED: "1"
+      KEYCLOAK_EVENTS_SECRET: ${EVENTS_WEBHOOK_SECRET:-stand-events-secret-not-for-production}
+      KEYCLOAK_EVENTS_CATCH_UP_ENABLED: "1"
+      KEYCLOAK_EVENTS_CLIENT_ID: ${KEYCLOAK_EVENTS_READER_CLIENT_ID:-events-reader}
+      KEYCLOAK_EVENTS_CLIENT_SECRET: ${KEYCLOAK_EVENTS_READER_CLIENT_SECRET:-local-events-reader-secret-not-for-production}
+      # The flow commands (TASK-074, TASK-079): the custom-mapper realm and client, and the SQS and Pub/Sub consumers.
+      KEYCLOAK_MAPPER_REALM: ${KEYCLOAK_BRIDGE_MAPPER_REALM}
+      KEYCLOAK_MAPPER_CLIENT_ID: ${KEYCLOAK_BRIDGE_MAPPER_CLIENT_ID}
+      KEYCLOAK_MAPPER_CLIENT_SECRET: ${KEYCLOAK_BRIDGE_MAPPER_CLIENT_SECRET}
+      KEYCLOAK_MAPPER_SCOPE: ${KEYCLOAK_BRIDGE_MAPPER_SCOPE}
+      KEYCLOAK_MAPPER_ROLE_PREFIX: ${KEYCLOAK_BRIDGE_MAPPER_ROLE_PREFIX}
+      KEYCLOAK_MAPPER_ROLE_SUFFIX: ${KEYCLOAK_BRIDGE_MAPPER_ROLE_SUFFIX}
+      KEYCLOAK_EVENTS_SQS_ENDPOINT: ${KEYCLOAK_EVENTS_SQS_ENDPOINT:-http://elasticmq:9324}
+      KEYCLOAK_EVENTS_SQS_QUEUE_URL: ${KEYCLOAK_EVENTS_SQS_QUEUE_URL:-http://elasticmq:9324/000000000000/keycloak-events.fifo}
+      KEYCLOAK_EVENTS_SQS_REGION: ${KEYCLOAK_EVENTS_SQS_REGION:-eu-west-1}
+      KEYCLOAK_EVENTS_SQS_ACCESS_KEY_ID: stand
+      KEYCLOAK_EVENTS_SQS_SECRET_ACCESS_KEY: stand-not-a-secret
+      KEYCLOAK_EVENTS_PUBSUB_ENDPOINT: ${KEYCLOAK_EVENTS_PUBSUB_ENDPOINT:-http://pubsub:8085}
+      KEYCLOAK_EVENTS_PUBSUB_SUBSCRIPTION: ${KEYCLOAK_EVENTS_PUBSUB_SUBSCRIPTION:-projects/keycloak-stand/subscriptions/keycloak-events}
+      KEYCLOAK_LOCALHOST_PROXY: ${KEYCLOAK_LOCALHOST_PROXY:-1}
+      KEYCLOAK_LOCALHOST_PROXY_PORT: ${KEYCLOAK_LOCALHOST_PROXY_PORT:-8080}
+      KEYCLOAK_LOCALHOST_PROXY_TARGET: ${KEYCLOAK_LOCALHOST_PROXY_TARGET:-nginx:80}
+    working_dir: /app
+    volumes:
+      - ./yii3:/app
+    ports:
+      - "${STAND_BIND_ADDRESS:-127.0.0.1}:${YII3_PORT:-8010}:8000"
+    networks:
+      - keycloak-net
+
 volumes:
   postgres-data:
 

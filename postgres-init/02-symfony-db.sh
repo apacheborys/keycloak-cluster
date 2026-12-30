@@ -23,4 +23,8 @@ WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${POSTGRES_DB_SYM8:-s
 -- The Laravel app (TASK-073); make demo-laravel re-runs this script as well.
 SELECT 'CREATE DATABASE "${POSTGRES_DB_LARAVEL:-laravel}" OWNER "${POSTGRES_USER_SYM}"'
 WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${POSTGRES_DB_LARAVEL:-laravel}')\gexec
+
+-- The Yii3 app (TASK-079); make demo-yii3 re-runs this script as well.
+SELECT 'CREATE DATABASE "${POSTGRES_DB_YII3:-yii3}" OWNER "${POSTGRES_USER_SYM}"'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${POSTGRES_DB_YII3:-yii3}')\gexec
 EOSQL

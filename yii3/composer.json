@@ -1,0 +1,130 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "apacheborys/keycloak-cluster-yii3",
+    "type": "project",
+    "description": "The stand's Yii3 app on yii3-keycloak-bridge (keycloak-cluster TASK-079), from the yiisoft/app-api template.",
+    "keywords": [
+        "keycloak",
+        "yii3"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-filter": "*",
+        "apacheborys/yii3-keycloak-bridge": "^0.1",
+        "async-aws/sqs": "^2.0",
+        "httpsoft/http-message": "^1.1.6",
+        "psr/container": "^2.0.2",
+        "psr/http-factory": "^1.1",
+        "psr/http-message": "^2.0",
+        "psr/http-server-handler": "^1.0.2",
+        "psr/http-server-middleware": "^1.0.2",
+        "psr/log": "^3.0.2",
+        "symfony/console": "^7.4.6 || ^8.0.6",
+        "yiisoft/aliases": "^3.1.1",
+        "yiisoft/auth": "^3.3.1",
+        "yiisoft/cache": "^3.2",
+        "yiisoft/cache-file": "^3.2",
+        "yiisoft/config": "^1.6.2",
+        "yiisoft/data": "^1.0.1",
+        "yiisoft/data-response": "^2.2",
+        "yiisoft/db": "^2.0",
+        "yiisoft/db-pgsql": "^2.0",
+        "yiisoft/definitions": "^3.4.1",
+        "yiisoft/di": "^1.4.1",
+        "yiisoft/error-handler": "^4.3.2",
+        "yiisoft/event-dispatcher": "^1.1",
+        "yiisoft/http": "^1.3",
+        "yiisoft/hydrator": "^1.6.3",
+        "yiisoft/injector": "^1.2.1",
+        "yiisoft/input-http": "^1.0.1",
+        "yiisoft/log": "^2.2.0",
+        "yiisoft/log-target-file": "^3.1",
+        "yiisoft/middleware-dispatcher": "^5.4",
+        "yiisoft/request-body-parser": "^1.2.1",
+        "yiisoft/request-provider": "^1.3",
+        "yiisoft/router": "^4.1",
+        "yiisoft/router-fastroute": "^4.0.3",
+        "yiisoft/security": "^1.2",
+        "yiisoft/validator": "^2.5.1",
+        "yiisoft/yii-console": "^2.4.2",
+        "yiisoft/yii-event": "^2.2",
+        "yiisoft/yii-http": "^1.1.1",
+        "yiisoft/yii-runner-console": "^2.2.1",
+        "yiisoft/yii-runner-http": "^3.2.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src"
+        }
+    },
+    "scripts": {
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php ./yii serve"
+        ],
+        "keycloak:bootstrap": "./yii keycloak:bootstrap",
+        "keycloak:signing-keys-refresh": "./yii keycloak:signing-keys:refresh",
+        "keycloak:identifier-check": "./yii keycloak:identifier-attribute:check",
+        "keycloak:jwt-policy": "./yii keycloak:jwt-policy:demo",
+        "keycloak:functional-suite": "./yii keycloak:functional-suite",
+        "keycloak:role-flow": "./yii keycloak:role-management:flow",
+        "keycloak:jwt-flow": "./yii keycloak:jwt-authorization:flow",
+        "keycloak:authenticator-failure-flow": "./yii keycloak:authenticator-failure:flow",
+        "keycloak:mapper-flow": "./yii keycloak:custom-mapper:flow",
+        "keycloak:local-id-fallback-flow": "./yii keycloak:local-id-fallback:flow",
+        "keycloak:password-export-flow": "./yii keycloak:password-export:flow",
+        "keycloak:events-webhook-check": "./yii keycloak:events:webhook-check",
+        "keycloak:advanced-suite": [
+            "@keycloak:bootstrap",
+            "@keycloak:signing-keys-refresh",
+            "@keycloak:identifier-check",
+            "@keycloak:jwt-policy",
+            "@keycloak:functional-suite",
+            "@keycloak:role-flow",
+            "@keycloak:jwt-flow",
+            "@keycloak:authenticator-failure-flow",
+            "@keycloak:mapper-flow",
+            "@keycloak:local-id-fallback-flow",
+            "@keycloak:password-export-flow"
+        ]
+    },
+    "extra": {
+        "config-plugin-file": "config/configuration.php"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "yiisoft/config": true,
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "repositories": [
+        {
+            "name": "yii3-keycloak-bridge",
+            "type": "vcs",
+            "url": "https://github.com/apacheborys/yii3-keycloak-bridge",
+            "no-api": true
+        },
+        {
+            "name": "keycloak-psr15-middleware",
+            "type": "vcs",
+            "url": "https://github.com/apacheborys/keycloak-psr15-middleware",
+            "no-api": true
+        },
+        {
+            "name": "keycloak-bridge-core",
+            "type": "vcs",
+            "url": "https://github.com/apacheborys/keycloak-bridge-core",
+            "no-api": true
+        },
+        {
+            "name": "keycloak-php-client",
+            "type": "vcs",
+            "url": "https://github.com/apacheborys/keycloak-php-client",
+            "no-api": true
+        }
+    ]
+}
