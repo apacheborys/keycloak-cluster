@@ -11,7 +11,6 @@
     "require": {
         "php": "^8.4",
         "ext-filter": "*",
-        "apacheborys/keycloak-psr15-middleware": "dev-fix/token-not-provided-answer as 0.1.2",
         "apacheborys/yii3-keycloak-bridge": "dev-feat/task-078-yii3-bridge as 0.1.0",
         "async-aws/sqs": "^2.0",
         "httpsoft/http-message": "^1.1.6",

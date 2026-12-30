@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d4db641948959641e359d45bbdf600ed",
+    "content-hash": "be654d5ec48d69fcb9ba815b5cae1ae6",
     "packages": [
         {
             "name": "alexkart/curl-builder",
@@ -265,16 +265,16 @@
         },
         {
             "name": "apacheborys/keycloak-psr15-middleware",
-            "version": "dev-fix/token-not-provided-answer",
+            "version": "0.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/keycloak-psr15-middleware",
-                "reference": "2a0c9c21715d58fa7330c6e676b136d0f73424f6"
+                "reference": "202d54f9ae91b873bc179c9d1a1e21a10f0228c2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/keycloak-psr15-middleware/zipball/2a0c9c21715d58fa7330c6e676b136d0f73424f6",
-                "reference": "2a0c9c21715d58fa7330c6e676b136d0f73424f6",
+                "url": "https://api.github.com/repos/apacheborys/keycloak-psr15-middleware/zipball/202d54f9ae91b873bc179c9d1a1e21a10f0228c2",
+                "reference": "202d54f9ae91b873bc179c9d1a1e21a10f0228c2",
                 "shasum": ""
             },
             "require": {
@@ -362,7 +362,7 @@
                 "psr-15",
                 "webhook"
             ],
-            "time": "2026-12-30T10:26:53+00:00"
+            "time": "2026-12-30T10:55:39+00:00"
         },
         {
             "name": "apacheborys/yii3-keycloak-bridge",
@@ -370,18 +370,18 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/yii3-keycloak-bridge",
-                "reference": "575ea22c66937eadefcf14a8c7efe8c1079a6d61"
+                "reference": "f32a9660b682b51934cf04a29c43f21098e6b59f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/yii3-keycloak-bridge/zipball/575ea22c66937eadefcf14a8c7efe8c1079a6d61",
-                "reference": "575ea22c66937eadefcf14a8c7efe8c1079a6d61",
+                "url": "https://api.github.com/repos/apacheborys/yii3-keycloak-bridge/zipball/f32a9660b682b51934cf04a29c43f21098e6b59f",
+                "reference": "f32a9660b682b51934cf04a29c43f21098e6b59f",
                 "shasum": ""
             },
             "require": {
                 "apacheborys/keycloak-bridge-core": "^0.2",
                 "apacheborys/keycloak-php-client": "^0.9",
-                "apacheborys/keycloak-psr15-middleware": "^0.1.1",
+                "apacheborys/keycloak-psr15-middleware": "^0.1.2",
                 "guzzlehttp/guzzle": "^7.9 || ^8.0",
                 "guzzlehttp/psr7": "^2.7 || ^3.0",
                 "php": "^8.4",
@@ -484,7 +484,7 @@
                 "user-migration",
                 "yii3"
             ],
-            "time": "2026-12-30T10:41:47+00:00"
+            "time": "2026-12-30T10:56:38+00:00"
         },
         {
             "name": "async-aws/core",
@@ -6667,12 +6667,6 @@
     "packages-dev": [],
     "aliases": [
         {
-            "package": "apacheborys/keycloak-psr15-middleware",
-            "version": "dev-fix/token-not-provided-answer",
-            "alias": "0.1.2",
-            "alias_normalized": "0.1.2.0"
-        },
-        {
             "package": "apacheborys/yii3-keycloak-bridge",
             "version": "dev-feat/task-078-yii3-bridge",
             "alias": "0.1.0",
@@ -6681,7 +6675,6 @@
     ],
     "minimum-stability": "stable",
     "stability-flags": {
-        "apacheborys/keycloak-psr15-middleware": 20,
         "apacheborys/yii3-keycloak-bridge": 20
     },
     "prefer-stable": true,

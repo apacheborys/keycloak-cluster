@@ -348,6 +348,8 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
   - Five-role review (2026-12-30), in TASK-079. Deferred:
     - an HTTP client timeout for the Symfony apps, which wait 60 s for a key during an outage;
     - the Laravel app's unused imports.
+- The owner merged keycloak-psr15-middleware #3; 0.1.2 is released. The Yii3 bridge requires `^0.1.2`, and its local
+  CI passed (59 tests). `make suite-yii3` passed again on the release.
 
 ### 2026-12-29 — TASK-073 and TASK-074 done; the Yii3 spike opens
 
