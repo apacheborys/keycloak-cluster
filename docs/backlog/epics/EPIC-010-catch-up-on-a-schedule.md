@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Opened by the owner 2026-12-30 (milestone M8); [TDD-007](../../architecture/tdd/TDD-007-catch-up-on-a-schedule.md) accepted 2026-12-30; TASK-082 done (the releases of 2026-12-30); closing the epic and M8 waits for the owner and the audit after M8 |
+| Status | Done — closed by the owner 2026-12-30 (milestone M8); criteria checked in the post-M8 audit (roadmap review log, 2026-12-30). Opened by the owner 2026-12-30; [TDD-007](../../architecture/tdd/TDD-007-catch-up-on-a-schedule.md) accepted 2026-12-30; TASK-082 done (the releases of 2026-12-30); post-M8 audit (#90) |
 | Roadmap | Step 7 / milestone M8 |
 | Decision | [ADR 0015](../../architecture/adr/0015-catch-up-through-keycloak-stored-events.md) (Accepted); [ADR 0016](../../architecture/adr/0016-shared-bridge-core-for-framework-adapters.md) (Accepted) |
 | Design | [TDD-007](../../architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) |

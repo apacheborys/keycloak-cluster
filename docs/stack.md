@@ -115,6 +115,21 @@ gets 401 `token_validation_failed` after the timeout, in every bridge: the clien
 a key (TASK-079). Keep the key cache warm (`keycloak:signing-keys:refresh`, ADR 0008) so that an outage refuses
 only tokens with new keys.
 
+### 8. Run the catch-up on a schedule, under a shared lock, and alert on its status
+
+Push delivery can miss an event. Since core 0.3 each bridge runs `keycloak:events:catch-up` on a schedule
+(every 10 minutes, say) and `keycloak:events:reconcile` daily, from the recipe in its README (TDD-007).
+- Give the lock a store that all hosts share once the app runs on more than one: Redis, a database, PostgreSQL
+  advisory locks. Symfony 8 turns on `flock` by itself, and `flock` keeps runs apart on one host only.
+- Keep `lock_ttl` above the longest run, the reconcile included. One TTL serves both jobs. On a store whose
+  locks expire (Redis, Laravel's cache stores) a longer run loses its lock without notice, and the next run
+  starts beside it. That does no harm, as handlers are idempotent, but it doubles the load.
+- A run killed mid-way keeps an expiring lock until `lock_ttl`, and runs are skipped until then. `flock`, PostgreSQL
+  advisory locks and the Yii3 file mutex go with the process.
+- Alert on `keycloak:events:status --max-age=30m`: it exits 1 once no run has succeeded within that time. It reads
+  only the cache, so it answers while Keycloak is down. A cleared cache also loses the cursor: every run then fails
+  until `catch-up --since=…`, and the alert is what shows it.
+
 ## Where the decisions live
 
 - Plan and review log: [roadmap](roadmap.md).

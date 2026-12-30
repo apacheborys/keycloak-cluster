@@ -41,7 +41,7 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | 4 | Keycloak events → PHP sync (M6) — [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md), [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (ADR Accepted) | new extension, client, bundle, stand | Q |
 | 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (Done: closed by the owner 2026-12-30) | new packages, stand | Q; webhooks after 4 |
 | 6 | Optional outbox for the app's writes to Keycloak (owner, 2026-12-30: a later milestone, deferred) | client, core, bridges, stand | 5 |
-| 7 | Catch-up on a schedule, in the background (M8, opened 2026-12-30) — [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md), [TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) | core, bridges, stand | 4, 5 |
+| 7 | Catch-up on a schedule, in the background (M8) — [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md) (Done: closed by the owner 2026-12-30), [TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) | core, bridges, stand | 4, 5 |
 
 ---
 
@@ -311,7 +311,7 @@ including how the writes stay transactional, waits for that milestone. Points to
 
 ## Step 7 — catch-up on a schedule, in the background
 
-M8, opened by the owner 2026-12-30: [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md),
+M8, opened by the owner 2026-12-30 and closed by the owner 2026-12-30: [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md),
 [TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted 2026-12-30, with the recommendations of §9), [TASK-082](backlog/tasks/TASK-082-catch-up-on-a-schedule.md).
 
 Asked by the owner on 2026-12-30: a job runs in the background, for example every 10 minutes. It takes every event
@@ -355,6 +355,49 @@ Proposed (TASK-082; designed in TDD-007 rather than as a TDD-004 §4.9 amendment
    reached the local copy exactly once. It also checks that a second, overlapping run does nothing.
 
 ## Review log
+
+### 2026-12-30 — Five-role audit of the whole codebase after M8
+
+The owner merged #89 (TASK-082) and asked for the audit the milestone rule requires. Before the merge the stand
+passed in a fresh `git clone` (project `kc-t82`): `make demo` and `make catch-up-schedule` green. Its volumes are
+left for the owner.
+
+What was covered:
+- Read: core 0.3 (`JobRunner`, `JobReport`, `CacheJobStatusStore`), the three lock adapters (Symfony
+  `LockFactory`, Laravel `LockProvider`, `yiisoft/mutex`), the bridges' status commands and recipes,
+  `docs/stack.md`, CLAUDE.md, and the post-M7 findings still open.
+- Run:
+  - `composer audit` in the four stand apps: none;
+  - Dependabot: no open alert on the PHP repositories; the two Java extensions keep the alerts of B2 and B3;
+  - `check-one-copy.sh`: 40 core declarations, no copy in the bridges;
+  - no branch and no pull request left open in the seven PHP repositories, no branch alias and no
+    `minimum-stability` change left in any `composer.json`.
+- Guards that still hold: the client's exceptions carry no response body, so the last error that the status
+  store keeps and `keycloak:events:status` prints holds no secret; the lock and status keys hash the realm.
+- Post-M7: C5 (the outage paragraph in the middleware's and the Yii3 bridge's READMEs) and C6 (TDD-006 §5
+  amended) are closed.
+
+| # | Role | Finding | Action |
+|---|------|---------|--------|
+| D1 | Maintainer | **One `lock_ttl` serves both jobs.** A run longer than it, on a store whose locks expire (Redis, Laravel's cache stores, Symfony's expiring stores), loses its lock without notice, and the next run starts beside it. A reconcile of a large realm can outlast 900 s. Harmless, as handlers are idempotent, but it doubles the load. The Laravel README says to keep the TTL above the longest run; the bundle's and the core's docs do not | `docs/stack.md` rule 8 says it now. Backlog: the same sentence in the bundle's and the core's docs with their next PR; a TTL per job only if someone asks |
+| D2 | Grower, Maintainer | `docs/stack.md` had no rule for running the jobs on a schedule: the shared lock, the TTL, a killed run, the alert | Fixed here: rule 8 |
+| D3 | Maintainer | CLAUDE.md named three of the nine sibling repositories | Fixed here: all nine, with a pointer to `docs/stack.md` |
+| D4 | Maintainer | Symfony 8 turns on `flock` by itself, which keeps runs apart on one host only. The bundle cannot see the store | Unchanged: documented in the bundle and now in rule 8; a warning stays deferred |
+| D5 | Builder | If the status store fails after a job succeeded, the command exits 1 and no failure is recorded. The cursor lives in the same store, so the job itself usually fails first | Accepted as it is: the exit code still raises the alarm |
+| D6 | Maintainer | The Java extensions' Dependabot alerts (B2, B3) are unchanged: the Keycloak 26.0.5 build baseline, not in the jars | Unchanged: dismissing them is the owner's call |
+| D7 | Prototyper | No Mezzio or Slim app runs the PSR-15 middleware (post-M7 C8) | Unchanged: on demand |
+| D8 | Grower | The health signal is the status command's exit code. There is no metric to scrape; each run logs its counts at INFO with the job and realm as context, which log-based metrics can use | Unchanged: on demand |
+| D9 | Sweeper | Nothing temporary is left from M8: no branch aliases, no draft pull requests, no stale remote branches. The stand's `hold-lock` command is stand-only and says so | None |
+
+**EPIC-010 against its criteria:**
+1. Changes reach each app's copy through the scheduled run, each once: met (`make catch-up-schedule`, all three
+   apps, and in the fresh clone for Symfony).
+2. An overlapping run reports and exits 0: met.
+3. The status command exits 0, then 1 once stale: met.
+4. The lock, the status and the run logic live only in the core: met (`check-one-copy.sh`).
+
+The owner approved the audit and closed EPIC-010 and M8 (2026-12-30). Next in the roadmap: Step 6, the outbox, is deferred by the
+owner; the backlog holds C8, Dependabot B2/B3, the setup-php pin, ADR 0007 C and the EPIC-006 items.
 
 ### 2026-12-30 — TASK-082 released; the stand on the releases; the nginx flake found and fixed
 

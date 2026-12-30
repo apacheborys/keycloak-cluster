@@ -1,7 +1,10 @@
 # Working agreement for this project
 
-This repository is the demo stand for a family of sibling repositories in `../`:
-`keycloak-php-client`, `symfony-keycloak-bundle`, `standalone-keycloak-password-hashprovider-extension`.
+This repository is the demo stand for a family of sibling repositories in `../`: `keycloak-php-client`,
+`keycloak-bridge-core`, `symfony-keycloak-bundle`, `laravel-keycloak-bridge`, `keycloak-psr15-middleware`,
+`yii3-keycloak-bridge`, `standalone-keycloak-password-hashprovider-extension` (GitHub:
+`keycloak-legacy-password-hash-provider-extension`) and `keycloak-event-delivery`. `docs/stack.md` lists them with
+their versions.
 
 - The plan of record is `docs/roadmap.md`. Read it before starting work, follow its order,
   tick its checkboxes and add to its review log as work lands. Do not drop items silently:
