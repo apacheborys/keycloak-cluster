@@ -39,9 +39,9 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | Q | Quality baseline across all repositories (M5) — [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md) (Done 2026-12-26) | all | 3a |
 | 3b | Bulk user migration and a safe cut-over — [EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md) (Deferred: safeguards come step by step) | bundle, client, stand | 3a |
 | 4 | Keycloak events → PHP sync (M6) — [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md), [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (ADR Accepted) | new extension, client, bundle, stand | Q |
-| 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (In progress: [TASK-081](backlog/tasks/TASK-081-laravel-on-core-02.md) released; the owner decides on closing) | new packages, stand | Q; webhooks after 4 |
+| 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (Done: closed by the owner 2026-12-30) | new packages, stand | Q; webhooks after 4 |
 | 6 | Optional outbox for the app's writes to Keycloak (owner, 2026-12-30: a later milestone, deferred) | client, core, bridges, stand | 5 |
-| 7 | Catch-up on a schedule, in the background (owner, 2026-12-30; milestone to be decided by the owner) | core, bridges, stand | 4, 5 |
+| 7 | Catch-up on a schedule, in the background (M8, opened 2026-12-30) — [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md), [TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) | core, bridges, stand | 4, 5 |
 
 ---
 
@@ -311,6 +311,9 @@ including how the writes stay transactional, waits for that milestone. Points to
 
 ## Step 7 — catch-up on a schedule, in the background
 
+M8, opened by the owner 2026-12-30: [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md),
+[TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted 2026-12-30, with the recommendations of §9), [TASK-082](backlog/tasks/TASK-082-catch-up-on-a-schedule.md).
+
 Asked by the owner on 2026-12-30: a job runs in the background, for example every 10 minutes. It takes every event
 since the previous run, and applies to the local copy, through the same handlers as the webhook, whatever push
 missed.
@@ -337,7 +340,7 @@ What is missing:
 - [ ] **The safety net is not scheduled either.** A transaction longer than the overlap, or an event that expired,
       needs the reconcile. A daily or weekly run is the usual answer.
 
-Proposed (TASK-082, a TDD-004 §4.9 amendment for the owner):
+Proposed (TASK-082; designed in TDD-007 rather than as a TDD-004 §4.9 amendment, because it spans the core and all three bridges, not only the bundle):
 1. A lock around the run, taken from the framework: Symfony Lock, Laravel `Cache::lock` (with
    `withoutOverlapping()->onOneServer()` in the scheduler), and `yiisoft/mutex` in Yii3. The core takes an optional
    lock interface, so each bridge only adapts.
@@ -350,6 +353,15 @@ Proposed (TASK-082, a TDD-004 §4.9 amendment for the owner):
    reached the local copy exactly once. It also checks that a second, overlapping run does nothing.
 
 ## Review log
+
+### 2026-12-30 — M7 closed; M8 opened with catch-up on a schedule
+
+- The owner merged #87, closed EPIC-009 and M7, and opened M8 with Step 7.
+- EPIC-009 against its criteria: 1 (Laravel) and 2 (Yii3) met, as in the post-M7 audit. Criterion 3 (no
+  duplication) is met since TASK-081: the one-copy check reads both cores and finds no copy.
+- The post-M7 audit (#86) stands as the audit after this milestone. TASK-081, its follow-up, had its own five-role
+  review.
+- [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md) and [TASK-082](backlog/tasks/TASK-082-catch-up-on-a-schedule.md) are added. [TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) was Proposed, with four questions (§9); the owner accepted it with the recommendations the same day, and TASK-082 started.
 
 ### 2026-12-30 — TASK-081 released; catch-up on a schedule recorded
 
