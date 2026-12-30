@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7e85b643d38cb23667f2c8ab95816dd0",
+    "content-hash": "4aa768d4849426841cb712188ed55c54",
     "packages": [
         {
             "name": "apacheborys/keycloak-bridge-core",
@@ -217,16 +217,16 @@
         },
         {
             "name": "apacheborys/laravel-keycloak-bridge",
-            "version": "dev-feat/task-081-core-02",
+            "version": "0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/laravel-keycloak-bridge",
-                "reference": "12bfe4d5889a9b20df663f61ee224003907581f3"
+                "reference": "46c5413e0ce254bfe1954eec699fc16975d2bc24"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/laravel-keycloak-bridge/zipball/12bfe4d5889a9b20df663f61ee224003907581f3",
-                "reference": "12bfe4d5889a9b20df663f61ee224003907581f3",
+                "url": "https://api.github.com/repos/apacheborys/laravel-keycloak-bridge/zipball/46c5413e0ce254bfe1954eec699fc16975d2bc24",
+                "reference": "46c5413e0ce254bfe1954eec699fc16975d2bc24",
                 "shasum": ""
             },
             "require": {
@@ -333,7 +333,7 @@
                 "oidc",
                 "user-migration"
             ],
-            "time": "2026-12-30T12:16:01+00:00"
+            "time": "2026-12-30T14:02:55+00:00"
         },
         {
             "name": "async-aws/core",
@@ -9321,18 +9321,9 @@
             "published-time": "2025-12-08T11:19:39+00:00"
         }
     ],
-    "aliases": [
-        {
-            "package": "apacheborys/laravel-keycloak-bridge",
-            "version": "dev-feat/task-081-core-02",
-            "alias": "0.2.0",
-            "alias_normalized": "0.2.0.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "apacheborys/laravel-keycloak-bridge": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

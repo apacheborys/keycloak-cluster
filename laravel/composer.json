@@ -10,7 +10,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "apacheborys/laravel-keycloak-bridge": "dev-feat/task-081-core-02 as 0.2.0",
+        "apacheborys/laravel-keycloak-bridge": "^0.2",
         "async-aws/sqs": "^2.0",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0"

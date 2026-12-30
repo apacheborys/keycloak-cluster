@@ -39,8 +39,9 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | Q | Quality baseline across all repositories (M5) — [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md) (Done 2026-12-26) | all | 3a |
 | 3b | Bulk user migration and a safe cut-over — [EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md) (Deferred: safeguards come step by step) | bundle, client, stand | 3a |
 | 4 | Keycloak events → PHP sync (M6) — [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md), [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (ADR Accepted) | new extension, client, bundle, stand | Q |
-| 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (In progress: [TASK-081](backlog/tasks/TASK-081-laravel-on-core-02.md) in review, before closing) | new packages, stand | Q; webhooks after 4 |
+| 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (In progress: [TASK-081](backlog/tasks/TASK-081-laravel-on-core-02.md) released; the owner decides on closing) | new packages, stand | Q; webhooks after 4 |
 | 6 | Optional outbox for the app's writes to Keycloak (owner, 2026-12-30: a later milestone, deferred) | client, core, bridges, stand | 5 |
+| 7 | Catch-up on a schedule, in the background (owner, 2026-12-30; milestone to be decided by the owner) | core, bridges, stand | 4, 5 |
 
 ---
 
@@ -308,7 +309,55 @@ including how the writes stay transactional, waits for that milestone. Points to
 
 ---
 
+## Step 7 — catch-up on a schedule, in the background
+
+Asked by the owner on 2026-12-30: a job runs in the background, for example every 10 minutes. It takes every event
+since the previous run, and applies to the local copy, through the same handlers as the webhook, whatever push
+missed.
+
+What exists (ADR 0015, TDD-004 §4.9):
+- `keycloak:events:catch-up` in all three bridges. It reads Keycloak's stored events from a saved cursor, with a
+  60-second overlap for late commits. It hands them to the same parse, dedupe and dispatch as the webhook route.
+  Events that push already delivered are dropped by the dedupe. The handlers read the user from Keycloak and are
+  idempotent, so a replay changes nothing.
+- The cursor is saved after each page, so a crash replays a page and loses nothing.
+- Without a stored cursor the command fails instead of guessing. The first run takes `--since` or `--from-start`.
+- `keycloak:events:reconcile` compares every user, as the last resort.
+
+What is missing:
+- [ ] **Nothing runs it on a schedule.** The stand calls catch-up only from the event-flow checks. The docs say
+      "for example every 5 minutes", without a recipe for each framework.
+- [ ] **No guard against overlapping runs.** None of the bridges takes a lock. Two runs at once both dispatch. The
+      dedupe checks and then writes, so a handler can run twice (harmless, as handlers are idempotent). The slower
+      run can save an older cursor, and the next run re-reads those pages. On several hosts this happens every time.
+- [ ] **No health signal.** Nothing records when catch-up last succeeded. If the scheduler dies, nobody notices.
+      Once Keycloak's stored events expire (7 days suggested), only the full reconcile can recover.
+- [ ] **The safety net is not scheduled either.** A transaction longer than the overlap, or an event that expired,
+      needs the reconcile. A daily or weekly run is the usual answer.
+
+Proposed (TASK-082, a TDD-004 §4.9 amendment for the owner):
+1. A lock around the run, taken from the framework: Symfony Lock, Laravel `Cache::lock` (with
+   `withoutOverlapping()->onOneServer()` in the scheduler), and `yiisoft/mutex` in Yii3. The core takes an optional
+   lock interface, so each bridge only adapts.
+2. The last successful run is stored with the cursor and logged with its counts. `keycloak:events:check`, or an
+   option of catch-up, exits non-zero when that run is older than a set limit, for monitoring.
+3. A recipe for each framework in its README: the Symfony Scheduler or cron, Laravel's scheduler, cron for Yii3. The
+   reconcile runs on a slower schedule.
+4. On the stand each app runs catch-up in the background, every 10 minutes by default, and faster in the check. The
+   check stops push delivery, changes users in Keycloak, waits for one scheduled run, and checks that each change
+   reached the local copy exactly once. It also checks that a second, overlapping run does nothing.
+
 ## Review log
+
+### 2026-12-30 — TASK-081 released; catch-up on a schedule recorded
+
+- The owner approved the releases:
+  - laravel-keycloak-bridge 0.2.0 (#3);
+  - symfony-keycloak-bundle 0.7.1 (#42).
+- The stand moved from the PR branches to these releases, and `docs/stack.md` shows one line of versions.
+- Step 7 added at the owner's request: catch-up on a schedule, in the background. The command and its cursor exist.
+  Missing: the schedule, a guard against overlapping runs, and a health signal. Proposed as TASK-082. The owner
+  decides whether it goes before M7 is closed.
 
 ### 2026-12-30 — The owner's decisions on the post-M7 audit
 

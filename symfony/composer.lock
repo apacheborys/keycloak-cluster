@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7038c7c245715f366768fbb206c1855c",
+    "content-hash": "715ea640fb4e9a777d5fa5f5bc5c4e16",
     "packages": [
         {
             "name": "apacheborys/keycloak-bridge-core",
@@ -217,16 +217,16 @@
         },
         {
             "name": "apacheborys/symfony-keycloak-bundle",
-            "version": "dev-chore/core-02",
+            "version": "0.7.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/symfony-keycloak-bundle",
-                "reference": "48fdeb6de7299dbb6c0aaa77effcbbb3f902363d"
+                "reference": "cd6f25e1c90536933b92853073135c40081b8961"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/symfony-keycloak-bundle/zipball/48fdeb6de7299dbb6c0aaa77effcbbb3f902363d",
-                "reference": "48fdeb6de7299dbb6c0aaa77effcbbb3f902363d",
+                "url": "https://api.github.com/repos/apacheborys/symfony-keycloak-bundle/zipball/cd6f25e1c90536933b92853073135c40081b8961",
+                "reference": "cd6f25e1c90536933b92853073135c40081b8961",
                 "shasum": ""
             },
             "require": {
@@ -328,7 +328,7 @@
                 "MIT"
             ],
             "description": "Symfony bundle that bridges Keycloak PHP client into Symfony applications.",
-            "time": "2026-12-30T12:20:11+00:00"
+            "time": "2026-12-30T14:03:00+00:00"
         },
         {
             "name": "async-aws/core",
@@ -6639,18 +6639,9 @@
         }
     ],
     "packages-dev": [],
-    "aliases": [
-        {
-            "package": "apacheborys/symfony-keycloak-bundle",
-            "version": "dev-chore/core-02",
-            "alias": "0.7.1",
-            "alias_normalized": "0.7.1.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "apacheborys/symfony-keycloak-bundle": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

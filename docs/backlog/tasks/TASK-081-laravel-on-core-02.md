@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review: laravel-keycloak-bridge #3 (0.2.0 proposed), symfony-keycloak-bundle #42 (0.7.1 proposed), this stand's branch `docs/task-081-laravel-on-core-02` |
+| Status | Done 2026-12-30: laravel-keycloak-bridge 0.2.0 (#3) and symfony-keycloak-bundle 0.7.1 (#42) released by the owner; the stand on them (this branch) |
 | Epic | [EPIC-009](../epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Origin | Post-M7 audit C1 and C9 (roadmap review log, 2026-12-30); the owner accepted it on 2026-12-30, before M7 closes |
 | Design | [TDD-006](../../architecture/tdd/TDD-006-psr15-middleware-psr16-and-yii3.md) §4.6, the core's shared assembly |
@@ -56,8 +56,8 @@ still had `BridgeConfig` and `ConfigReader`, which moved into core 0.2, and repe
   - `make lint`.
 
   The results are in the roadmap review log of 2026-12-30.
-- **Temporary.** The stand takes the bundle and the Laravel bridge from their PR branches. They move to the releases
-  before this is merged.
+- The stand took the bundle and the Laravel bridge from their PR branches during review. After the releases it
+  requires `^0.7.1` and `^0.2`, with new locks.
 
 ## Five-role review (product-lifecycle-5-roles, 2026-12-30)
 
@@ -77,7 +77,7 @@ still had `BridgeConfig` and `ConfigReader`, which moved into core 0.2, and repe
 
 ## Next
 
-1. The owner merges laravel-keycloak-bridge #3 and symfony-keycloak-bundle #42, and approves 0.2.0 and 0.7.1.
-2. The stand moves to the releases, with new locks, and `docs/stack.md` shows one line of versions. `make demo`, `demo-laravel` and `demo-yii3` run on a fresh clone
-   with empty volumes.
-3. The owner decides whether to close EPIC-009 and M7.
+1. Checked on a fresh clone with empty volumes: `make demo`, `demo-laravel` and `demo-yii3` (results in the roadmap
+   review log).
+2. The owner decides whether to close EPIC-009 and M7. Roadmap Step 7 (catch-up on a schedule) waits for the owner's
+   choice of milestone.
