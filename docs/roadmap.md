@@ -39,7 +39,9 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | Q | Quality baseline across all repositories (M5) — [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md) (Done 2026-12-26) | all | 3a |
 | 3b | Bulk user migration and a safe cut-over — [EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md) (Deferred: safeguards come step by step) | bundle, client, stand | 3a |
 | 4 | Keycloak events → PHP sync (M6) — [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md), [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (ADR Accepted) | new extension, client, bundle, stand | Q |
-| 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (Proposed) | new packages, stand | Q; webhooks after 4 |
+| 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (In progress: [TASK-081](backlog/tasks/TASK-081-laravel-on-core-02.md) released; the owner decides on closing) | new packages, stand | Q; webhooks after 4 |
+| 6 | Optional outbox for the app's writes to Keycloak (owner, 2026-12-30: a later milestone, deferred) | client, core, bridges, stand | 5 |
+| 7 | Catch-up on a schedule, in the background (owner, 2026-12-30; milestone to be decided by the owner) | core, bridges, stand | 4, 5 |
 
 ---
 
@@ -280,9 +282,102 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
       ([TASK-074](backlog/tasks/TASK-074-laravel-commands.md), #78). `yii3` follows the Yii3 bridge.
       2026-12-30: `yii3` done ([TASK-079](backlog/tasks/TASK-079-stand-yii3.md), #85), on bridge 0.1.0.
 
+## Step 6 — optional outbox for the app's writes to Keycloak (deferred)
+
+The owner, 2026-12-30: in a later milestone, add an option. When it is on, the PHP app does not call Keycloak
+directly for its writes; it sends them through a queue. Each team picks direct calls or the outbox. The design,
+including how the writes stay transactional, waits for that milestone. Points to settle then (not decided):
+- **What it covers:** user creation and password export, profile attributes, roles, deletion. The signing keys and
+  token checks stay direct.
+- **Atomicity:** a row in an outbox table, in the same database transaction as the app's own change. A queue that
+  is not in that database (Redis, SQS, RabbitMQ) cannot join the transaction. A database-backed queue on the same
+  connection (Messenger's Doctrine transport, Laravel's database queue) can.
+- **Delivery:** a relay sends the rows at least once. Every write must then be safe to repeat:
+  - create treats 409 as "look the user up";
+  - update sends the whole state;
+  - role changes and deletion are idempotent;
+  - an exported hash must not overwrite a password the user has since changed in Keycloak.
+- **Order and staleness:** the row names the operation and the user. The relay reads the current state when it
+  sends, so no hash or personal data waits in the queue. It handles one user's rows in order, as
+  keycloak-event-delivery 0.2 does.
+- **Failures:** no distributed rollback. A write that Keycloak refuses for good (a duplicate email, a policy) is
+  marked for an operator, with metrics and a retry command.
+- **Consistency:** the app's state is ahead of Keycloak until the relay runs. A user created in the app cannot log
+  in at once.
+- **Echo:** Keycloak's events about these writes come back over event delivery. Listeners must recognise the app's
+  own changes.
+
 ---
 
+## Step 7 — catch-up on a schedule, in the background
+
+Asked by the owner on 2026-12-30: a job runs in the background, for example every 10 minutes. It takes every event
+since the previous run, and applies to the local copy, through the same handlers as the webhook, whatever push
+missed.
+
+What exists (ADR 0015, TDD-004 §4.9):
+- `keycloak:events:catch-up` in all three bridges. It reads Keycloak's stored events from a saved cursor, with a
+  60-second overlap for late commits. It hands them to the same parse, dedupe and dispatch as the webhook route.
+  Events that push already delivered are dropped by the dedupe. The handlers read the user from Keycloak and are
+  idempotent, so a replay changes nothing.
+- The cursor is saved after each page, so a crash replays a page and loses nothing.
+- Without a stored cursor the command fails instead of guessing. The first run takes `--since` or `--from-start`.
+- `keycloak:events:reconcile` compares every user, as the last resort.
+
+What is missing:
+- [ ] **Nothing runs it on a schedule.** The stand calls catch-up only from the event-flow checks. The docs say
+      "for example every 5 minutes", without a recipe for each framework.
+- [ ] **No guard against overlapping runs.** None of the bridges takes a lock. Two runs at once both dispatch. The
+      dedupe checks and then writes, so a handler can run twice (harmless, as handlers are idempotent). The slower
+      run can save an older cursor, and the next run re-reads those pages. On several hosts this happens every time.
+- [ ] **No health signal.** Nothing records when catch-up last succeeded. If the scheduler dies, nobody notices.
+      Once Keycloak's stored events expire (7 days suggested), only the full reconcile can recover.
+      The same goes for a cursor lost with a cleared cache (`cache:clear` on deploy): every scheduled run then fails,
+      as designed, and only an alert makes that visible.
+- [ ] **The safety net is not scheduled either.** A transaction longer than the overlap, or an event that expired,
+      needs the reconcile. A daily or weekly run is the usual answer.
+
+Proposed (TASK-082, a TDD-004 §4.9 amendment for the owner):
+1. A lock around the run, taken from the framework: Symfony Lock, Laravel `Cache::lock` (with
+   `withoutOverlapping()->onOneServer()` in the scheduler), and `yiisoft/mutex` in Yii3. The core takes an optional
+   lock interface, so each bridge only adapts.
+2. The last successful run is stored with the cursor and logged with its counts. `keycloak:events:check`, or an
+   option of catch-up, exits non-zero when that run is older than a set limit, for monitoring.
+3. A recipe for each framework in its README: the Symfony Scheduler or cron, Laravel's scheduler, cron for Yii3. The
+   reconcile runs on a slower schedule.
+4. On the stand each app runs catch-up in the background, every 10 minutes by default, and faster in the check. The
+   check stops push delivery, changes users in Keycloak, waits for one scheduled run, and checks that each change
+   reached the local copy exactly once. It also checks that a second, overlapping run does nothing.
+
 ## Review log
+
+### 2026-12-30 — TASK-081 released; catch-up on a schedule recorded
+
+- The owner approved the releases:
+  - laravel-keycloak-bridge 0.2.0 (#3);
+  - symfony-keycloak-bundle 0.7.1 (#42).
+- The stand moved from the PR branches to these releases, and `docs/stack.md` shows one line of versions.
+- Fresh clone with empty volumes (`COMPOSE_PROJECT_NAME=kc-t81`): `make demo`, `make demo-laravel` and
+  `make demo-yii3` are green. The one-copy check finds no other copy, and app parity is 10/10 for both pairs.
+- Step 7 added at the owner's request: catch-up on a schedule, in the background. The command and its cursor exist.
+  Missing: the schedule, a guard against overlapping runs, and a health signal. Proposed as TASK-082. The owner
+  decides whether it goes before M7 is closed.
+
+### 2026-12-30 — The owner's decisions on the post-M7 audit
+
+- The owner merged #86 and accepted its recommendations:
+  - C1/C9: TASK-081, laravel-keycloak-bridge 0.2 on core 0.2 and client 0.9, before M7 is closed;
+  - C6: TDD-006 §5 is amended with the measured outage answer;
+  - C4: the profile README is updated.
+- Step 6 added: an optional outbox for the app's writes to Keycloak, for a later milestone (deferred).
+- The profile README was updated (apacheborys/apacheborys #2, merged).
+- [TASK-081](backlog/tasks/TASK-081-laravel-on-core-02.md) in review:
+  - laravel-keycloak-bridge #3 (0.2.0 proposed), on core 0.2's `BridgeServices`, without the two copies;
+  - symfony-keycloak-bundle #42 (0.7.1 proposed), which accepts core 0.2 and client 0.9;
+  - all four stand apps on client 0.9.0 and core 0.2.0;
+  - `check-one-copy.sh` lists no known copy;
+  - passed: the full suite of every app, the three event flows, the outage check and `make lint`;
+  - found on the stand and fixed: the 0.2 provider had dropped the `CallsignValuePrefixer` entry.
 
 ### 2026-12-30 — Five-role audit of the whole codebase after M7
 

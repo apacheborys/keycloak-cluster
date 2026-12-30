@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted 2026-12-29 by the owner, with the recommendations of §9; amended 2026-12-29 by the owner's decision §9 Q6 (§4.6) |
+| Status | Accepted 2026-12-29 by the owner, with the recommendations of §9; amended 2026-12-29 by the owner's decision §9 Q6 (§4.6); amended 2026-12-30 by the owner (§5, the measured outage answer, post-M7 audit C6) |
 | Epic | [EPIC-009](../../backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Decision | [ADR 0016](../adr/0016-shared-bridge-core-for-framework-adapters.md) (Accepted, option A); [TDD-005](TDD-005-bridge-core-and-laravel.md) §9 Q1 and Q4 |
 | Evidence | [TASK-075](../../backlog/tasks/TASK-075-yii3-spike.md) (Yii3 spike) |
@@ -303,8 +303,16 @@ pass the one-copy check, which looks for core classes, but would drift. They mov
 
   Keycloak calls are faked with the client's PSR-18 test doubles.
 - **Stand.** The `yii3` commands of §4.5 against both Keycloak nodes, including a Keycloak outage (stop both
-  nodes): the middleware answers 503 `keycloak_unavailable`. The spike did not test this. Parity across the three
-  apps.
+  nodes). Parity across the three apps.
+
+  Amended 2026-12-30 (owner, post-M7 audit C6). This plan expected 503 `keycloak_unavailable`. TASK-079 measured
+  something else, in all three apps:
+  - a token signed with a cached key is still accepted;
+  - a token whose key is not cached gets 401 `token_validation_failed` within the HTTP timeouts, because the client
+    fails closed when it cannot fetch a key.
+
+  503 stays for a Keycloak call that the request itself needs and that fails. The stand checks the measured answer
+  (`scripts/test-yii3.py`, test 4).
 
 ## 6. Fitness functions
 

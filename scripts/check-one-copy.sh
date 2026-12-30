@@ -6,8 +6,8 @@
 # Usage: check-one-copy.sh [laravel] [yii3] — the Symfony bundle always, and the bridges of the apps named
 # (yii3: the Yii3 bridge and the PSR-15 middleware it installs).
 #
-# The core is every installed copy: the Symfony app's (core 0.1) and, once installed, the Yii3 app's (core 0.2),
-# so a class that moved into a newer core is found in a bridge still on the older one (post-M7 audit).
+# The core is every installed copy, the Symfony app's and, once installed, the Yii3 app's, so a class that moved into
+# a newer core is found in a bridge still on an older one (post-M7 audit C1).
 # `known` lists the copies the roadmap records, as bridge-directory:Name. They are printed, not failed, and an
 # entry goes when its bridge moves to the core that has them.
 set -euo pipefail
@@ -27,8 +27,8 @@ for app in "$@"; do
     *) echo "one copy: unknown app $app (laravel, yii3)" >&2; exit 2 ;;
   esac
 done
-# laravel-keycloak-bridge 0.1 keeps the configuration that core 0.2 took over (TASK-080); its 0.2 drops it.
-known=("$laravel_src:BridgeConfig" "$laravel_src:ConfigReader")
+# None since laravel-keycloak-bridge 0.2 (TASK-081). An entry looks like "$laravel_src:BridgeConfig".
+known=()
 
 declared() {
   grep -rhoE '^(final |abstract |readonly )*(class|interface|trait|enum) [A-Za-z0-9_]+' --include='*.php' "$@" \
