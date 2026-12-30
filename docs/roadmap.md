@@ -334,6 +334,8 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
     - Maintainer: when `markExported()` fails after Keycloak created the user, the rerun gets a conflict. The
       Laravel bridge has the same limit. Now in the README. Deferred: making the export link an existing Keycloak
       user in both bridges, with the bulk migration (EPIC-006).
+- The owner merged keycloak-psr15-middleware #2; 0.1.1 is released. The bridge's local CI passed again against
+  the release, on a fresh clone of yii3-keycloak-bridge #1.
 
 ### 2026-12-29 — TASK-073 and TASK-074 done; the Yii3 spike opens
 
