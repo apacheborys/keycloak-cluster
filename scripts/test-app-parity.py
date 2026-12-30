@@ -33,9 +33,11 @@ FRAMEWORK_WORDS = [
     (r"client / Symfony|client / Laravel|client / Yii3", "client / app"),
     (r"running firewall|running guard|running middleware", "running app"),
     (r"\b(symfony|laravel|yii3)\.<uuid>", "<callsign>.<uuid>"),  # each app has its own callsign
+    (r"\[ERROR\] ", "ERROR "),  # SymfonyStyle's error block; Laravel and Yii3 print the plain word
 ]
 
 # Command, and whether its output must be the same (False: both must pass; the difference is described above).
+# A command with options is a list; a third item is the exit code every app must give, when it is not 0.
 COMMANDS = [
     ("keycloak:identifier-attribute:check", True),
     ("keycloak:functional-suite", True),
@@ -47,6 +49,10 @@ COMMANDS = [
     ("keycloak:password-export:flow", False),
     ("keycloak:jwt-policy:demo", False),
     ("keycloak:events:webhook-check", True),
+    # The bridges' job status (TDD-007): a realm that never had a run reports it, and exits 1, in the same words.
+    # The success path is scripts/test-catch-up-schedule.py's, per app.
+    (["keycloak:events:status", "--realm=parity-never-run"], True, 1),
+    (["keycloak:events:status", "--job=refresh"], True, 2),
 ]
 
 
@@ -67,7 +73,7 @@ def normalise(text):
 
 def run(app, command):
     result = subprocess.run(
-        ["docker", "compose", "exec", "-T", *APPS[app], command],
+        ["docker", "compose", "exec", "-T", *APPS[app], *command],
         cwd=ROOT,
         check=False,
         capture_output=True,
@@ -83,14 +89,16 @@ def main():
     if apps[0] != "symfony" or len(apps) < 2 or any(app not in APPS for app in apps):
         parser.error("--apps starts with symfony and names at least one more of: " + ", ".join(APPS))
     failed = []
-    for command, same_output in COMMANDS:
-        results = {app: run(app, command) for app in apps}
+    for entry in COMMANDS:
+        argv = [entry[0]] if isinstance(entry[0], str) else entry[0]
+        command, same_output, expected = " ".join(argv), entry[1], entry[2] if len(entry) > 2 else 0
+        results = {app: run(app, argv) for app in apps}
         codes = {app: code for app, (code, _) in results.items()}
-        if any(codes.values()):
+        if any(code != expected for code in codes.values()):
             failed.append(command)
-            print(f"FAIL {command}: exit codes {codes}")
+            print(f"FAIL {command}: exit codes {codes}, expected {expected}")
             for app, (code, output) in results.items():
-                if code:
+                if code != expected:
                     print(f"--- {app}\n{output[-2000:]}")
             continue
         if same_output:

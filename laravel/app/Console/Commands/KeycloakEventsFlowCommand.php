@@ -41,12 +41,12 @@ use Illuminate\Container\Attributes\Config;
  */
 #[AsCommand(
     name: 'keycloak:events:flow',
-    description: 'Keycloak user changes reach the local copy: webhook, catch-up, reconcile, SQS or Pub/Sub',
+    description: 'Keycloak user changes reach the local copy: webhook, catch-up, reconcile, SQS, Pub/Sub or schedule',
 )]
 final class KeycloakEventsFlowCommand extends Command
 {
     private const string ROLE = 'events-flow';
-    private const array PATHS = ['webhook', 'catch-up', 'reconcile', 'sqs', 'pubsub'];
+    private const array PATHS = ['webhook', 'catch-up', 'reconcile', 'sqs', 'pubsub', 'schedule'];
 
     private SymfonyStyle $io;
 
@@ -73,7 +73,7 @@ final class KeycloakEventsFlowCommand extends Command
     {
         $this
             ->addOption('via', null, InputOption::VALUE_REQUIRED, implode(', ', self::PATHS), 'webhook')
-            ->addOption('timeout', null, InputOption::VALUE_REQUIRED, 'Seconds to wait for a change (webhook)', '30');
+            ->addOption('timeout', null, InputOption::VALUE_REQUIRED, 'Seconds to wait for a change (webhook, schedule)', '30');
     }
 
     public function handle(): int
@@ -100,6 +100,7 @@ final class KeycloakEventsFlowCommand extends Command
                 'reconcile' => $this->viaReconcile($username),
                 'sqs' => $this->viaQueue($this->sqs, 'aws-sqs', 'message group', $username, (int) $timeout),
                 'pubsub' => $this->viaQueue($this->pubsub, 'gcp-pubsub', 'ordering key', $username, (int) $timeout),
+                'schedule' => $this->viaSchedule($username, (int) $timeout),
             };
         } catch (RuntimeException $exception) {
             $this->io->error($exception->getMessage());
@@ -201,6 +202,30 @@ final class KeycloakEventsFlowCommand extends Command
 
         // Read again: nothing new, nothing twice.
         $this->runConsoleCommand('keycloak:events:catch-up', ['--since' => $since]);
+        $this->assertEachOnce($userId, ['user.created', 'user.updated', 'user.updated', 'user.roles_changed',
+            'user.password_changed', 'user.deleted']);
+    }
+
+    /**
+     * Delivery off and no command run here: only the scheduled catch-up (TDD-007 §4.5) can bring the changes.
+     */
+    private function viaSchedule(string $username, int $timeout): void
+    {
+        $userId = $this->createUser($username);
+        $this->updateUser($username, $userId, firstName: 'Changed');
+        $email = $username . '@changed.example.test';
+        $this->updateUser($username, $userId, email: $email);
+        $this->assignRole($userId);
+        $this->resetPassword($userId);
+        $this->waitFor('the changes, by the scheduled catch-up', $userId, $timeout, static fn(?array $c): bool => $c !== null
+            && $c['first_name'] === 'Changed' && $c['email'] === $email && !$c['deleted']);
+        // A run may still be on its way through the page: delete only once the last change is in, so that each event
+        // finds the user it is about (the copy reads the user from Keycloak).
+        $this->waitForEvent('user.password_changed', $userId, $timeout);
+
+        $this->deleteUser($userId);
+        $this->waitForEvent('user.deleted', $userId, $timeout);
+        $this->check('deleted', $userId, static fn(?array $c): bool => $c['deleted'] === true);
         $this->assertEachOnce($userId, ['user.created', 'user.updated', 'user.updated', 'user.roles_changed',
             'user.password_changed', 'user.deleted']);
     }

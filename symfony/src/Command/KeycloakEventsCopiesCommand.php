@@ -17,13 +17,14 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * What the events have done to this app so far: the local copies, the events received by type, how often each reached
  * the listener (the core drops duplicates before they do, so a repeat means deduplication failed: it should stay 0),
- * and where the catch-up stands. The Laravel app has the same command.
+ * and where the catch-up stands. The Laravel app has the same command. Whether the scheduled jobs run is the bridge's
+ * keycloak:events:status (TDD-007).
  */
 #[AsCommand(
-    name: 'keycloak:events:status',
+    name: 'keycloak:events:copies',
     description: 'Show the local copies, the events received by type, repeated dispatches and the catch-up cursor',
 )]
-final class KeycloakEventsStatusCommand extends Command
+final class KeycloakEventsCopiesCommand extends Command
 {
     public function __construct(
         private readonly UserCopyStore $copies,
@@ -47,7 +48,7 @@ final class KeycloakEventsStatusCommand extends Command
         $summary = $this->copies->summary($realm);
         $cursor = $this->cursors->load($realm);
 
-        $io->section(sprintf('Keycloak events status (realm=%s)', $realm));
+        $io->section(sprintf('Keycloak events: local copies (realm=%s)', $realm));
         $io->writeln(sprintf('  local copies: %d active, %d marked deleted', $summary['copies'], $summary['deleted']));
         $io->writeln('  catch-up cursor: ' . ($cursor === null
             ? 'none (run keycloak:events:catch-up --since=now once)'

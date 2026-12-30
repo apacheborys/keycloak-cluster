@@ -1,0 +1,3 @@
+# keycloak_bridge.events uses lock.factory to keep catch-up and reconcile runs apart (TDD-007).
+framework:
+    lock: '%env(LOCK_DSN)%'

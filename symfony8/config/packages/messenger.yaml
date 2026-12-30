@@ -1,0 +1,4 @@
+# Messenger carries the Symfony Scheduler's messages (src/Scheduler/KeycloakSchedule.php): its scheduler_keycloak
+# transport needs no configuration. The stand dispatches nothing else through Messenger.
+framework:
+    messenger: ~

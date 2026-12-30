@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ff003883f497fb13b747e0ba976f65cc",
+    "content-hash": "3392254fab15de3dc6d4cd58b0f713ab",
     "packages": [
         {
             "name": "alexkart/curl-builder",
@@ -56,22 +56,23 @@
         },
         {
             "name": "apacheborys/keycloak-bridge-core",
-            "version": "0.2.0",
+            "version": "0.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/keycloak-bridge-core",
-                "reference": "0405e12047fcf04d429cc38264ac4f35e050d741"
+                "reference": "e7dd5ff193bca7fff22721a2555b0654dd2b1ef8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/keycloak-bridge-core/zipball/0405e12047fcf04d429cc38264ac4f35e050d741",
-                "reference": "0405e12047fcf04d429cc38264ac4f35e050d741",
+                "url": "https://api.github.com/repos/apacheborys/keycloak-bridge-core/zipball/e7dd5ff193bca7fff22721a2555b0654dd2b1ef8",
+                "reference": "e7dd5ff193bca7fff22721a2555b0654dd2b1ef8",
                 "shasum": ""
             },
             "require": {
                 "apacheborys/keycloak-php-client": "^0.9",
                 "php": "^8.4",
                 "psr/cache": "^3.0",
+                "psr/clock": "^1.0",
                 "psr/event-dispatcher": "^1.0",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
@@ -154,7 +155,7 @@
                 "oidc",
                 "user-migration"
             ],
-            "time": "2026-12-30T09:42:33+00:00"
+            "time": "2026-12-30T18:33:39+00:00"
         },
         {
             "name": "apacheborys/keycloak-php-client",
@@ -265,20 +266,20 @@
         },
         {
             "name": "apacheborys/keycloak-psr15-middleware",
-            "version": "0.1.2",
+            "version": "0.1.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/keycloak-psr15-middleware",
-                "reference": "202d54f9ae91b873bc179c9d1a1e21a10f0228c2"
+                "reference": "d219238496a01f70424d05ad94e679fdb985aede"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/keycloak-psr15-middleware/zipball/202d54f9ae91b873bc179c9d1a1e21a10f0228c2",
-                "reference": "202d54f9ae91b873bc179c9d1a1e21a10f0228c2",
+                "url": "https://api.github.com/repos/apacheborys/keycloak-psr15-middleware/zipball/d219238496a01f70424d05ad94e679fdb985aede",
+                "reference": "d219238496a01f70424d05ad94e679fdb985aede",
                 "shasum": ""
             },
             "require": {
-                "apacheborys/keycloak-bridge-core": "^0.1 || ^0.2",
+                "apacheborys/keycloak-bridge-core": "^0.1 || ^0.2 || ^0.3",
                 "php": "^8.4",
                 "psr/http-factory": "^1.0",
                 "psr/http-message": "^1.0 || ^2.0",
@@ -362,26 +363,26 @@
                 "psr-15",
                 "webhook"
             ],
-            "time": "2026-12-30T10:55:39+00:00"
+            "time": "2026-12-30T18:34:57+00:00"
         },
         {
             "name": "apacheborys/yii3-keycloak-bridge",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/yii3-keycloak-bridge",
-                "reference": "f842dcae2eda01c9af1d9f9597579b34a7fcfb9b"
+                "reference": "22258cd67b168f2e412b1dda60ff25afa0f725e4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/yii3-keycloak-bridge/zipball/f842dcae2eda01c9af1d9f9597579b34a7fcfb9b",
-                "reference": "f842dcae2eda01c9af1d9f9597579b34a7fcfb9b",
+                "url": "https://api.github.com/repos/apacheborys/yii3-keycloak-bridge/zipball/22258cd67b168f2e412b1dda60ff25afa0f725e4",
+                "reference": "22258cd67b168f2e412b1dda60ff25afa0f725e4",
                 "shasum": ""
             },
             "require": {
-                "apacheborys/keycloak-bridge-core": "^0.2",
+                "apacheborys/keycloak-bridge-core": "^0.3",
                 "apacheborys/keycloak-php-client": "^0.9",
-                "apacheborys/keycloak-psr15-middleware": "^0.1.2",
+                "apacheborys/keycloak-psr15-middleware": "^0.1.3",
                 "guzzlehttp/guzzle": "^7.9 || ^8.0",
                 "guzzlehttp/psr7": "^2.7 || ^3.0",
                 "php": "^8.4",
@@ -395,6 +396,7 @@
                 "psr/simple-cache": "^3.0",
                 "symfony/console": "^7.4 || ^8.0",
                 "yiisoft/auth": "^3.3.1",
+                "yiisoft/mutex": "^1.1",
                 "yiisoft/router": "^4.1"
             },
             "require-dev": {
@@ -414,6 +416,7 @@
                 "squizlabs/php_codesniffer": "^4.0",
                 "yiisoft/cache": "^3.0",
                 "yiisoft/di": "^1.4",
+                "yiisoft/mutex-file": "^1.1",
                 "yiisoft/router-fastroute": "^4.0",
                 "yiisoft/test-support": "^3.0"
             },
@@ -484,7 +487,7 @@
                 "user-migration",
                 "yii3"
             ],
-            "time": "2026-12-30T11:25:58+00:00"
+            "time": "2026-12-30T18:43:04+00:00"
         },
         {
             "name": "async-aws/core",
@@ -2008,16 +2011,16 @@
         },
         {
             "name": "symfony/console",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/console.git",
-                "reference": "a4d1531da6c392a76233dc52f6e3ab610f6dae20"
+                "reference": "e118ac57813062a47ec6aa20e9a11c08f0aa850c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/console/zipball/a4d1531da6c392a76233dc52f6e3ab610f6dae20",
-                "reference": "a4d1531da6c392a76233dc52f6e3ab610f6dae20",
+                "url": "https://api.github.com/repos/symfony/console/zipball/e118ac57813062a47ec6aa20e9a11c08f0aa850c",
+                "reference": "e118ac57813062a47ec6aa20e9a11c08f0aa850c",
                 "shasum": ""
             },
             "require": {
@@ -2084,7 +2087,7 @@
                 "terminal"
             ],
             "support": {
-                "source": "https://github.com/symfony/console/tree/v8.2.2"
+                "source": "https://github.com/symfony/console/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -2104,8 +2107,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T14:03:18+00:00",
-            "published-time": "2026-12-16T08:38:58+00:00"
+            "time": "2026-12-29T17:44:58+00:00",
+            "published-time": "2026-12-30T11:13:27+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -3125,16 +3128,16 @@
         },
         {
             "name": "symfony/string",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/string.git",
-                "reference": "ec5772c79eb8ed2d3467b88ba407f25bec5e1c43"
+                "reference": "693fc199ccb4549df25d488665e397a68913b5ce"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/string/zipball/ec5772c79eb8ed2d3467b88ba407f25bec5e1c43",
-                "reference": "ec5772c79eb8ed2d3467b88ba407f25bec5e1c43",
+                "url": "https://api.github.com/repos/symfony/string/zipball/693fc199ccb4549df25d488665e397a68913b5ce",
+                "reference": "693fc199ccb4549df25d488665e397a68913b5ce",
                 "shasum": ""
             },
             "require": {
@@ -3191,7 +3194,7 @@
                 "utf8"
             ],
             "support": {
-                "source": "https://github.com/symfony/string/tree/v8.2.2"
+                "source": "https://github.com/symfony/string/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -3211,8 +3214,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T16:58:10+00:00",
-            "published-time": "2026-12-16T08:39:13+00:00"
+            "time": "2026-12-30T10:03:12+00:00",
+            "published-time": "2026-12-30T11:10:46+00:00"
         },
         {
             "name": "yiisoft/aliases",
@@ -5278,6 +5281,142 @@
             ],
             "time": "2025-12-13T03:30:05+00:00",
             "published-time": "2025-12-13T03:30:32+00:00"
+        },
+        {
+            "name": "yiisoft/mutex",
+            "version": "1.1.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/yiisoft/mutex.git",
+                "reference": "30ddd0369a0ff8cf013f08a00d56203b0117ca5e"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/yiisoft/mutex/zipball/30ddd0369a0ff8cf013f08a00d56203b0117ca5e",
+                "reference": "30ddd0369a0ff8cf013f08a00d56203b0117ca5e",
+                "shasum": ""
+            },
+            "require": {
+                "php": "7.4.* || 8.0 - 8.6"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.93",
+                "infection/infection": "^0.26.6 || ^0.27.10 || ^0.29.8 || ^0.35.8",
+                "phpstan/phpstan": "^2.3",
+                "phpunit/phpunit": "^9.6.22",
+                "rector/rector": "^2.0.10",
+                "shipmonk/composer-dependency-analyser": "^1.8",
+                "spatie/phpunit-watcher": "^1.23.6",
+                "yiisoft/code-style": "^1.1"
+            },
+            "suggest": {
+                "yiisoft/mutex-file": "Use the File driver for mutex",
+                "yiisoft/mutex-pdo-mysql": "Use the MySQL PDO driver for mutex",
+                "yiisoft/mutex-pdo-oracle": "Use the Oracle PDO driver for mutex",
+                "yiisoft/mutex-pdo-pgsql": "Use the Postgres PDO driver for mutex",
+                "yiisoft/mutex-redis": "Use the Redis driver for mutex"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Yiisoft\\Mutex\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "description": "Yii Mutex Library",
+            "homepage": "https://www.yiiframework.com/",
+            "keywords": [
+                "mutex",
+                "yii"
+            ],
+            "support": {
+                "chat": "https://t.me/yii3en",
+                "forum": "https://www.yiiframework.com/forum/",
+                "irc": "ircs://irc.libera.chat:6697/yii",
+                "issues": "https://github.com/yiisoft/mutex/issues?state=open",
+                "source": "https://github.com/yiisoft/mutex",
+                "wiki": "https://www.yiiframework.com/wiki/"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sponsors/yiisoft",
+                    "type": "github"
+                },
+                {
+                    "url": "https://opencollective.com/yiisoft",
+                    "type": "opencollective"
+                }
+            ],
+            "time": "2026-11-21T17:53:32+00:00",
+            "published-time": "2026-11-21T17:54:02+00:00"
+        },
+        {
+            "name": "yiisoft/mutex-file",
+            "version": "1.1.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/yiisoft/mutex-file.git",
+                "reference": "710f8a4cb69b06a45dc14bb5aaf3c507edcc1113"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/yiisoft/mutex-file/zipball/710f8a4cb69b06a45dc14bb5aaf3c507edcc1113",
+                "reference": "710f8a4cb69b06a45dc14bb5aaf3c507edcc1113",
+                "shasum": ""
+            },
+            "require": {
+                "php": "7.4.* || 8.0 - 8.5",
+                "yiisoft/files": "^1.0 || ^2.0",
+                "yiisoft/mutex": "^1.1"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95.27",
+                "phpunit/phpunit": "^9.6.38",
+                "rector/rector": "^2.7.0",
+                "roave/infection-static-analysis-plugin": "^1.18",
+                "shipmonk/composer-dependency-analyser": "^1.8.4",
+                "vimeo/psalm": "^4.30 || ^5.26.1 || ^6.8.8",
+                "yiisoft/code-style": "^1.1"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Yiisoft\\Mutex\\File\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "description": "Yii Mutex Library - File Driver",
+            "homepage": "https://www.yiiframework.com/",
+            "keywords": [
+                "mutex",
+                "yii"
+            ],
+            "support": {
+                "chat": "https://t.me/yii3en",
+                "forum": "https://www.yiiframework.com/forum/",
+                "irc": "ircs://irc.libera.chat:6697/yii",
+                "issues": "https://github.com/yiisoft/mutex-file/issues?state=open",
+                "source": "https://github.com/yiisoft/mutex-file",
+                "wiki": "https://www.yiiframework.com/wiki/"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sponsors/yiisoft",
+                    "type": "github"
+                },
+                {
+                    "url": "https://opencollective.com/yiisoft",
+                    "type": "opencollective"
+                }
+            ],
+            "time": "2026-10-09T15:00:33+00:00",
+            "published-time": "2026-10-09T15:00:53+00:00"
         },
         {
             "name": "yiisoft/network-utilities",

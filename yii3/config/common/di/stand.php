@@ -17,6 +17,8 @@ use Yiisoft\Db\Cache\SchemaCache;
 use Yiisoft\Db\Connection\ConnectionInterface;
 use Yiisoft\Db\Pgsql\Connection;
 use Yiisoft\Db\Pgsql\Driver;
+use Yiisoft\Mutex\File\FileMutexFactory;
+use Yiisoft\Mutex\MutexFactoryInterface;
 
 /*
  * The stand app's services (TASK-079): what the Laravel app's AppServiceProvider and #[Config] attributes give.
@@ -32,6 +34,10 @@ return [
     // Shared by the web and console processes, so the signing keys, event ids and catch-up cursor are too.
     CacheInterface::class => static fn(Aliases $aliases): CacheInterface => new FileCache(
         $aliases->get('@runtime/cache'),
+    ),
+    // The catch-up and reconcile runs' lock (TDD-007): files in runtime/, shared by the app and yii3-scheduler.
+    MutexFactoryInterface::class => static fn(Aliases $aliases): MutexFactoryInterface => new FileMutexFactory(
+        $aliases->get('@runtime/mutex'),
     ),
     ConnectionInterface::class => static fn(CacheInterface $cache): ConnectionInterface => new Connection(
         new Driver($stand['db']['dsn'], $stand['db']['username'], $stand['db']['password']),
@@ -81,7 +87,10 @@ return [
     \App\Console\Commands\KeycloakEventsFlowCommand::class => ['__construct()' => [
         'realm' => $stand['user_realm'],
     ]],
-    \App\Console\Commands\KeycloakEventsStatusCommand::class => ['__construct()' => [
+    \App\Console\Commands\KeycloakEventsCopiesCommand::class => ['__construct()' => [
+        'realm' => $stand['user_realm'],
+    ]],
+    \App\Console\Commands\KeycloakEventsHoldLockCommand::class => ['__construct()' => [
         'realm' => $stand['user_realm'],
     ]],
     \App\Console\Commands\KeycloakEventsWebhookCheckCommand::class => ['__construct()' => [

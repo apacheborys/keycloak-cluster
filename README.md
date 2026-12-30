@@ -22,7 +22,10 @@ make demo   # build, start, bootstrap Keycloak, migrate, run all flows; idempote
 - `make demo-laravel` runs a Laravel 13 app on laravel-keycloak-bridge (http://localhost:8009): bootstrap, password
   export and first login, the same JWT answers and command results as the Symfony app; `make events-flow-laravel`
   adds its events. `keycloak:events:webhook-check` checks an app's webhook route with signed deliveries, and
-  `keycloak:events:status` shows what the events did.
+  `keycloak:events:copies` shows what the events did.
+- `make catch-up-schedule` (and `-laravel`, `-yii3`) runs an app's catch-up in the background, as a scheduler would
+  (TDD-007): each change once without push, an overlapping run skipped, and `keycloak:events:status` OK, then STALE
+  once the runner stops.
 - `make demo-yii3` runs a Yii3 app on yii3-keycloak-bridge (http://localhost:8010) with the same checks, a Keycloak
   outage check, and the command results of the Symfony and Laravel apps; `make events-flow-yii3` adds its events.
 - `make lint` checks the stand's shell and Python scripts, the Dockerfile, and that `symfony/` and `symfony8/` share

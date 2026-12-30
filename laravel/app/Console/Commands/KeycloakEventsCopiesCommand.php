@@ -6,27 +6,27 @@ namespace App\Console\Commands;
 
 use Apacheborys\KeycloakBridgeCore\Events\CatchUpCursorStoreInterface;
 use App\Keycloak\Events\UserCopyStore;
-use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Input\InputInterface;
+use Illuminate\Console\Command;
+use Illuminate\Container\Attributes\Config;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
 
 /**
  * What the events have done to this app so far: the local copies, the events received by type, how often each reached
  * the listener (the core drops duplicates before they do, so a repeat means deduplication failed: it should stay 0),
- * and where the catch-up stands. The Symfony app has the same command.
+ * and where the catch-up stands. The Symfony app has the same command. Whether the scheduled jobs run is the bridge's
+ * keycloak:events:status (TDD-007).
  */
 #[AsCommand(
-    name: 'keycloak:events:status',
+    name: 'keycloak:events:copies',
     description: 'Show the local copies, the events received by type, repeated dispatches and the catch-up cursor',
 )]
-final class KeycloakEventsStatusCommand extends Command
+final class KeycloakEventsCopiesCommand extends Command
 {
     public function __construct(
         private readonly UserCopyStore $copies,
         private readonly CatchUpCursorStoreInterface $cursors,
+        #[Config('stand.user_realm')]
         private readonly string $realm,
     ) {
         parent::__construct();
@@ -37,15 +37,15 @@ final class KeycloakEventsStatusCommand extends Command
         $this->addOption('realm', null, InputOption::VALUE_REQUIRED, 'The realm; default: the users\' realm');
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output): int
+    public function handle(): int
     {
-        $io = new SymfonyStyle($input, $output);
-        $realm = $input->getOption('realm') ?? $this->realm;
+        $io = $this->output;
+        $realm = $this->input->getOption('realm') ?? $this->realm;
         $realm = is_string($realm) ? $realm : $this->realm;
         $summary = $this->copies->summary($realm);
         $cursor = $this->cursors->load($realm);
 
-        $io->section(sprintf('Keycloak events status (realm=%s)', $realm));
+        $io->section(sprintf('Keycloak events: local copies (realm=%s)', $realm));
         $io->writeln(sprintf('  local copies: %d active, %d marked deleted', $summary['copies'], $summary['deleted']));
         $io->writeln('  catch-up cursor: ' . ($cursor === null
             ? 'none (run keycloak:events:catch-up --since=now once)'
