@@ -23,13 +23,15 @@ make demo   # build, start, bootstrap Keycloak, migrate, run all flows; idempote
   export and first login, the same JWT answers and command results as the Symfony app; `make events-flow-laravel`
   adds its events. `keycloak:events:webhook-check` checks an app's webhook route with signed deliveries, and
   `keycloak:events:status` shows what the events did.
+- `make demo-yii3` runs a Yii3 app on yii3-keycloak-bridge (http://localhost:8010) with the same checks, a Keycloak
+  outage check, and the command results of the Symfony and Laravel apps; `make events-flow-yii3` adds its events.
 - `make lint` checks the stand's shell and Python scripts, the Dockerfile, and that `symfony/` and `symfony8/` share
   the same code.
 - `make e2e` runs the client's end-to-end tests against the stand (needs `../keycloak-php-client`).
 - `make events-e2e` checks event delivery on both Keycloak nodes (with the pinned event delivery 0.2.0 jars);
   `make events-flow` checks that user changes in Keycloak reach the Symfony app (webhook, catch-up, reconcile, SQS, Pub/Sub), and
   `make events-fitness` runs the fitness functions; see [Extensions](docs/stand/running.md#extensions).
-- `make help` lists all targets; `docker compose --profile sf8 --profile laravel down` stops the stand.
+- `make help` lists all targets; `docker compose --profile sf8 --profile laravel --profile yii3 down` stops the stand.
 
 ## Documentation
 

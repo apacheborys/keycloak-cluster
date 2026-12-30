@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""The stand commands give the same results in the Symfony and Laravel apps (TASK-074). Run by `make suite-laravel`.
+"""The stand commands give the same results in the Symfony, Laravel and Yii3 apps (TASK-074, TASK-079).
 
-Each command runs in both apps and must succeed in both. Where the operations are the same, the output must be the
-same too, once run ids, generated names, keys and times are masked. What may differ: each app's callsign, the
-framework's own names in step labels and printed configuration (jwt-policy:demo), and password-export's scenarios
-(each app exports the hashes its framework stores: Symfony's hashers, Laravel's bcrypt and argon drivers).
+Run by `make suite-laravel` and `make suite-yii3`. `--apps symfony,laravel,yii3` picks the apps; Symfony comes
+first, and the others are compared with it. Each command runs in every app and must succeed in each. Where the
+operations are the same, the output must be the same too, once run ids, generated names, keys and times are masked.
+What may differ: each app's callsign, the framework's own names in step labels and printed configuration
+(jwt-policy:demo), and password-export's scenarios (each app exports the hashes its framework stores: Symfony's
+hashers, Laravel's drivers, Yii's PasswordHasher).
 """
 
+import argparse
 import difflib
 import re
 import subprocess
@@ -14,15 +17,22 @@ import sys
 
 from eventstand import ROOT
 
-APPS = {"symfony": ["symfony", "php", "bin/console"], "laravel": ["laravel", "php", "artisan"]}
+APPS = {
+    "symfony": ["symfony", "php", "bin/console"],
+    "laravel": ["laravel", "php", "artisan"],
+    "yii3": ["yii3", "./yii"],
+}
 
 # Lines each app words in its framework's terms; masked before the comparison.
 FRAMEWORK_WORDS = [
-    (r"protected Symfony Security endpoint|protected Laravel guard endpoint", "protected endpoint"),
+    (
+        r"protected Symfony Security endpoint|protected Laravel guard endpoint|protected Yii3 middleware endpoint",
+        "protected endpoint",
+    ),
     (r"KeycloakJwtAuthenticator|JwtRequestAuthenticator", "authenticator"),
-    (r"client / Symfony|client / Laravel", "client / app"),
-    (r"running firewall|running guard", "running app"),
-    (r"\b(symfony|laravel)\.<uuid>", "<callsign>.<uuid>"),  # each app has its own callsign
+    (r"client / Symfony|client / Laravel|client / Yii3", "client / app"),
+    (r"running firewall|running guard|running middleware", "running app"),
+    (r"\b(symfony|laravel|yii3)\.<uuid>", "<callsign>.<uuid>"),  # each app has its own callsign
 ]
 
 # Command, and whether its output must be the same (False: both must pass; the difference is described above).
@@ -67,9 +77,14 @@ def run(app, command):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--apps", default="symfony,laravel", help="comma-separated, from: " + ", ".join(APPS))
+    apps = parser.parse_args().apps.split(",")
+    if apps[0] != "symfony" or len(apps) < 2 or any(app not in APPS for app in apps):
+        parser.error("--apps starts with symfony and names at least one more of: " + ", ".join(APPS))
     failed = []
     for command, same_output in COMMANDS:
-        results = {app: run(app, command) for app in APPS}
+        results = {app: run(app, command) for app in apps}
         codes = {app: code for app, (code, _) in results.items()}
         if any(codes.values()):
             failed.append(command)
@@ -79,25 +94,27 @@ def main():
                     print(f"--- {app}\n{output[-2000:]}")
             continue
         if same_output:
-            diff = list(
-                difflib.unified_diff(
+            diff = [
+                line
+                for app in apps[1:]
+                for line in difflib.unified_diff(
                     normalise(results["symfony"][1]),
-                    normalise(results["laravel"][1]),
+                    normalise(results[app][1]),
                     "symfony",
-                    "laravel",
+                    app,
                     n=0,
                     lineterm="",
                 )
-            )
+            ]
             if diff:
                 failed.append(command)
                 print(f"FAIL {command}: the outputs differ\n" + "\n".join(diff))
                 continue
-        print(f"OK   {command}" + ("" if same_output else " (both pass; output differs by design)"))
+        print(f"OK   {command}" + ("" if same_output else " (all pass; output differs by design)"))
     if failed:
         print(f"\n{len(failed)} of {len(COMMANDS)} commands differ: {', '.join(failed)}")
         return 1
-    print(f"\nAll {len(COMMANDS)} commands give the same results in both apps.")
+    print(f"\nAll {len(COMMANDS)} commands give the same results in {', '.join(apps)}.")
     return 0
 
 

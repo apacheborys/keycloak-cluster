@@ -336,6 +336,18 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
       user in both bridges, with the bulk migration (EPIC-006).
 - The owner merged keycloak-psr15-middleware #2; 0.1.1 is released. The bridge's local CI passed again against
   the release, on a fresh clone of yii3-keycloak-bridge #1.
+- [TASK-079](backlog/tasks/TASK-079-stand-yii3.md) is in review as a draft (branch `feat/task-079-stand-yii3`): the
+  stand's `yii3` app with the other apps' commands.
+  - Passed: `make suite-yii3`; the three-app parity check (10 of 10 commands); `make events-flow-yii3` (5 of 5
+    paths).
+  - Found and fixed: the middleware answered a request without a token unlike the other apps
+    (keycloak-psr15-middleware #3, proposed 0.1.2). The Yii3 bridge did not bind the catch-up cursor store
+    (yii3-keycloak-bridge #1).
+  - As built: with Keycloak down, a cached key still verifies, and an uncached one gets 401
+    `token_validation_failed`, not the 503 TDD-006 §5 expected.
+  - Five-role review (2026-12-30), in TASK-079. Deferred:
+    - an HTTP client timeout for the Symfony apps, which wait 60 s for a key during an outage;
+    - the Laravel app's unused imports.
 
 ### 2026-12-29 — TASK-073 and TASK-074 done; the Yii3 spike opens
 
