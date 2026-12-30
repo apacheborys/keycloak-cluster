@@ -328,16 +328,18 @@ What exists (ADR 0015, TDD-004 §4.9):
 - `keycloak:events:reconcile` compares every user, as the last resort.
 
 What is missing:
-- [ ] **Nothing runs it on a schedule.** The stand calls catch-up only from the event-flow checks. The docs say
+- [x] **Nothing runs it on a schedule.** Done in TASK-082: a recipe in each README, and a background runner in each
+      stand app (profile `schedule`). The stand calls catch-up only from the event-flow checks. The docs say
       "for example every 5 minutes", without a recipe for each framework.
-- [ ] **No guard against overlapping runs.** None of the bridges takes a lock. Two runs at once both dispatch. The
+- [x] **No guard against overlapping runs.** Done in TASK-082: the core's `JobRunner` under each framework's lock. None of the bridges takes a lock. Two runs at once both dispatch. The
       dedupe checks and then writes, so a handler can run twice (harmless, as handlers are idempotent). The slower
       run can save an older cursor, and the next run re-reads those pages. On several hosts this happens every time.
-- [ ] **No health signal.** Nothing records when catch-up last succeeded. If the scheduler dies, nobody notices.
+- [x] **No health signal.** Done in TASK-082: the last run is recorded, and `keycloak:events:status` exits 1 when
+      it is stale. Nothing records when catch-up last succeeded. If the scheduler dies, nobody notices.
       Once Keycloak's stored events expire (7 days suggested), only the full reconcile can recover.
       The same goes for a cursor lost with a cleared cache (`cache:clear` on deploy): every scheduled run then fails,
       as designed, and only an alert makes that visible.
-- [ ] **The safety net is not scheduled either.** A transaction longer than the overlap, or an event that expired,
+- [x] **The safety net is not scheduled either.** Done in TASK-082: each recipe runs the reconcile daily. A transaction longer than the overlap, or an event that expired,
       needs the reconcile. A daily or weekly run is the usual answer.
 
 Proposed (TASK-082; designed in TDD-007 rather than as a TDD-004 §4.9 amendment, because it spans the core and all three bridges, not only the bundle):
@@ -353,6 +355,34 @@ Proposed (TASK-082; designed in TDD-007 rather than as a TDD-004 §4.9 amendment
    reached the local copy exactly once. It also checks that a second, overlapping run does nothing.
 
 ## Review log
+
+### 2026-12-30 — TASK-082 released; the stand on the releases; the nginx flake found and fixed
+
+- The owner approved the releases. Merged and tagged in order, each with a GitHub Release: keycloak-bridge-core
+  0.3.0 (#4), keycloak-psr15-middleware 0.1.3 (#4), laravel-keycloak-bridge 0.3.0 (#4), yii3-keycloak-bridge 0.2.0
+  (#2), symfony-keycloak-bundle 0.8.0 (#43). Before each release the package was switched from the temporary branch
+  aliases to the released versions, and its local CI ran green on that commit (the Yii3 bridge on PHP 8.4 and 8.5,
+  as its matrix says: yiisoft/router stops at 8.5).
+- The stand runs the releases. Each app now requires directly the packages it uses: the client and the core, and in
+  the Yii3 app the PSR-15 middleware. Before, only the bridge was listed and the rest came with it. The locks were
+  regenerated: our packages, and patch updates of laravel/framework (13.50) and of symfony (8.2.3, 7.4.28).
+- The `events-flow` flake of the previous entry, now proven: nginx 1.25 resolved the Keycloak nodes once, at start.
+  `make events-up` recreates the nodes with new addresses, so nginx answered 502 ("no live upstreams") and the wait
+  for port 8080 timed out. In the first regression on the releases this failed `events-flow`, `catch-up-schedule`
+  and `demo-sf8`. Fix: nginx 1.28 (stable), Docker's resolver every 5 s, and `resolve` on the upstream servers.
+  Checked by recreating both nodes without touching nginx: port 8080 kept answering.
+- Regression on the releases, after the fix: `demo`, `events-flow`, `catch-up-schedule`, `demo-sf8`, `demo-laravel`,
+  `events-flow-laravel`, `catch-up-schedule-laravel`, `demo-yii3`, `events-flow-yii3` and `catch-up-schedule-yii3`
+  green (the first run on nginx 1.27; `events-flow` and `catch-up-schedule` again on 1.28).
+- Step 7's four items ticked; TASK-082 done. EPIC-010's criteria are met; closing the epic and M8 waits for the
+  owner and for the audit after M8.
+- Five-role review:
+  - **Prototyper.** Nothing temporary is left: no branch aliases in the packages or the stand.
+  - **Builder.** The direct requires above; `composer validate` is clean for all four apps.
+  - **Sweeper.** The release notes are the changelog sections; no other copy.
+  - **Grower.** The READMEs give the new versions to install; the bundle's CHANGELOG says how to upgrade from 0.7.
+  - **Maintainer.** nginx moved off 1.25 to the stable 1.28 line rather than to mainline 1.27. The images are pinned
+    by tag, not by digest, as all the stand's images are.
 
 ### 2026-12-30 — TASK-082 built: catch-up on a schedule (draft PRs, releases wait for the owner)
 

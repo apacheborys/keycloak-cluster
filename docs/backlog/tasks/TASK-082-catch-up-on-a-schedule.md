@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress (TDD-007 accepted 2026-12-30) |
+| Status | Done 2026-12-30: keycloak-bridge-core 0.3.0 (#4), keycloak-psr15-middleware 0.1.3 (#4), laravel-keycloak-bridge 0.3.0 (#4), yii3-keycloak-bridge 0.2.0 (#2) and symfony-keycloak-bundle 0.8.0 (#43) released with the owner's approval; the stand on them (keycloak-cluster #89) |
 | Epic | [EPIC-010](../epics/EPIC-010-catch-up-on-a-schedule.md) (milestone M8) |
 | Origin | The owner, 2026-12-30 (roadmap Step 7) |
 | Design | [TDD-007](../../architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) |

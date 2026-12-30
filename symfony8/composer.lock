@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d8fc05cf0ac462414dd9bdd24aef43dc",
+    "content-hash": "00c630bd6958f6c50c36510bbfc18262",
     "packages": [
         {
             "name": "apacheborys/keycloak-bridge-core",
-            "version": "dev-feat/task-082-scheduled-catch-up",
+            "version": "0.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/keycloak-bridge-core",
-                "reference": "147aa67952091fc321721396b11883c41afaa68b"
+                "reference": "e7dd5ff193bca7fff22721a2555b0654dd2b1ef8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/keycloak-bridge-core/zipball/147aa67952091fc321721396b11883c41afaa68b",
-                "reference": "147aa67952091fc321721396b11883c41afaa68b",
+                "url": "https://api.github.com/repos/apacheborys/keycloak-bridge-core/zipball/e7dd5ff193bca7fff22721a2555b0654dd2b1ef8",
+                "reference": "e7dd5ff193bca7fff22721a2555b0654dd2b1ef8",
                 "shasum": ""
             },
             "require": {
@@ -107,7 +107,7 @@
                 "oidc",
                 "user-migration"
             ],
-            "time": "2026-12-30T15:22:41+00:00"
+            "time": "2026-12-30T18:33:39+00:00"
         },
         {
             "name": "apacheborys/keycloak-php-client",
@@ -218,20 +218,20 @@
         },
         {
             "name": "apacheborys/symfony-keycloak-bundle",
-            "version": "dev-feat/task-082-scheduled-catch-up",
+            "version": "0.8.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/symfony-keycloak-bundle",
-                "reference": "9b7939b3caeff3230cdb67f472beedc95f45e1ea"
+                "reference": "b325f694cf7f386ca1fdd789260da8efbacddbf2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/symfony-keycloak-bundle/zipball/9b7939b3caeff3230cdb67f472beedc95f45e1ea",
-                "reference": "9b7939b3caeff3230cdb67f472beedc95f45e1ea",
+                "url": "https://api.github.com/repos/apacheborys/symfony-keycloak-bundle/zipball/b325f694cf7f386ca1fdd789260da8efbacddbf2",
+                "reference": "b325f694cf7f386ca1fdd789260da8efbacddbf2",
                 "shasum": ""
             },
             "require": {
-                "apacheborys/keycloak-bridge-core": "dev-feat/task-082-scheduled-catch-up as 0.3.0",
+                "apacheborys/keycloak-bridge-core": "^0.3",
                 "apacheborys/keycloak-php-client": "^0.9",
                 "php": "^8.4",
                 "psr/clock": "^1.0",
@@ -328,7 +328,7 @@
                 "MIT"
             ],
             "description": "Symfony bundle that bridges Keycloak PHP client into Symfony applications.",
-            "time": "2026-12-30T16:04:48+00:00"
+            "time": "2026-12-30T18:43:14+00:00"
         },
         {
             "name": "async-aws/core",
@@ -2964,16 +2964,16 @@
         },
         {
             "name": "symfony/console",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/console.git",
-                "reference": "a4d1531da6c392a76233dc52f6e3ab610f6dae20"
+                "reference": "e118ac57813062a47ec6aa20e9a11c08f0aa850c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/console/zipball/a4d1531da6c392a76233dc52f6e3ab610f6dae20",
-                "reference": "a4d1531da6c392a76233dc52f6e3ab610f6dae20",
+                "url": "https://api.github.com/repos/symfony/console/zipball/e118ac57813062a47ec6aa20e9a11c08f0aa850c",
+                "reference": "e118ac57813062a47ec6aa20e9a11c08f0aa850c",
                 "shasum": ""
             },
             "require": {
@@ -3040,7 +3040,7 @@
                 "terminal"
             ],
             "support": {
-                "source": "https://github.com/symfony/console/tree/v8.2.2"
+                "source": "https://github.com/symfony/console/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -3060,8 +3060,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T14:03:18+00:00",
-            "published-time": "2026-12-16T08:38:58+00:00"
+            "time": "2026-12-29T17:44:58+00:00",
+            "published-time": "2026-12-30T11:13:27+00:00"
         },
         {
             "name": "symfony/dependency-injection",
@@ -3735,16 +3735,16 @@
         },
         {
             "name": "symfony/finder",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/finder.git",
-                "reference": "56d63a0e663c8369e06d3a53db022426afc9246a"
+                "reference": "df0eafa2bb500673bbaf31f3ec1bc4a2f7c96752"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/finder/zipball/56d63a0e663c8369e06d3a53db022426afc9246a",
-                "reference": "56d63a0e663c8369e06d3a53db022426afc9246a",
+                "url": "https://api.github.com/repos/symfony/finder/zipball/df0eafa2bb500673bbaf31f3ec1bc4a2f7c96752",
+                "reference": "df0eafa2bb500673bbaf31f3ec1bc4a2f7c96752",
                 "shasum": ""
             },
             "require": {
@@ -3779,7 +3779,7 @@
             "description": "Finds files and directories via an intuitive fluent interface",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/finder/tree/v8.2.2"
+                "source": "https://github.com/symfony/finder/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -3799,8 +3799,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-14T11:32:11+00:00",
-            "published-time": "2026-12-16T08:38:22+00:00"
+            "time": "2026-12-29T17:44:58+00:00",
+            "published-time": "2026-12-30T11:13:14+00:00"
         },
         {
             "name": "symfony/flex",
@@ -3878,16 +3878,16 @@
         },
         {
             "name": "symfony/framework-bundle",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/framework-bundle.git",
-                "reference": "7edb6bae60b02210cef78d86ca72ed18730769ba"
+                "reference": "be24d6880440357f53cffe02df39dc891324b343"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/framework-bundle/zipball/7edb6bae60b02210cef78d86ca72ed18730769ba",
-                "reference": "7edb6bae60b02210cef78d86ca72ed18730769ba",
+                "url": "https://api.github.com/repos/symfony/framework-bundle/zipball/be24d6880440357f53cffe02df39dc891324b343",
+                "reference": "be24d6880440357f53cffe02df39dc891324b343",
                 "shasum": ""
             },
             "require": {
@@ -4021,7 +4021,7 @@
             "description": "Provides a tight integration between Symfony components and the Symfony full-stack framework",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/framework-bundle/tree/v8.2.2"
+                "source": "https://github.com/symfony/framework-bundle/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -4041,8 +4041,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-16T06:26:10+00:00",
-            "published-time": "2026-12-16T08:38:34+00:00"
+            "time": "2026-12-29T09:13:00+00:00",
+            "published-time": "2026-12-30T11:11:29+00:00"
         },
         {
             "name": "symfony/http-client",
@@ -7044,25 +7044,9 @@
         }
     ],
     "packages-dev": [],
-    "aliases": [
-        {
-            "package": "apacheborys/keycloak-bridge-core",
-            "version": "dev-feat/task-082-scheduled-catch-up",
-            "alias": "0.3.0",
-            "alias_normalized": "0.3.0.0"
-        },
-        {
-            "package": "apacheborys/symfony-keycloak-bundle",
-            "version": "dev-feat/task-082-scheduled-catch-up",
-            "alias": "0.8.0",
-            "alias_normalized": "0.8.0.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "apacheborys/keycloak-bridge-core": 20,
-        "apacheborys/symfony-keycloak-bundle": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

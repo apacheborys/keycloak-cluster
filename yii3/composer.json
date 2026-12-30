@@ -11,9 +11,10 @@
     "require": {
         "php": "^8.4",
         "ext-filter": "*",
-        "apacheborys/keycloak-bridge-core": "dev-feat/task-082-scheduled-catch-up as 0.3.0",
-        "apacheborys/keycloak-psr15-middleware": "dev-chore/core-03 as 0.1.3",
-        "apacheborys/yii3-keycloak-bridge": "dev-feat/task-082-scheduled-catch-up as 0.2.0",
+        "apacheborys/keycloak-psr15-middleware": "^0.1.3",
+        "apacheborys/keycloak-php-client": "^0.9",
+        "apacheborys/keycloak-bridge-core": "^0.3",
+        "apacheborys/yii3-keycloak-bridge": "^0.2",
         "async-aws/sqs": "^2.0",
         "httpsoft/http-message": "^1.1.6",
         "psr/container": "^2.0.2",

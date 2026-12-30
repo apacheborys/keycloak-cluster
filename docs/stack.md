@@ -9,11 +9,11 @@ come later, one at a time, as the owner decided on 2026-12-25.
 | Repository | What it is | Latest release (2026-12-30) |
 |---|---|---|
 | [keycloak-php-client](https://github.com/apacheborys/keycloak-php-client) | PHP client for the Keycloak Admin API and OIDC: users, roles, user profile, JWT verification, password-hash import, webhook signature verifier, event parser, stored-event feed; PSR-6 or PSR-16 cache | 0.9.0 |
-| [keycloak-bridge-core](https://github.com/apacheborys/keycloak-bridge-core) | Framework-free core shared by the bridges: user-entity mapping, profile bootstrap, JWT request authentication, webhook handling, catch-up and reconcile; since 0.2 the bridge configuration and the assembly of its services | 0.2.0 |
-| [symfony-keycloak-bundle](https://github.com/apacheborys/symfony-keycloak-bundle) | Symfony bundle on the core: service wiring, JWT authenticator, password-hash export, Keycloak events route, catch-up and reconcile commands | 0.7.1 |
-| [laravel-keycloak-bridge](https://github.com/apacheborys/laravel-keycloak-bridge) | Laravel bridge on the core: `keycloak` guard, publishable config, Artisan commands, events route | 0.2.0 |
-| [keycloak-psr15-middleware](https://github.com/apacheborys/keycloak-psr15-middleware) | PSR-15 middleware on the core: JWT authentication with the bridges' answers, and the signed events webhook, for any PSR-15 stack | 0.1.2 |
-| [yii3-keycloak-bridge](https://github.com/apacheborys/yii3-keycloak-bridge) | Yii3 bridge on the core's assembly and the PSR-15 middleware: `yiisoft/config` params and DI, console commands, events route | 0.1.0 |
+| [keycloak-bridge-core](https://github.com/apacheborys/keycloak-bridge-core) | Framework-free core shared by the bridges: user-entity mapping, profile bootstrap, JWT request authentication, webhook handling, catch-up and reconcile; since 0.2 the bridge configuration and the assembly of its services | 0.3.0 |
+| [symfony-keycloak-bundle](https://github.com/apacheborys/symfony-keycloak-bundle) | Symfony bundle on the core: service wiring, JWT authenticator, password-hash export, Keycloak events route, catch-up and reconcile commands | 0.8.0 |
+| [laravel-keycloak-bridge](https://github.com/apacheborys/laravel-keycloak-bridge) | Laravel bridge on the core: `keycloak` guard, publishable config, Artisan commands, events route | 0.3.0 |
+| [keycloak-psr15-middleware](https://github.com/apacheborys/keycloak-psr15-middleware) | PSR-15 middleware on the core: JWT authentication with the bridges' answers, and the signed events webhook, for any PSR-15 stack | 0.1.3 |
+| [yii3-keycloak-bridge](https://github.com/apacheborys/yii3-keycloak-bridge) | Yii3 bridge on the core's assembly and the PSR-15 middleware: `yiisoft/config` params and DI, console commands, events route | 0.2.0 |
 | [keycloak-legacy-password-hash-provider-extension](https://github.com/apacheborys/keycloak-legacy-password-hash-provider-extension) | Keycloak extension: verifies imported PHP and Symfony hashes on first login, then Keycloak re-hashes | v0.1.0 |
 | [keycloak-event-delivery](https://github.com/apacheborys/keycloak-event-delivery) | Keycloak extension: user and admin events about users go to an outbox and are sent in the background, over `http` (signed webhook), AWS SQS or GCP Pub/Sub; settings per realm in the admin console | v0.2.0 (core, aws-sqs and gcp-pubsub jars) |
 | keycloak-cluster (this repository) | Demo stand: two Keycloak nodes, Postgres, Nginx, Symfony 7.4 and 8, Laravel 13 and Yii3 apps; the docs of record | — |
@@ -36,13 +36,14 @@ None of them is on Packagist yet. Install them from GitHub as each README shows.
 | Java (extensions) | built for Java 17; run in Keycloak's own JVM | JDK 17 build |
 | Keycloak FIPS distribution | **not supported** | — |
 
-One line of versions since TASK-081: the Laravel bridge 0.2.0 and the Yii3 bridge 0.1.0 need core 0.2 and client
-0.9; the bundle 0.7.1 and the PSR-15 middleware 0.1.2 also accept core 0.1 and client 0.8.
+One line of versions since TASK-082: the bundle 0.8.0, the Laravel bridge 0.3.0 and the Yii3 bridge 0.2.0 need
+core 0.3 and client 0.9; the Yii3 bridge also needs the PSR-15 middleware 0.1.3, which accepts core 0.1 to 0.3 and
+client 0.8 or 0.9.
 
 Client 0.5.2 or newer is needed for tokens with `acr` "0" (SSO-cookie sessions); 0.6.0 also accepts tokens without
-role claims, and 0.7.0 accepts only access tokens. All the stand's apps run client 0.9.0 and core 0.2.0: the
-Symfony apps with the bundle 0.7.1, the Laravel app with its bridge 0.2.0, and the Yii3 app with the middleware 0.1.2
-and the Yii3 bridge 0.1.0. All of them run with the legacy-hash extension 0.1.0 and keycloak-event-delivery 0.2.0.
+role claims, and 0.7.0 accepts only access tokens. All the stand's apps run client 0.9.0 and core 0.3.0: the
+Symfony apps with the bundle 0.8.0, the Laravel app with its bridge 0.3.0, and the Yii3 app with the middleware 0.1.3
+and the Yii3 bridge 0.2.0. All of them run with the legacy-hash extension 0.1.0 and keycloak-event-delivery 0.2.0.
 
 ## Rules the services follow by themselves
 

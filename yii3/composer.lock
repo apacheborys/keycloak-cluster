@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "23c2a0de6c0ecfb87e2070c57c86fa60",
+    "content-hash": "3392254fab15de3dc6d4cd58b0f713ab",
     "packages": [
         {
             "name": "alexkart/curl-builder",
@@ -56,16 +56,16 @@
         },
         {
             "name": "apacheborys/keycloak-bridge-core",
-            "version": "dev-feat/task-082-scheduled-catch-up",
+            "version": "0.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/keycloak-bridge-core",
-                "reference": "147aa67952091fc321721396b11883c41afaa68b"
+                "reference": "e7dd5ff193bca7fff22721a2555b0654dd2b1ef8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/keycloak-bridge-core/zipball/147aa67952091fc321721396b11883c41afaa68b",
-                "reference": "147aa67952091fc321721396b11883c41afaa68b",
+                "url": "https://api.github.com/repos/apacheborys/keycloak-bridge-core/zipball/e7dd5ff193bca7fff22721a2555b0654dd2b1ef8",
+                "reference": "e7dd5ff193bca7fff22721a2555b0654dd2b1ef8",
                 "shasum": ""
             },
             "require": {
@@ -155,7 +155,7 @@
                 "oidc",
                 "user-migration"
             ],
-            "time": "2026-12-30T15:22:41+00:00"
+            "time": "2026-12-30T18:33:39+00:00"
         },
         {
             "name": "apacheborys/keycloak-php-client",
@@ -266,16 +266,16 @@
         },
         {
             "name": "apacheborys/keycloak-psr15-middleware",
-            "version": "dev-chore/core-03",
+            "version": "0.1.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/keycloak-psr15-middleware",
-                "reference": "3020d6aafa39da59d0c1f369a2fd67db64332078"
+                "reference": "d219238496a01f70424d05ad94e679fdb985aede"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/keycloak-psr15-middleware/zipball/3020d6aafa39da59d0c1f369a2fd67db64332078",
-                "reference": "3020d6aafa39da59d0c1f369a2fd67db64332078",
+                "url": "https://api.github.com/repos/apacheborys/keycloak-psr15-middleware/zipball/d219238496a01f70424d05ad94e679fdb985aede",
+                "reference": "d219238496a01f70424d05ad94e679fdb985aede",
                 "shasum": ""
             },
             "require": {
@@ -363,26 +363,26 @@
                 "psr-15",
                 "webhook"
             ],
-            "time": "2026-12-30T15:42:48+00:00"
+            "time": "2026-12-30T18:34:57+00:00"
         },
         {
             "name": "apacheborys/yii3-keycloak-bridge",
-            "version": "dev-feat/task-082-scheduled-catch-up",
+            "version": "0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/yii3-keycloak-bridge",
-                "reference": "7113f0c9dd104dca32f751f2d14d46a84b087969"
+                "reference": "22258cd67b168f2e412b1dda60ff25afa0f725e4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/yii3-keycloak-bridge/zipball/7113f0c9dd104dca32f751f2d14d46a84b087969",
-                "reference": "7113f0c9dd104dca32f751f2d14d46a84b087969",
+                "url": "https://api.github.com/repos/apacheborys/yii3-keycloak-bridge/zipball/22258cd67b168f2e412b1dda60ff25afa0f725e4",
+                "reference": "22258cd67b168f2e412b1dda60ff25afa0f725e4",
                 "shasum": ""
             },
             "require": {
-                "apacheborys/keycloak-bridge-core": "dev-feat/task-082-scheduled-catch-up as 0.3.0",
+                "apacheborys/keycloak-bridge-core": "^0.3",
                 "apacheborys/keycloak-php-client": "^0.9",
-                "apacheborys/keycloak-psr15-middleware": "dev-chore/core-03 as 0.1.3",
+                "apacheborys/keycloak-psr15-middleware": "^0.1.3",
                 "guzzlehttp/guzzle": "^7.9 || ^8.0",
                 "guzzlehttp/psr7": "^2.7 || ^3.0",
                 "php": "^8.4",
@@ -487,7 +487,7 @@
                 "user-migration",
                 "yii3"
             ],
-            "time": "2026-12-30T15:49:48+00:00"
+            "time": "2026-12-30T18:43:04+00:00"
         },
         {
             "name": "async-aws/core",
@@ -2011,16 +2011,16 @@
         },
         {
             "name": "symfony/console",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/console.git",
-                "reference": "a4d1531da6c392a76233dc52f6e3ab610f6dae20"
+                "reference": "e118ac57813062a47ec6aa20e9a11c08f0aa850c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/console/zipball/a4d1531da6c392a76233dc52f6e3ab610f6dae20",
-                "reference": "a4d1531da6c392a76233dc52f6e3ab610f6dae20",
+                "url": "https://api.github.com/repos/symfony/console/zipball/e118ac57813062a47ec6aa20e9a11c08f0aa850c",
+                "reference": "e118ac57813062a47ec6aa20e9a11c08f0aa850c",
                 "shasum": ""
             },
             "require": {
@@ -2087,7 +2087,7 @@
                 "terminal"
             ],
             "support": {
-                "source": "https://github.com/symfony/console/tree/v8.2.2"
+                "source": "https://github.com/symfony/console/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -2107,8 +2107,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T14:03:18+00:00",
-            "published-time": "2026-12-16T08:38:58+00:00"
+            "time": "2026-12-29T17:44:58+00:00",
+            "published-time": "2026-12-30T11:13:27+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -3128,16 +3128,16 @@
         },
         {
             "name": "symfony/string",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/string.git",
-                "reference": "ec5772c79eb8ed2d3467b88ba407f25bec5e1c43"
+                "reference": "693fc199ccb4549df25d488665e397a68913b5ce"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/string/zipball/ec5772c79eb8ed2d3467b88ba407f25bec5e1c43",
-                "reference": "ec5772c79eb8ed2d3467b88ba407f25bec5e1c43",
+                "url": "https://api.github.com/repos/symfony/string/zipball/693fc199ccb4549df25d488665e397a68913b5ce",
+                "reference": "693fc199ccb4549df25d488665e397a68913b5ce",
                 "shasum": ""
             },
             "require": {
@@ -3194,7 +3194,7 @@
                 "utf8"
             ],
             "support": {
-                "source": "https://github.com/symfony/string/tree/v8.2.2"
+                "source": "https://github.com/symfony/string/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -3214,8 +3214,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T16:58:10+00:00",
-            "published-time": "2026-12-16T08:39:13+00:00"
+            "time": "2026-12-30T10:03:12+00:00",
+            "published-time": "2026-12-30T11:10:46+00:00"
         },
         {
             "name": "yiisoft/aliases",
@@ -6804,32 +6804,9 @@
         }
     ],
     "packages-dev": [],
-    "aliases": [
-        {
-            "package": "apacheborys/keycloak-bridge-core",
-            "version": "dev-feat/task-082-scheduled-catch-up",
-            "alias": "0.3.0",
-            "alias_normalized": "0.3.0.0"
-        },
-        {
-            "package": "apacheborys/keycloak-psr15-middleware",
-            "version": "dev-chore/core-03",
-            "alias": "0.1.3",
-            "alias_normalized": "0.1.3.0"
-        },
-        {
-            "package": "apacheborys/yii3-keycloak-bridge",
-            "version": "dev-feat/task-082-scheduled-catch-up",
-            "alias": "0.2.0",
-            "alias_normalized": "0.2.0.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "apacheborys/keycloak-bridge-core": 20,
-        "apacheborys/keycloak-psr15-middleware": 20,
-        "apacheborys/yii3-keycloak-bridge": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
