@@ -35,7 +35,7 @@ EVENTS_SQS_JAR = extensions/keycloak-event-delivery-aws-sqs.jar
 EVENTS_PUBSUB_JAR = extensions/keycloak-event-delivery-gcp-pubsub.jar
 COMPOSE_EVENTS = docker compose -f docker-compose.yml -f docker-compose.events.yml
 
-.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-extension-local events-up events-e2e events-bootstrap events-flow events-fitness events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8 demo-laravel up-laravel suite-laravel events-flow-laravel demo-yii3 up-yii3 suite-yii3 events-flow-yii3 catch-up-schedule catch-up-schedule-laravel catch-up-schedule-yii3
+.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-extension-local events-up events-e2e events-bootstrap events-flow events-fitness events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8 demo-laravel up-laravel suite-laravel events-flow-laravel demo-yii3 up-yii3 suite-yii3 events-flow-yii3 catch-up-schedule catch-up-schedule-laravel catch-up-schedule-yii3 console console-test console-check
 
 help: ## List the targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{ printf "  make %-12s %s\n", $$1, $$2 }'
@@ -173,10 +173,27 @@ RUFF_IMAGE ?= ghcr.io/astral-sh/ruff:0.17.8
 lint: ## Stand checks: shellcheck, hadolint, ruff (lint and format), the drift between symfony/ and symfony8/
 	docker run --rm -v "$(CURDIR):/mnt" -w /mnt $(SHELLCHECK_IMAGE) scripts/*.sh symfony-entrypoint.sh postgres-init/*.sh
 	docker run --rm -i -v "$(CURDIR)/.hadolint.yaml:/.config/hadolint.yaml:ro" $(HADOLINT_IMAGE) < symfony.Dockerfile
+	docker run --rm -i -v "$(CURDIR)/.hadolint.yaml:/.config/hadolint.yaml:ro" $(HADOLINT_IMAGE) < console/Dockerfile
 	docker run --rm -v "$(CURDIR):/w" -w /w $(RUFF_IMAGE) check scripts/
 	docker run --rm -v "$(CURDIR):/w" -w /w $(RUFF_IMAGE) format --check scripts/
+	docker run --rm -v "$(CURDIR):/w" -w /w/console $(RUFF_IMAGE) check .
+	docker run --rm -v "$(CURDIR):/w" -w /w/console $(RUFF_IMAGE) format --check .
 	./scripts/check-app-drift.sh
 	@echo "Stand lint is green."
+
+console: .env ## The stand console (TDD-008): the stand's processes live at http://localhost:8095 (CONSOLE_PORT)
+	$(COMPOSE_EVENTS) up -d postgres
+	@until $(COMPOSE_EVENTS) exec -T postgres pg_isready -q; do sleep 1; done
+	./scripts/console-grants.sh
+	$(COMPOSE_EVENTS) --profile console up -d --build stand-console
+	@echo "Stand console: http://localhost:$${CONSOLE_PORT:-8095}"
+
+console-test: ## The stand console's unit tests, in its image
+	$(COMPOSE_EVENTS) --profile console build stand-console
+	$(COMPOSE_EVENTS) --profile console run --rm --no-deps stand-console python3 -m unittest discover -s tests -t . -v
+
+console-check: console ## The stand console against the running stand: an event flow shows on its stream (scripts/test-console.py)
+	python3 scripts/test-console.py
 
 demo-sf8: .env up wait bootstrap up-sf8 suite-sf8 ## The same demo on the Symfony 8 app (./symfony8, port 8008 or SYMFONY8_PORT; ADR 0010)
 	@echo "Symfony 8 demo is green."

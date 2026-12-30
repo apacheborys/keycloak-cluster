@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="console-token" content="{{token}}">
+  <title>Stand console</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Stand console</h1>
+    <p class="lead">Each change made in Keycloak, on its way to every app's local copy. Live.</p>
+    <div class="status">
+      <span id="connection" class="pill">connecting…</span>
+      <span id="sources" class="pill bad" hidden></span>
+      <span id="outbox" class="pill" title="Rows in keycloak-event-delivery's outbox. A delivered row leaves at once.">outbox: —</span>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="diagram-title">
+      <h2 id="diagram-title">The stand</h2>
+      <svg id="diagram" viewBox="0 0 1000 300" role="img" aria-label="Keycloak, the outbox, delivery and the apps"></svg>
+      <p class="legend">
+        <span class="dot running"></span> running
+        <span class="dot starting"></span> starting
+        <span class="dot stopped"></span> stopped
+        <span class="dot unknown"></span> not on the stand
+      </p>
+    </section>
+
+    <section aria-labelledby="commands-title">
+      <h2 id="commands-title">Commands</h2>
+      <p class="muted small-text">The stand's own commands, run in each app's container. The event flow changes a user
+        in Keycloak and waits for its copy, so it runs in the app that push delivery reaches.</p>
+      <table id="commands"><tbody></tbody></table>
+      <div id="run-head" class="run-head" hidden></div>
+      <pre id="run-output" hidden></pre>
+    </section>
+
+    <section aria-labelledby="search-title">
+      <h2 id="search-title">Find a user</h2>
+      <input id="search" type="search" placeholder="username or Keycloak user id" autocomplete="off" spellcheck="false">
+      <div id="results"></div>
+    </section>
+
+    <section aria-labelledby="timeline-title">
+      <div class="section-head">
+        <h2 id="timeline-title">Events</h2>
+        <label><input id="logins" type="checkbox"> show logins</label>
+      </div>
+      <table id="timeline">
+        <thead><tr id="timeline-head"><th>Time</th><th>Change</th><th>User</th><th>Outbox</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="empty" class="muted">No change in the last 15 minutes yet. Change a user in Keycloak, or run an event flow.</p>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

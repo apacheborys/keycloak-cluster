@@ -23,6 +23,9 @@ make demo   # build, start, bootstrap Keycloak, migrate, run all flows; idempote
   export and first login, the same JWT answers and command results as the Symfony app; `make events-flow-laravel`
   adds its events. `keycloak:events:webhook-check` checks an app's webhook route with signed deliveries, and
   `keycloak:events:copies` shows what the events did.
+- `make console` opens the stand console at http://localhost:8095 (TDD-008): each change made in Keycloak on its way
+  to every app's local copy, live, and the apps' `keycloak:events:*` commands with their output. `make console-check`
+  checks it against the running stand.
 - `make catch-up-schedule` (and `-laravel`, `-yii3`) runs an app's catch-up in the background, as a scheduler would
   (TDD-007): each change once without push, an overlapping run skipped, and `keycloak:events:status` OK, then STALE
   once the runner stops.

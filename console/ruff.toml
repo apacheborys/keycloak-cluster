@@ -1,0 +1,3 @@
+# The stand console runs in its own image on Python 3.13, unlike the host's scripts (../ruff.toml).
+extend = "../ruff.toml"
+target-version = "py313"
