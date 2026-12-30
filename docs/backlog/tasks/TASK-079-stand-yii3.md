@@ -97,6 +97,8 @@ Keycloak.
   the webhook contract check and `keycloak:events:status`.
 - `make lint` passed.
 - The app is on the releases: the bridge `^0.1` (0.1.0) and, through it, the middleware 0.1.2.
+- `make demo-yii3` on a fresh `git clone` of this branch (4b7a504), with empty volumes (`COMPOSE_PROJECT_NAME=kc-t79`),
+  passed on 2026-12-30: the one-copy check, the advanced suite, `test-yii3.py` (4 tests) and the parity check.
 
 ## Five-role review (product-lifecycle-5-roles, 2026-12-30)
 
@@ -122,5 +124,6 @@ Keycloak.
 1. ~~The owner merges keycloak-psr15-middleware #3 and approves 0.1.2.~~ Done 2026-12-30.
 2. ~~The bridge requires `^0.1.2` and runs local CI~~ (59 tests, green). ~~The owner merges yii3-keycloak-bridge #1
    and approves 0.1.0.~~ Done 2026-12-30.
-3. `yii3/composer.json` moves to `^0.1` of the bridge, with a new lock. `make demo-yii3` is run on a fresh clone
-   with empty volumes. Then this goes out of draft.
+3. ~~`yii3/composer.json` moves to `^0.1` of the bridge, with a new lock. `make demo-yii3` is run on a fresh clone
+   with empty volumes.~~ Done 2026-12-30; out of draft.
+4. The owner reviews and merges keycloak-cluster #85. Then the roadmap's stand item is ticked.

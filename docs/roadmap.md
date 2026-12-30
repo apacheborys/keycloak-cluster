@@ -359,7 +359,8 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
     f32a966); the bridge's consumer test takes the middleware by its constraint.
   - The ruleset that restricts tag creation let the owner's token through.
 - The owner merged yii3-keycloak-bridge #1; 0.1.0 is released (GitHub tag only). The owner merged #84 (the TASK-078
-  docs). TASK-079 moves to the bridge `^0.1`.
+  docs). TASK-079 moves to the bridge `^0.1`. `make demo-yii3` passed on a fresh clone with empty volumes (kc-t79); #85 is out of
+  draft.
 
 ### 2026-12-29 — TASK-073 and TASK-074 done; the Yii3 spike opens
 
