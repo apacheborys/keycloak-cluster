@@ -41,7 +41,7 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | 4 | Keycloak events → PHP sync (M6) — [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md), [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (ADR Accepted) | new extension, client, bundle, stand | Q |
 | 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (Done: closed by the owner 2026-12-30) | new packages, stand | Q; webhooks after 4 |
 | 6 | Optional outbox for the app's writes to Keycloak (owner, 2026-12-30: a later milestone, deferred) | client, core, bridges, stand | 5 |
-| 7 | Catch-up on a schedule, in the background (M8, opened 2026-12-30) — [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md), [TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) | core, bridges, stand | 4, 5 |
+| 7 | Catch-up on a schedule, in the background (M8) — [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md) (Done: closed by the owner 2026-12-30), [TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) | core, bridges, stand | 4, 5 |
 
 ---
 
@@ -311,7 +311,7 @@ including how the writes stay transactional, waits for that milestone. Points to
 
 ## Step 7 — catch-up on a schedule, in the background
 
-M8, opened by the owner 2026-12-30: [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md),
+M8, opened by the owner 2026-12-30 and closed by the owner 2026-12-30: [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md),
 [TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted 2026-12-30, with the recommendations of §9), [TASK-082](backlog/tasks/TASK-082-catch-up-on-a-schedule.md).
 
 Asked by the owner on 2026-12-30: a job runs in the background, for example every 10 minutes. It takes every event
@@ -396,7 +396,7 @@ What was covered:
 3. The status command exits 0, then 1 once stale: met.
 4. The lock, the status and the run logic live only in the core: met (`check-one-copy.sh`).
 
-The owner decides whether to close EPIC-010 and M8. Next in the roadmap: Step 6, the outbox, is deferred by the
+The owner approved the audit and closed EPIC-010 and M8 (2026-12-30). Next in the roadmap: Step 6, the outbox, is deferred by the
 owner; the backlog holds C8, Dependabot B2/B3, the setup-php pin, ADR 0007 C and the EPIC-006 items.
 
 ### 2026-12-30 — TASK-082 released; the stand on the releases; the nginx flake found and fixed
