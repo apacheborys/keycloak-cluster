@@ -317,6 +317,25 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
   §9 Q6). [TASK-080](backlog/tasks/TASK-080-core-shared-assembly.md) is in review (keycloak-bridge-core #3).
   Deferred: the core's Infection floor from 94 to 95.
 - 2026-12-30: the owner merged it; keycloak-bridge-core 0.2.0 is released. Next: TASK-078 on the core `^0.2`.
+- [TASK-078](backlog/tasks/TASK-078-yii3-bridge.md) is in review (yii3-keycloak-bridge, branch
+  `feat/task-078-yii3-bridge`). It needs keycloak-psr15-middleware #2 (core `^0.1 || ^0.2`) released as 0.1.1.
+  - Local CI passed on PHP 8.4 and 8.5: 57 tests, line coverage 98.88%, covered MSI 100%. It ran with the
+    middleware taken from its PR branch.
+  - `yiisoft/router` 4.1 does not allow PHP 8.6, so the bridge has no 8.6 lane. `scripts/ci-local.sh` now reads
+    the PHP versions from a library's `ci.yml`.
+  - Five-role review (2026-12-30):
+    - Prototyper: no run against a real Keycloak yet. It comes with TASK-079.
+    - Builder: the deprecated `yiisoft/auth` and `yiisoft/router` APIs were replaced (TASK-078, as built).
+      Infection found untested command lines and exit codes; the tests now cover them.
+    - Sweeper: the option parser's `array_unique`/`array_values` became one loop. The `@var` that Rector found
+      unused was removed.
+    - Grower: the README shows the wiring, the params, and a `yiisoft/db` export source that also serves the
+      reconcile.
+    - Maintainer: when `markExported()` fails after Keycloak created the user, the rerun gets a conflict. The
+      Laravel bridge has the same limit. Now in the README. Deferred: making the export link an existing Keycloak
+      user in both bridges, with the bulk migration (EPIC-006).
+- The owner merged keycloak-psr15-middleware #2; 0.1.1 is released. The bridge's local CI passed again against
+  the release, on a fresh clone of yii3-keycloak-bridge #1.
 
 ### 2026-12-29 — TASK-073 and TASK-074 done; the Yii3 spike opens
 

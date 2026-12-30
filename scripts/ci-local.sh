@@ -21,8 +21,11 @@ set -euo pipefail
 
 repo="${1:?usage: $0 <path-to-library> }"
 repo="$(cd "$repo" && pwd)"
-versions="${PHP_VERSIONS:-8.4 8.5 8.6}"
 workflow="$repo/.github/workflows/ci.yml"
+# The PHP versions of ci.yml's matrix (`php: ['8.4', '8.5']`), else all three; PHP_VERSIONS="8.4" picks.
+php_matrix="$(sed -nE "s/^ *php: *\[([^]]*)\].*/\1/p" "$workflow" 2>/dev/null | tr -d "'" | tr ',' ' ' | head -n1 || true)"
+php_matrix="$(echo "$php_matrix" | xargs)"
+versions="${PHP_VERSIONS:-${php_matrix:-8.4 8.5 8.6}}"
 symfony_matrix="$(sed -nE "s/^ *symfony: *\[(.*)\].*/\1/p" "$workflow" 2>/dev/null | tr -d "'" | tr ',' ' ' | head -n1 || true)"
 symfony_versions="${SYMFONY_VERSIONS:-$symfony_matrix}"
 
