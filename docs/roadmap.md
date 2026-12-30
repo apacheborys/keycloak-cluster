@@ -42,6 +42,7 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (Done: closed by the owner 2026-12-30) | new packages, stand | Q; webhooks after 4 |
 | 6 | Optional outbox for the app's writes to Keycloak (owner, 2026-12-30: a later milestone, deferred) | client, core, bridges, stand | 5 |
 | 7 | Catch-up on a schedule, in the background (M8) — [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md) (Done: closed by the owner 2026-12-30), [TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) | core, bridges, stand | 4, 5 |
+| 8 | The stand console: the stand's processes live, and its commands, in a browser (M9, opened 2026-12-30) — [EPIC-011](backlog/epics/EPIC-011-stand-console.md), [ADR 0017](architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](architecture/tdd/TDD-008-stand-console.md) (Proposed) | stand | 4, 7 |
 
 ---
 
@@ -354,7 +355,36 @@ Proposed (TASK-082; designed in TDD-007 rather than as a TDD-004 §4.9 amendment
    check stops push delivery, changes users in Keycloak, waits for one scheduled run, and checks that each change
    reached the local copy exactly once. It also checks that a second, overlapping run does nothing.
 
+## Step 8 — the stand console (M9)
+
+M9, opened by the owner 2026-12-30: [EPIC-011](backlog/epics/EPIC-011-stand-console.md),
+[ADR 0017](architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](architecture/tdd/TDD-008-stand-console.md)
+(Proposed), spike [TASK-083](backlog/tasks/TASK-083-stand-console-spike.md) done.
+
+Asked by the owner on 2026-12-30: a service on the stand that shows its processes live in a browser, and starts
+existing commands from there. Off-the-shelf tools were weighed (ADR 0017); the owner chose Python.
+
+- [ ] The console reads the stand's own tables and Docker, and shows each Keycloak change on its way to every app's
+      copy (TASK-084).
+- [ ] The console starts a fixed list of the stand's commands, safely (TASK-085).
+
+Order: after M8, before EPIC-006 (owner, 2026-12-30), so that the migration work can be watched on the page.
+
 ## Review log
+
+### 2026-12-30 — M9 opened: the stand console; spike done, ADR 0017 and TDD-008 proposed
+
+- The owner closed M8, ranked the next work (the console first, then EPIC-006) and opened M9 with Step 8, in
+  Python.
+- Spike [TASK-083](backlog/tasks/TASK-083-stand-console-spike.md): the logs hold little, but five tables hold the
+  whole chain, and the admin event id is the apps' event id. No change to the apps is needed.
+- [ADR 0017](architecture/adr/0017-stand-console-of-our-own.md) (Proposed): a console of our own rather than
+  Dozzle, Grafana with Loki, Jaeger or Rundeck, because none of them shows the chain and only some run commands.
+- [TDD-008](architecture/tdd/TDD-008-stand-console.md) (Proposed), with three questions in §9 and its five-role
+  review in §10. Found in that review: the `postgres-init` scripts run only on an empty volume, so the read-only
+  role gets its own idempotent script; the page must not read `representation`, `details_json` or `payload`, which
+  can hold user data; a user's own change is a user event, so the poller reads user events too; the Docker socket is root, so the commands get `Host`, `Origin` and token checks.
+- No code until the owner decides on ADR 0017 and TDD-008.
 
 ### 2026-12-30 — Five-role audit of the whole codebase after M8
 

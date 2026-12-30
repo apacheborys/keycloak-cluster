@@ -64,6 +64,7 @@ Architecture" anti-pattern: one place per decision).
 | [0014](adr/0014-pluggable-delivery-transports-and-realm-settings.md) | Pluggable delivery transports (HTTP, AWS SQS, GCP Pub/Sub), configured per realm in the admin console | Accepted |
 | [0015](adr/0015-catch-up-through-keycloak-stored-events.md) | Consumers catch up through Keycloak's stored events (Admin API), with one id for push and pull | Accepted |
 | [0016](adr/0016-shared-bridge-core-for-framework-adapters.md) | A shared bridge core (`keycloak-bridge-core`) for the Symfony, Laravel and Yii3 adapters | Accepted |
+| [0017](adr/0017-stand-console-of-our-own.md) | A stand console of our own, on the stand's own data | Proposed |
 
 ### Technical design docs
 
@@ -76,6 +77,7 @@ Architecture" anti-pattern: one place per decision).
 | [TDD-005](tdd/TDD-005-bridge-core-and-laravel.md) | Bridge core, the bundle on it, and the Laravel bridge | [EPIC-009](../backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) | Accepted |
 | [TDD-006](tdd/TDD-006-psr15-middleware-psr16-and-yii3.md) | The PSR-15 middleware, PSR-16 in the client, and the Yii3 bridge | [EPIC-009](../backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) | Accepted |
 | [TDD-007](tdd/TDD-007-catch-up-on-a-schedule.md) | Catch-up on a schedule, in the background | [EPIC-010](../backlog/epics/EPIC-010-catch-up-on-a-schedule.md) | Accepted |
+| [TDD-008](tdd/TDD-008-stand-console.md) | The stand console: the stand's processes live, and its commands, in a browser | [EPIC-011](../backlog/epics/EPIC-011-stand-console.md) | Proposed |
 
 ## Sources
 
