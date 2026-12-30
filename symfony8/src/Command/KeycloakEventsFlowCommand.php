@@ -23,7 +23,6 @@ use App\Keycloak\Events\QueueEventConsumer;
 use App\Keycloak\Events\SqsEventConsumer;
 use App\Keycloak\Events\UserCopyStore;
 use Ramsey\Uuid\Uuid;
-use Ramsey\Uuid\UuidInterface;
 use RuntimeException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;

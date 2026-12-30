@@ -266,23 +266,61 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
       ([TASK-080](backlog/tasks/TASK-080-core-shared-assembly.md), core 0.2.0 released 2026-12-30).
       2026-12-30: done ([TASK-078](backlog/tasks/TASK-078-yii3-bridge.md), yii3-keycloak-bridge #1); 0.1.0 released
       (GitHub tag only), on keycloak-psr15-middleware 0.1.2.
-- [ ] Generic PSR-15 middleware for Mezzio/Slim: in its own package, after the Laravel bridge, on demand
+- [x] Generic PSR-15 middleware for Mezzio/Slim: in its own package, after the Laravel bridge, on demand
       (TDD-005 §9 Q4, owner 2026-12-28). 2026-12-29: the Yii3 bridge is the demand; the owner approved
       `apacheborys/keycloak-psr15-middleware` (public, baseline only); design TDD-006 §4.3, TASK-077.
       2026-12-29: done ([TASK-077](backlog/tasks/TASK-077-psr15-middleware.md), keycloak-psr15-middleware #1);
       0.1.0 released. 2026-12-30: 0.1.1 (core 0.2) and 0.1.2 (the no-token answer of the other apps,
       keycloak-psr15-middleware #3) released.
-- [ ] Stand: `laravel` (TASK-073, and later `yii3`) service with the same flow suite.
+- [x] Stand: `laravel` (TASK-073, and later `yii3`) service with the same flow suite.
       2026-12-29: `laravel` done ([TASK-073](backlog/tasks/TASK-073-stand-laravel.md), #77): `make demo-laravel`,
       `make events-flow-laravel`, and the one-copy check; on bridge 0.1.1.
       2026-12-29: the Symfony app's commands in the Laravel app, with the same results, and the webhook checks
       `keycloak:events:webhook-check` and `keycloak:events:status` in all three apps: done
       ([TASK-074](backlog/tasks/TASK-074-laravel-commands.md), #78). `yii3` follows the Yii3 bridge.
-      2026-12-30: `yii3` in review ([TASK-079](backlog/tasks/TASK-079-stand-yii3.md), #85), on bridge 0.1.0.
+      2026-12-30: `yii3` done ([TASK-079](backlog/tasks/TASK-079-stand-yii3.md), #85), on bridge 0.1.0.
 
 ---
 
 ## Review log
+
+### 2026-12-30 — Five-role audit of the whole codebase after M7
+
+The owner merged #85 (TASK-079) and asked for the audit the milestone rule requires.
+
+What was covered:
+- Read: the four new packages (core 0.2, the Laravel bridge, the PSR-15 middleware, the Yii3 bridge), the bundle's
+  HTTP wiring, the stand's three apps, `docs/stack.md`, the packages' READMEs and the owner's profile README.
+- Run:
+  - `composer audit` in the four stand apps: none;
+  - Dependabot: no open alert on the PHP repositories. The two Java extensions keep the alerts of B2 and B3 (post-M6
+    audit);
+  - after the fixes: `make suite`, `jwt-policy`, `suite-sf8`, `suite-laravel`, `events-flow`,
+    `events-flow-laravel`, `test-yii3.py` and `make lint`, all green.
+
+| # | Role | Finding | Action |
+|---|------|---------|--------|
+| C1 | Builder, Sweeper | **The one-copy check was blind to core 0.2.** It read the core from the Symfony app, which is core 0.1. laravel-keycloak-bridge 0.1.1 still declares `BridgeConfig` and `ConfigReader`, which moved into core 0.2 (TASK-080). Its service provider also repeats the assembly that `BridgeServices` now does, about 300 lines. EPIC-009 criterion 3 ("no code is duplicated between the bridges") holds only for core 0.1 | Fixed here: `check-one-copy.sh` reads every installed core. It prints the two Laravel copies as known copies, and any other copy fails the check. Proposed for the owner: TASK-081, laravel-keycloak-bridge 0.2 on core 0.2 (`BridgeConfig`, `BridgeServices`) and client 0.9. The known entries go with it |
+| C2 | Maintainer | **The Symfony apps waited 60 s for a key during a Keycloak outage.** The bundle uses the app's PSR-18 client. The stand built a bare `Psr18Client` without timeouts, so it waited `default_socket_timeout` | Fixed here: both Symfony apps set `framework.http_client.default_options` (5 s idle, 10 s at most), and `keycloak.psr18_client` wraps `@http_client`. `test-yii3.py` now requires all three apps to refuse an uncached key within 15 s, and they do. `docs/stack.md` rule 7 tells operators to do the same. The bundle's quick start gets the same advice with its next PR |
+| C3 | Grower | `docs/stack.md` was stale: client 0.8.0, core 0.1.0, and none of the Laravel bridge, the middleware or the Yii3 bridge | Fixed here. It now lists the eight packages and the two lines of versions. Rule 7 covers timeouts and the fail-closed outage |
+| C4 | Grower | The owner's GitHub profile README still says that Yii3 and the PSR-15 middleware are "in progress" | Waits for the owner's approval: it is public content |
+| C5 | Grower | The READMEs of the PSR-15 middleware and the Yii3 bridge list 503 `keycloak_unavailable`. Unlike the Laravel bridge's README, they do not say that an outage refuses an uncached key with 401 | Backlog: one paragraph in each, with their next PR |
+| C6 | Prototyper | TDD-006 §5 expected 503 for an outage. The stand measured 401 `token_validation_failed` (TASK-079, as built) | Proposed for the owner: amend TDD-006 §5 to record the measured answer. Not self-approved |
+| C7 | Sweeper | 50 unused imports in the stand apps: 48 in the Laravel app, left from its port, and one each in the two Symfony apps | Removed. The suites above pass |
+| C8 | Prototyper | No Mezzio or Slim app runs the PSR-15 middleware. It is proven only inside the Yii3 bridge, and through its own tests | Unchanged: on demand, as TDD-005 §9 Q4 says |
+| C9 | Maintainer | Two lines of versions. The bundle 0.7 and the Laravel bridge 0.1 are on client 0.8 and core 0.1. The Yii3 bridge is on client 0.9 and core 0.2 | Recorded in `docs/stack.md`. The bundle can accept core 0.2 cheaply, because it uses only core 0.1 API. Proposed with C1 |
+
+The guards still hold:
+- the webhook body is capped at 64 KiB;
+- signatures are compared with `hash_equals`, and the signature header is capped;
+- no secret is logged.
+
+**EPIC-009 against its criteria:**
+1. Laravel: met.
+2. Yii3: met.
+3. No duplication: met for the core 0.1 API, except the two Laravel copies of C1.
+
+The owner decides whether to close M7 now with C1 deferred, or after TASK-081.
 
 ### 2026-12-29 — #79 merged; `keycloak-psr15-middleware` created; TDD-006 proposed
 

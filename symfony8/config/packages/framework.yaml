@@ -5,6 +5,13 @@ framework:
     # Note that the session will be started ONLY if you read or write from it.
     session: true
 
+    # Keycloak calls (the bundle uses this PSR-18 client): connect and idle within 5 s, at most 10 s, as the bridges.
+    # Without it a key fetch during a Keycloak outage waits default_socket_timeout (60 s).
+    http_client:
+        default_options:
+            timeout: 5
+            max_duration: 10
+
     #esi: true
     #fragments: true
 

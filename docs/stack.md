@@ -1,19 +1,22 @@
 # The stack: what works together, and the rules operators keep
 
-The project is two PHP libraries, two Keycloak extensions and this demo stand. This page says which versions work together, and which rules a
+The project is six PHP packages, two Keycloak extensions and this demo stand. This page says which versions work together, and which rules a
 service must follow by itself, because the libraries do not enforce them yet (EPIC-007 item 10). Safeguards in code
 come later, one at a time, as the owner decided on 2026-12-25.
 
 ## Repositories
 
-| Repository | What it is | Latest release (2026-12-28) |
+| Repository | What it is | Latest release (2026-12-30) |
 |---|---|---|
-| [keycloak-php-client](https://github.com/apacheborys/keycloak-php-client) | PHP client for the Keycloak Admin API and OIDC: users, roles, user profile, JWT verification, password-hash import, webhook signature verifier, event parser, stored-event feed | 0.8.0 |
+| [keycloak-php-client](https://github.com/apacheborys/keycloak-php-client) | PHP client for the Keycloak Admin API and OIDC: users, roles, user profile, JWT verification, password-hash import, webhook signature verifier, event parser, stored-event feed; PSR-6 or PSR-16 cache | 0.9.0 |
+| [keycloak-bridge-core](https://github.com/apacheborys/keycloak-bridge-core) | Framework-free core shared by the bridges: user-entity mapping, profile bootstrap, JWT request authentication, webhook handling, catch-up and reconcile; since 0.2 the bridge configuration and the assembly of its services | 0.2.0 |
 | [symfony-keycloak-bundle](https://github.com/apacheborys/symfony-keycloak-bundle) | Symfony bundle on the core: service wiring, JWT authenticator, password-hash export, Keycloak events route, catch-up and reconcile commands | 0.7.0 |
-| [keycloak-bridge-core](https://github.com/apacheborys/keycloak-bridge-core) | Framework-free core shared by the bridges: user-entity mapping, profile bootstrap, JWT request authentication, webhook handling, catch-up and reconcile | 0.1.0 |
+| [laravel-keycloak-bridge](https://github.com/apacheborys/laravel-keycloak-bridge) | Laravel bridge on the core: `keycloak` guard, publishable config, Artisan commands, events route | 0.1.1 |
+| [keycloak-psr15-middleware](https://github.com/apacheborys/keycloak-psr15-middleware) | PSR-15 middleware on the core: JWT authentication with the bridges' answers, and the signed events webhook, for any PSR-15 stack | 0.1.2 |
+| [yii3-keycloak-bridge](https://github.com/apacheborys/yii3-keycloak-bridge) | Yii3 bridge on the core's assembly and the PSR-15 middleware: `yiisoft/config` params and DI, console commands, events route | 0.1.0 |
 | [keycloak-legacy-password-hash-provider-extension](https://github.com/apacheborys/keycloak-legacy-password-hash-provider-extension) | Keycloak extension: verifies imported PHP and Symfony hashes on first login, then Keycloak re-hashes | v0.1.0 |
 | [keycloak-event-delivery](https://github.com/apacheborys/keycloak-event-delivery) | Keycloak extension: user and admin events about users go to an outbox and are sent in the background, over `http` (signed webhook), AWS SQS or GCP Pub/Sub; settings per realm in the admin console | v0.2.0 (core, aws-sqs and gcp-pubsub jars) |
-| keycloak-cluster (this repository) | Demo stand: two Keycloak nodes, Postgres, Nginx, Symfony 7.4 and 8 apps; the docs of record | — |
+| keycloak-cluster (this repository) | Demo stand: two Keycloak nodes, Postgres, Nginx, Symfony 7.4 and 8, Laravel 13 and Yii3 apps; the docs of record | — |
 
 None of them is on Packagist yet. Install them from GitHub as each README shows.
 
@@ -21,7 +24,10 @@ None of them is on Packagist yet. Install them from GitHub as each README shows.
 
 | | Supported | Tested |
 |---|---|---|
-| PHP (client, core, bundle) | 8.4 or newer | 8.4, 8.5, 8.6 in local CI |
+| PHP (client, core, bundle, Laravel bridge, PSR-15 middleware) | 8.4 or newer | 8.4, 8.5, 8.6 in local CI |
+| PHP (Yii3 bridge) | 8.4 and 8.5 | 8.4, 8.5 in local CI (yiisoft/router 4.1 does not support 8.6 yet) |
+| Laravel (bridge) | 13 | local CI with Testbench; a Laravel 13 app on the stand |
+| Yii3 (bridge) | `yiisoft/config`, `yiisoft/di`, `yiisoft/auth` 3.3, `yiisoft/router` 4.1 | local CI; a `yiisoft/app-api` 1.4 app on the stand |
 | Symfony (bundle) | 7.4 and 8 | 7.4 and 8.2 in local CI; Symfony 7.4 and 8 apps on the stand |
 | Keycloak (legacy-hash extension) | 26.0 to 26.8 | builds and tests against 26.0.5 and 26.8.4; login checks on the stand with 26.8.4 |
 | Keycloak (client, bundle) | 26.x | end-to-end tests and the stand on 26.8.4 only. Older 26.x releases are expected to work but are not tested |
@@ -30,9 +36,14 @@ None of them is on Packagist yet. Install them from GitHub as each README shows.
 | Java (extensions) | built for Java 17; run in Keycloak's own JVM | JDK 17 build |
 | Keycloak FIPS distribution | **not supported** | — |
 
-Bundle 0.7.0 needs core 0.1 and client 0.8 (the event parser and feed); core 0.1 needs client 0.8. Client 0.5.2 or newer is needed for tokens with `acr`
-"0" (SSO-cookie sessions); 0.6.0 also accepts tokens without role claims, and 0.7.0 accepts only access tokens. The
-stand runs client 0.8.0, core 0.1.0, bundle 0.7.0, the legacy-hash extension 0.1.0 and keycloak-event-delivery 0.2.0.
+Two lines of versions, until the bundle and the Laravel bridge move to the core 0.2:
+- bundle 0.7.0 and Laravel bridge 0.1.1 need core 0.1 and client 0.8;
+- Yii3 bridge 0.1.0 needs core 0.2 and client 0.9, and the PSR-15 middleware 0.1.2 accepts both lines.
+
+Client 0.5.2 or newer is needed for tokens with `acr` "0" (SSO-cookie sessions); 0.6.0 also accepts tokens without
+role claims, and 0.7.0 accepts only access tokens. The stand's Symfony and Laravel apps run client 0.8.0 and core
+0.1.0; its Yii3 app runs client 0.9.0, core 0.2.0, the middleware 0.1.2 and the Yii3 bridge 0.1.0. All of them run
+with the legacy-hash extension 0.1.0 and keycloak-event-delivery 0.2.0.
 
 ## Rules the services follow by themselves
 
@@ -91,6 +102,18 @@ one user in the same millisecond have no order. So write handlers that do not de
 - Run `keycloak:events:reconcile` now and then: it closes any gap the events left.
 - An admin change of a user costs about 1 ms more with delivery on (the outbox row, ADR 0013). Logins record no
   event and cost nothing.
+
+### 7. Give the HTTP client timeouts; an outage refuses unknown keys
+
+The Laravel and Yii3 bridges build their Guzzle client with a 5 s connect timeout and a 10 s total
+(`http.connect_timeout`, `http.timeout`). The Symfony bundle uses the app's PSR-18 client and sets none: give it
+timeouts, as the stand does (`framework.http_client.default_options`, and a `Psr18Client` over `@http_client`).
+A bare `Psr18Client` waits `default_socket_timeout`, 60 s by default.
+
+With every Keycloak node down, a token signed with a cached key is still accepted. A token whose key is not cached
+gets 401 `token_validation_failed` after the timeout, in every bridge: the client fails closed when it cannot fetch
+a key (TASK-079). Keep the key cache warm (`keycloak:signing-keys:refresh`, ADR 0008) so that an outage refuses
+only tokens with new keys.
 
 ## Where the decisions live
 
