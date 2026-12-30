@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review: yii3-keycloak-bridge #1; keycloak-psr15-middleware 0.1.2 released 2026-12-30 |
+| Status | Done: yii3-keycloak-bridge #1 merged, 0.1.0 released 2026-12-30 (GitHub tag only), on keycloak-psr15-middleware 0.1.2 |
 | Epic | [EPIC-009](../epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Design | [TDD-006](../../architecture/tdd/TDD-006-psr15-middleware-psr16-and-yii3.md) §4.4, §4.6 (accepted 2026-12-29, amended 2026-12-29) |
 | Repos | `yii3-keycloak-bridge`; `keycloak-psr15-middleware` (#2, core `^0.1 \|\| ^0.2`); this stand (docs, `scripts/ci-local.sh`) |
@@ -115,5 +115,6 @@ commands, and builds the services with the core's `BridgeServices`.
    tests).
 3. TASK-079 found that the middleware's no-token answer differs from the other apps' (keycloak-psr15-middleware #3).
    0.1.2 is released, and the bridge requires `^0.1.2`; its local CI passed (59 tests, line coverage 98.88%,
-   covered MSI 100%). The owner reviews yii3-keycloak-bridge #1 and approves 0.1.0.
+   covered MSI 100%). ~~The owner reviews yii3-keycloak-bridge #1 and approves 0.1.0.~~ Merged and released
+   2026-12-30.
 4. TASK-079: the stand's `yii3` app, in review.

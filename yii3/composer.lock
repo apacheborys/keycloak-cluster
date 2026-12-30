@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "be654d5ec48d69fcb9ba815b5cae1ae6",
+    "content-hash": "ff003883f497fb13b747e0ba976f65cc",
     "packages": [
         {
             "name": "alexkart/curl-builder",
@@ -366,16 +366,16 @@
         },
         {
             "name": "apacheborys/yii3-keycloak-bridge",
-            "version": "dev-feat/task-078-yii3-bridge",
+            "version": "0.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/yii3-keycloak-bridge",
-                "reference": "f32a9660b682b51934cf04a29c43f21098e6b59f"
+                "reference": "f842dcae2eda01c9af1d9f9597579b34a7fcfb9b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/yii3-keycloak-bridge/zipball/f32a9660b682b51934cf04a29c43f21098e6b59f",
-                "reference": "f32a9660b682b51934cf04a29c43f21098e6b59f",
+                "url": "https://api.github.com/repos/apacheborys/yii3-keycloak-bridge/zipball/f842dcae2eda01c9af1d9f9597579b34a7fcfb9b",
+                "reference": "f842dcae2eda01c9af1d9f9597579b34a7fcfb9b",
                 "shasum": ""
             },
             "require": {
@@ -484,7 +484,7 @@
                 "user-migration",
                 "yii3"
             ],
-            "time": "2026-12-30T10:56:38+00:00"
+            "time": "2026-12-30T11:25:58+00:00"
         },
         {
             "name": "async-aws/core",
@@ -6665,18 +6665,9 @@
         }
     ],
     "packages-dev": [],
-    "aliases": [
-        {
-            "package": "apacheborys/yii3-keycloak-bridge",
-            "version": "dev-feat/task-078-yii3-bridge",
-            "alias": "0.1.0",
-            "alias_normalized": "0.1.0.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "apacheborys/yii3-keycloak-bridge": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

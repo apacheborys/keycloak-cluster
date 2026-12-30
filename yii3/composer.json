@@ -11,7 +11,7 @@
     "require": {
         "php": "^8.4",
         "ext-filter": "*",
-        "apacheborys/yii3-keycloak-bridge": "dev-feat/task-078-yii3-bridge as 0.1.0",
+        "apacheborys/yii3-keycloak-bridge": "^0.1",
         "async-aws/sqs": "^2.0",
         "httpsoft/http-message": "^1.1.6",
         "psr/container": "^2.0.2",

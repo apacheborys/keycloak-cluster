@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review (draft): keycloak-cluster #85; keycloak-psr15-middleware 0.1.2 released 2026-12-30; waits for yii3-keycloak-bridge 0.1.0 |
+| Status | In review: keycloak-cluster #85, on yii3-keycloak-bridge 0.1.0 and keycloak-psr15-middleware 0.1.2 (both released 2026-12-30) |
 | Epic | [EPIC-009](../epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Design | [TDD-006](../../architecture/tdd/TDD-006-psr15-middleware-psr16-and-yii3.md) §4.5, §5 (accepted 2026-12-29) |
 | Repos | this stand; `keycloak-psr15-middleware` (#3); `yii3-keycloak-bridge` (#1) |
@@ -96,9 +96,7 @@ Keycloak.
 - `make events-flow-yii3` passed on all five paths: webhook, catch-up, reconcile, SQS, Pub/Sub. It was followed by
   the webhook contract check and `keycloak:events:status`.
 - `make lint` passed.
-- **Temporary.** The app takes the bridge from its PR branch. Before this is merged, `yii3/composer.json` moves
-  to the bridge's release and the lock is regenerated. The middleware is the 0.1.2 release, and `make suite-yii3`
-  passed again on it.
+- The app is on the releases: the bridge `^0.1` (0.1.0) and, through it, the middleware 0.1.2.
 
 ## Five-role review (product-lifecycle-5-roles, 2026-12-30)
 
@@ -122,7 +120,7 @@ Keycloak.
 ## Next
 
 1. ~~The owner merges keycloak-psr15-middleware #3 and approves 0.1.2.~~ Done 2026-12-30.
-2. ~~The bridge requires `^0.1.2` and runs local CI~~ (59 tests, green). The owner merges yii3-keycloak-bridge #1
-   and approves 0.1.0.
+2. ~~The bridge requires `^0.1.2` and runs local CI~~ (59 tests, green). ~~The owner merges yii3-keycloak-bridge #1
+   and approves 0.1.0.~~ Done 2026-12-30.
 3. `yii3/composer.json` moves to `^0.1` of the bridge, with a new lock. `make demo-yii3` is run on a fresh clone
    with empty volumes. Then this goes out of draft.
