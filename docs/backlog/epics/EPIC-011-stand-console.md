@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Status | Opened by the owner 2026-12-30 (milestone M9); spike [TASK-083](../tasks/TASK-083-stand-console-spike.md) done; [ADR 0017](../../architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](../../architecture/tdd/TDD-008-stand-console.md) Proposed |
+| Status | Opened by the owner 2026-12-30 (milestone M9); spike [TASK-083](../tasks/TASK-083-stand-console-spike.md) done; [ADR 0017](../../architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](../../architecture/tdd/TDD-008-stand-console.md) accepted 2026-12-30 |
 | Roadmap | Step 8 / milestone M9 |
-| Decision | [ADR 0017](../../architecture/adr/0017-stand-console-of-our-own.md) (Proposed) |
-| Design | [TDD-008](../../architecture/tdd/TDD-008-stand-console.md) (Proposed) |
+| Decision | [ADR 0017](../../architecture/adr/0017-stand-console-of-our-own.md) (Accepted) |
+| Design | [TDD-008](../../architecture/tdd/TDD-008-stand-console.md) (Accepted) |
 | Repos | keycloak-cluster |
 
 ## Goal
@@ -44,5 +44,5 @@ Out:
 | Task | What | Status |
 |---|---|---|
 | [TASK-083](../tasks/TASK-083-stand-console-spike.md) | Spike: what the stand keeps, and how to join it | Done |
-| [TASK-084](../tasks/TASK-084-stand-console-view.md) | The service, reading and showing (TDD-008 §4.1–4.3) | Waits for TDD-008 |
-| [TASK-085](../tasks/TASK-085-stand-console-commands.md) | Commands and their security (TDD-008 §4.4–4.5) | Waits for TDD-008 |
+| [TASK-084](../tasks/TASK-084-stand-console-view.md) | The service, reading and showing (TDD-008 §4.1–4.3) | To do |
+| [TASK-085](../tasks/TASK-085-stand-console-commands.md) | Commands and their security (TDD-008 §4.4–4.5) | To do |

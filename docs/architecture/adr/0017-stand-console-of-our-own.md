@@ -2,8 +2,8 @@
 
 ## Status
 
-Proposed on 2026-12-30, after the TASK-083 spike. The owner asked for the console and chose Python on 2026-12-30.
-The design is [TDD-008](../tdd/TDD-008-stand-console.md) (Proposed).
+Accepted by the owner on 2026-12-30, option A (proposed the same day, after the TASK-083 spike). The owner asked for the console and chose Python on 2026-12-30.
+The design is [TDD-008](../tdd/TDD-008-stand-console.md) (Accepted).
 
 ## Context
 
@@ -38,7 +38,7 @@ The design is [TDD-008](../tdd/TDD-008-stand-console.md) (Proposed).
 
 ## Decision
 
-Proposed: **option A.** A service `stand-console` on the stand, in Python, opt-in (compose profile `console`). It:
+**Option A.** A service `stand-console` on the stand, in Python, opt-in (compose profile `console`). It:
 1. reads the tables above with a read-only database role, and the containers' state from Docker;
 2. shows them on one page, live: a diagram of the stand, a timeline of events with their path through each app,
    and a search by user;

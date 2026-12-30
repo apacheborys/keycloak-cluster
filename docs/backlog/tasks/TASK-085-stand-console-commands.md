@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Waits for the owner's decision on TDD-008 |
+| Status | To do (TDD-008 accepted 2026-12-30) |
 | Epic | [EPIC-011](../epics/EPIC-011-stand-console.md) (milestone M9) |
 | Design | [TDD-008](../../architecture/tdd/TDD-008-stand-console.md) §4.4–4.5 |
 | Repos | keycloak-cluster |

@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Proposed 2026-12-30; waits for the owner (questions in §9) |
+| Status | Accepted 2026-12-30 by the owner, with the recommendations of §9 |
 | Epic | [EPIC-011](../../backlog/epics/EPIC-011-stand-console.md) (milestone M9) |
-| Decision | [ADR 0017](../adr/0017-stand-console-of-our-own.md) (Proposed: a console of our own, on the stand's own data) |
+| Decision | [ADR 0017](../adr/0017-stand-console-of-our-own.md) (Accepted: a console of our own, on the stand's own data) |
 | Builds on | [TDD-004](TDD-004-event-delivery-extension.md) (the outbox and the apps' received events), [TDD-007](TDD-007-catch-up-on-a-schedule.md) (the status command) |
 | Repos | `keycloak-cluster` only |
 | Author / date | Claude, 2026-12-30 |
@@ -152,7 +152,7 @@ scheduled runs' status per app.
 | Polling every second loads the database | One indexed query per table per second, on a local stand |
 | A delivered outbox row is gone before a poll | By design: the outbox shows what is late. The chain still shows the event from Keycloak to the copy |
 
-## 9. Questions for the owner
+## 9. Decisions (the owner, 2026-12-30: the recommendations below)
 
 1. Commands in the first version (TASK-085 with TASK-084), or read-only first? Recommended: both in M9, as the owner
    asked, with §4.5.
