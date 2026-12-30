@@ -2,17 +2,17 @@
 
 | | |
 |---|---|
-| Status | Planned: waits for the owner's decision on TDD-007 |
+| Status | In progress (TDD-007 accepted 2026-12-30) |
 | Epic | [EPIC-010](../epics/EPIC-010-catch-up-on-a-schedule.md) (milestone M8) |
 | Origin | The owner, 2026-12-30 (roadmap Step 7) |
-| Design | [TDD-007](../../architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Proposed) |
+| Design | [TDD-007](../../architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) |
 | Size | M |
 
 ## Goal
 
 EPIC-010: catch-up runs unattended, at most once at a time per realm, and a dead schedule is noticed.
 
-## Plan (after TDD-007 is accepted)
+## Plan
 
 1. keycloak-bridge-core 0.3: `JobLockInterface`, `JobStatusStoreInterface` and its cache store, both taken by
    `EventsCatchUp` and `EventsReconciler` through `BridgeServices`.

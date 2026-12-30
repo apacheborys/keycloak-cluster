@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Proposed 2026-12-30 (waits for the owner) |
+| Status | Accepted 2026-12-30 by the owner, with the recommendations of §9 |
 | Epic | [EPIC-010](../../backlog/epics/EPIC-010-catch-up-on-a-schedule.md) (milestone M8) |
 | Decision | [ADR 0015](../adr/0015-catch-up-through-keycloak-stored-events.md) (Accepted: catch-up through Keycloak's stored events); [ADR 0013](../adr/0013-outbox-row-in-its-own-transaction-after-commit.md) (the reconcile is part of the contract); [ADR 0016](../adr/0016-shared-bridge-core-for-framework-adapters.md) (logic in the core, the bridges adapt) |
 | Builds on | [TDD-004](TDD-004-event-delivery-extension.md) §4.9 (the catch-up and reconcile commands); [TDD-006](TDD-006-psr15-middleware-psr16-and-yii3.md) §4.6 (the core's shared assembly) |
@@ -190,7 +190,7 @@ Then the stand moves to them, and runs its checks on a fresh clone.
 | The status lives in a cache that is cleared | Then the status command exits 1 at once, which is the right alarm: the cursor went with it |
 | The bundle 0.8 drops the 0.7 aliases | Announced since 0.7.0; the upgrade notes say what to rename |
 
-## 9. Questions for the owner (with recommendations)
+## 9. Decisions (the owner, 2026-12-30: the recommendations below)
 
 1. **A lock interface in the core with framework adapters (recommended)**, or locks only in the schedule recipes
    (`onOneServer()`, cron with `flock`)? Recipes alone leave a manual run free to overlap a scheduled one, and

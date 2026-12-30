@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Status | Opened by the owner 2026-12-30 (milestone M8); [TDD-007](../../architecture/tdd/TDD-007-catch-up-on-a-schedule.md) Proposed |
+| Status | Opened by the owner 2026-12-30 (milestone M8); [TDD-007](../../architecture/tdd/TDD-007-catch-up-on-a-schedule.md) accepted 2026-12-30; TASK-082 in progress |
 | Roadmap | Step 7 / milestone M8 |
 | Decision | [ADR 0015](../../architecture/adr/0015-catch-up-through-keycloak-stored-events.md) (Accepted); [ADR 0016](../../architecture/adr/0016-shared-bridge-core-for-framework-adapters.md) (Accepted) |
-| Design | [TDD-007](../../architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Proposed) |
+| Design | [TDD-007](../../architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) |
 | Repos | `keycloak-bridge-core`, `symfony-keycloak-bundle`, `laravel-keycloak-bridge`, `yii3-keycloak-bridge`, keycloak-cluster |
 
 ## Goal
@@ -39,4 +39,4 @@ Out:
 
 | Task | What | Status |
 |---|---|---|
-| [TASK-082](../tasks/TASK-082-catch-up-on-a-schedule.md) | TDD-007: the core, the three bridges, the stand | Waits for the owner's decision on TDD-007 |
+| [TASK-082](../tasks/TASK-082-catch-up-on-a-schedule.md) | TDD-007: the core, the three bridges, the stand | In progress |
