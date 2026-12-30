@@ -35,7 +35,7 @@ EVENTS_SQS_JAR = extensions/keycloak-event-delivery-aws-sqs.jar
 EVENTS_PUBSUB_JAR = extensions/keycloak-event-delivery-gcp-pubsub.jar
 COMPOSE_EVENTS = docker compose -f docker-compose.yml -f docker-compose.events.yml
 
-.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-extension-local events-up events-e2e events-bootstrap events-flow events-fitness events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8 demo-laravel up-laravel suite-laravel events-flow-laravel demo-yii3 up-yii3 suite-yii3 events-flow-yii3
+.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-extension-local events-up events-e2e events-bootstrap events-flow events-fitness events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8 demo-laravel up-laravel suite-laravel events-flow-laravel demo-yii3 up-yii3 suite-yii3 events-flow-yii3 catch-up-schedule catch-up-schedule-laravel catch-up-schedule-yii3
 
 help: ## List the targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{ printf "  make %-12s %s\n", $$1, $$2 }'
@@ -139,7 +139,16 @@ events-bootstrap: ## Demo realm: event storage, the catch-up's reader client, de
 events-flow: events-up migrate ## Keycloak changes reach the Symfony app's local copy: webhook contract, webhook, catch-up, reconcile, SQS, Pub/Sub
 	docker compose exec -T symfony php bin/console keycloak:events:webhook-check
 	python3 scripts/test-events-flow.py
-	docker compose exec -T symfony php bin/console keycloak:events:status
+	docker compose exec -T symfony php bin/console keycloak:events:copies
+
+catch-up-schedule: events-up migrate ## The scheduled catch-up in the Symfony app: each change once, an overlapping run skipped, status OK then STALE (TDD-007)
+	python3 scripts/test-catch-up-schedule.py
+
+catch-up-schedule-laravel: events-up up-laravel ## The scheduled catch-up in the Laravel app (schedule:work)
+	python3 scripts/test-catch-up-schedule.py --app laravel
+
+catch-up-schedule-yii3: events-up up-yii3 ## The scheduled catch-up in the Yii3 app (a loop, as cron)
+	python3 scripts/test-catch-up-schedule.py --app yii3
 
 events-fitness: events-up ## Fitness functions (TDD-004 §6): latency with the target down or slow, restart, payloads, bound
 	python3 scripts/test-events-fitness.py
@@ -215,7 +224,7 @@ suite-laravel: ## Laravel app: its advanced suite, bootstrap, export and first l
 events-flow-laravel: events-up up-laravel ## Keycloak changes reach the Laravel app: webhook contract, webhook, catch-up, reconcile, SQS, Pub/Sub
 	docker compose exec -T laravel php artisan keycloak:events:webhook-check
 	python3 scripts/test-events-flow.py --app laravel
-	docker compose exec -T laravel php artisan keycloak:events:status
+	docker compose exec -T laravel php artisan keycloak:events:copies
 
 demo-yii3: .env up wait bootstrap migrate up-yii3 suite-yii3 ## The Yii3 app on yii3-keycloak-bridge (./yii3, port 8010 or YII3_PORT; TASK-079)
 	@echo "Yii3 demo is green."
@@ -240,4 +249,4 @@ suite-yii3: ## Yii3 app: its advanced suite, bootstrap, export and first login, 
 events-flow-yii3: events-up up-yii3 ## Keycloak changes reach the Yii3 app: webhook contract, webhook, catch-up, reconcile, SQS, Pub/Sub
 	docker compose exec -T yii3 ./yii keycloak:events:webhook-check
 	python3 scripts/test-events-flow.py --app yii3
-	docker compose exec -T yii3 ./yii keycloak:events:status
+	docker compose exec -T yii3 ./yii keycloak:events:copies

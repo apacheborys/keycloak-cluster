@@ -137,6 +137,8 @@ services:
       APP_ENV: dev
       APP_DEBUG: "1"
       DATABASE_URL: ${SYMFONY_DATABASE_URL}
+      # The catch-up and reconcile runs' lock (TDD-007), shared by the app and symfony-scheduler.
+      LOCK_DSN: postgresql+advisory://${POSTGRES_USER_SYM}:${POSTGRES_PASSWORD_SYM}@postgres:5432/${POSTGRES_DB_SYM}
       KEYCLOAK_BASE_URL: http://nginx
       KEYCLOAK_BRIDGE_BASE_URL: ${KEYCLOAK_BRIDGE_BASE_URL:-http://localhost:8080}
       KEYCLOAK_BRIDGE_CALLSIGN: ${KEYCLOAK_BRIDGE_CALLSIGN}
@@ -199,6 +201,7 @@ services:
     environment:
       <<: *symfony-environment
       DATABASE_URL: postgresql://${POSTGRES_USER_SYM}:${POSTGRES_PASSWORD_SYM}@postgres:5432/${POSTGRES_DB_SYM8:-symfony8}?serverVersion=16&charset=utf8
+      LOCK_DSN: postgresql+advisory://${POSTGRES_USER_SYM}:${POSTGRES_PASSWORD_SYM}@postgres:5432/${POSTGRES_DB_SYM8:-symfony8}
     working_dir: /app
     volumes:
       - ./symfony8:/app
@@ -221,7 +224,7 @@ services:
     restart: unless-stopped
     depends_on:
       - postgres
-    environment:
+    environment: &laravel-environment
       APP_ENV: local
       APP_DEBUG: "false"
       LOG_CHANNEL: stderr
@@ -246,6 +249,8 @@ services:
       KEYCLOAK_EVENTS_CATCH_UP_ENABLED: "1"
       KEYCLOAK_EVENTS_CLIENT_ID: ${KEYCLOAK_EVENTS_READER_CLIENT_ID:-events-reader}
       KEYCLOAK_EVENTS_CLIENT_SECRET: ${KEYCLOAK_EVENTS_READER_CLIENT_SECRET:-local-events-reader-secret-not-for-production}
+      # The cache lock outlives a killed run until its TTL (the Symfony and Yii3 locks go with the process): a minute.
+      KEYCLOAK_EVENTS_LOCK_TTL: "60"
       # The flow commands (TASK-074): the custom-mapper realm and client, and the SQS and Pub/Sub consumers.
       KEYCLOAK_MAPPER_REALM: ${KEYCLOAK_BRIDGE_MAPPER_REALM}
       KEYCLOAK_MAPPER_CLIENT_ID: ${KEYCLOAK_BRIDGE_MAPPER_CLIENT_ID}
@@ -283,7 +288,7 @@ services:
     restart: unless-stopped
     depends_on:
       - postgres
-    environment:
+    environment: &yii3-environment
       APP_ENV: prod
       APP_DEBUG: "false"
       DB_HOST: postgres
@@ -327,6 +332,73 @@ services:
       - ./yii3:/app
     ports:
       - "${STAND_BIND_ADDRESS:-127.0.0.1}:${YII3_PORT:-8010}:8000"
+    networks:
+      - keycloak-net
+
+  # The scheduled catch-up (TDD-007 §4.5): one background runner per app, CATCH_UP_INTERVAL seconds apart (600 by
+  # default), each in the app's own way. Profile schedule: started by `make catch-up-schedule` (or by hand), never by
+  # the other flows, whose checks expect the copies to change only through the path they test. The app's web
+  # container installs vendor/ and keeps the cursor; the runner waits for vendor/ and shares the app's code and stores.
+  symfony-scheduler:
+    profiles: [schedule]
+    build:
+      context: .
+      dockerfile: symfony.Dockerfile
+      args:
+        PHP_VERSION: ${SYMFONY_PHP_VERSION:-8.4}
+    restart: unless-stopped
+    depends_on:
+      - symfony
+    environment:
+      <<: *symfony-environment
+      CATCH_UP_INTERVAL: ${CATCH_UP_INTERVAL:-600}
+    # Symfony Scheduler (src/Scheduler/KeycloakSchedule.php) on Messenger's scheduler transport.
+    command: ["/usr/local/bin/symfony-entrypoint.sh", "php", "bin/console", "messenger:consume", "scheduler_keycloak", "-v"]
+    working_dir: /app
+    volumes:
+      - ./symfony:/app
+    networks:
+      - keycloak-net
+
+  laravel-scheduler:
+    profiles: [schedule]
+    build:
+      context: .
+      dockerfile: symfony.Dockerfile
+      args:
+        PHP_VERSION: ${SYMFONY_PHP_VERSION:-8.4}
+    restart: unless-stopped
+    environment:
+      <<: *laravel-environment
+      CATCH_UP_INTERVAL: ${CATCH_UP_INTERVAL:-600}
+    # Laravel's scheduler (routes/console.php), onOneServer() on the cache lock.
+    command: ["/usr/local/bin/symfony-entrypoint.sh", "php", "artisan", "schedule:work"]
+    working_dir: /app
+    volumes:
+      - ./laravel:/app
+    networks:
+      - keycloak-net
+
+  yii3-scheduler:
+    profiles: [schedule]
+    build:
+      context: .
+      dockerfile: symfony.Dockerfile
+      args:
+        PHP_VERSION: ${SYMFONY_PHP_VERSION:-8.4}
+    restart: unless-stopped
+    environment:
+      <<: *yii3-environment
+      CATCH_UP_INTERVAL: ${CATCH_UP_INTERVAL:-600}
+    # Yii3 has no scheduler: a loop, as cron would run the command.
+    command:
+      - /usr/local/bin/symfony-entrypoint.sh
+      - sh
+      - -c
+      - 'while :; do ./yii keycloak:events:catch-up; sleep "$$CATCH_UP_INTERVAL"; done'
+    working_dir: /app
+    volumes:
+      - ./yii3:/app
     networks:
       - keycloak-net
 

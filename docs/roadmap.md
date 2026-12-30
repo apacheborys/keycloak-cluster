@@ -354,6 +354,37 @@ Proposed (TASK-082; designed in TDD-007 rather than as a TDD-004 §4.9 amendment
 
 ## Review log
 
+### 2026-12-30 — TASK-082 built: catch-up on a schedule (draft PRs, releases wait for the owner)
+
+- Draft PRs: keycloak-bridge-core#4 (0.3.0), laravel-keycloak-bridge#4 (0.3.0), yii3-keycloak-bridge#2 (0.2.0),
+  keycloak-psr15-middleware#4 (0.1.3), symfony-keycloak-bundle#43 (0.8.0). Local CI green on PHP 8.4, 8.5 and 8.6
+  (the bundle also on Symfony 7.4 and 8.2), with the temporary `dev-<branch> as <version>` aliases.
+- The stand: the opt-in background runners (profile `schedule`) and `make catch-up-schedule` are green in all three
+  apps. Each change arrives once without push, a run started while the lock is held is skipped, and
+  `keycloak:events:status` gives OK, then STALE. Parity: 12 commands give the same results in the three apps.
+  Regression: `make demo`, `demo-sf8`, `demo-laravel`, `demo-yii3`, `events-flow`, `events-flow-laravel` and
+  `events-flow-yii3` green. On its first try `events-flow` failed on the webhook path ("created" within 30 s),
+  right after `events-up` recreated Keycloak, and passed when run again. That is probably the known stale nginx
+  upstream; not proven.
+- As built, and where it differs from the design: TDD-007 §11.
+- Five-role review:
+  - **Prototyper.** The stand's `keycloak:events:hold-lock` stands in for two runs that would overlap by luck. The
+    hold is recorded as a run ("held N"), so the status after it says OK without a catch-up. This is stand-only and
+    stated in the command.
+  - **Builder.** Found while testing:
+    - the stand apps already had a `keycloak:events:status` (renamed `keycloak:events:copies`);
+    - a race in the new flow path: the copy reads the user from Keycloak, so a delete during a run marked it early.
+      The flow now waits for the events.
+    - Laravel's cache lock outlives a killed run until `lock_ttl`. The stand uses 60 s, the check waits for the lock,
+      and the Laravel README now says so.
+  - **Sweeper.** The bundle drops the 0.7 layer: aliases, compiler pass, old-name sink, the dead reason code, and
+    `symfony/event-dispatcher`. The run logic stays in the core; each bridge has one adapter and one command.
+  - **Grower.** Each README has a recipe that can be copied, and the status command fits a health check. Laravel's
+    scheduler starts a sub-minute job at the next full minute, so the first stand run can take up to 60 s.
+  - **Maintainer.** Symfony 8 turns `lock.factory` on with the `flock` store, which works on one host only. The
+    bundle cannot see the store, so it cannot warn. Its docs now say so and name shared stores (deferred: a warning,
+    if Symfony ever exposes the store). The stand's aliases must go before merging: the releases first.
+
 ### 2026-12-30 — M7 closed; M8 opened with catch-up on a schedule
 
 - The owner merged #87, closed EPIC-009 and M7, and opened M8 with Step 7.

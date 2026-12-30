@@ -4,26 +4,27 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4aa768d4849426841cb712188ed55c54",
+    "content-hash": "24c017e4d5da88e827ec3023fe691989",
     "packages": [
         {
             "name": "apacheborys/keycloak-bridge-core",
-            "version": "0.2.0",
+            "version": "dev-feat/task-082-scheduled-catch-up",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/keycloak-bridge-core",
-                "reference": "0405e12047fcf04d429cc38264ac4f35e050d741"
+                "reference": "147aa67952091fc321721396b11883c41afaa68b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/keycloak-bridge-core/zipball/0405e12047fcf04d429cc38264ac4f35e050d741",
-                "reference": "0405e12047fcf04d429cc38264ac4f35e050d741",
+                "url": "https://api.github.com/repos/apacheborys/keycloak-bridge-core/zipball/147aa67952091fc321721396b11883c41afaa68b",
+                "reference": "147aa67952091fc321721396b11883c41afaa68b",
                 "shasum": ""
             },
             "require": {
                 "apacheborys/keycloak-php-client": "^0.9",
                 "php": "^8.4",
                 "psr/cache": "^3.0",
+                "psr/clock": "^1.0",
                 "psr/event-dispatcher": "^1.0",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
@@ -106,7 +107,7 @@
                 "oidc",
                 "user-migration"
             ],
-            "time": "2026-12-30T09:42:33+00:00"
+            "time": "2026-12-30T15:22:41+00:00"
         },
         {
             "name": "apacheborys/keycloak-php-client",
@@ -217,20 +218,20 @@
         },
         {
             "name": "apacheborys/laravel-keycloak-bridge",
-            "version": "0.2.0",
+            "version": "dev-feat/task-082-scheduled-catch-up",
             "source": {
                 "type": "git",
                 "url": "https://github.com/apacheborys/laravel-keycloak-bridge",
-                "reference": "46c5413e0ce254bfe1954eec699fc16975d2bc24"
+                "reference": "a7fb71fb7b3cd4d7e7a129a9bf581365e0935c90"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/apacheborys/laravel-keycloak-bridge/zipball/46c5413e0ce254bfe1954eec699fc16975d2bc24",
-                "reference": "46c5413e0ce254bfe1954eec699fc16975d2bc24",
+                "url": "https://api.github.com/repos/apacheborys/laravel-keycloak-bridge/zipball/a7fb71fb7b3cd4d7e7a129a9bf581365e0935c90",
+                "reference": "a7fb71fb7b3cd4d7e7a129a9bf581365e0935c90",
                 "shasum": ""
             },
             "require": {
-                "apacheborys/keycloak-bridge-core": "^0.2",
+                "apacheborys/keycloak-bridge-core": "dev-feat/task-082-scheduled-catch-up as 0.3.0",
                 "apacheborys/keycloak-php-client": "^0.9",
                 "guzzlehttp/guzzle": "^7.9 || ^8.0",
                 "guzzlehttp/psr7": "^2.7 || ^3.0",
@@ -333,7 +334,7 @@
                 "oidc",
                 "user-migration"
             ],
-            "time": "2026-12-30T14:02:55+00:00"
+            "time": "2026-12-30T15:38:59+00:00"
         },
         {
             "name": "async-aws/core",
@@ -9321,9 +9322,25 @@
             "published-time": "2025-12-08T11:19:39+00:00"
         }
     ],
-    "aliases": [],
+    "aliases": [
+        {
+            "package": "apacheborys/keycloak-bridge-core",
+            "version": "dev-feat/task-082-scheduled-catch-up",
+            "alias": "0.3.0",
+            "alias_normalized": "0.3.0.0"
+        },
+        {
+            "package": "apacheborys/laravel-keycloak-bridge",
+            "version": "dev-feat/task-082-scheduled-catch-up",
+            "alias": "0.3.0",
+            "alias_normalized": "0.3.0.0"
+        }
+    ],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "apacheborys/keycloak-bridge-core": 20,
+        "apacheborys/laravel-keycloak-bridge": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

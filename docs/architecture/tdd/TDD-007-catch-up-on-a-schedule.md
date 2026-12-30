@@ -216,3 +216,34 @@ Then the stand moves to them, and runs its checks on a fresh clone.
 - **Maintainer.** The status command reads only the cache, so it works while Keycloak is down. Failure messages are
   cut and hold no response body. The bundle 0.8.0 breaking change was announced in 0.7.0 and goes with upgrade
   notes.
+
+## 11. As built (TASK-082, 2026-12-30)
+
+What the code does where it differs from §4, with the reason:
+
+1. **A `JobRunner` in the core instead of lock and status arguments on `EventsCatchUp` and `EventsReconciler`.**
+   The runner takes the lock, reads nothing itself, runs the job as a closure, records the outcome and releases the
+   lease in `finally`. The two services stay unchanged, and the bridges call one method: `run(job, realm, fn)`. The
+   catch-up's closure reads the cursor under the lock, so two runs never start from the same cursor.
+2. **Lock keys `keycloak_bridge.lock.<job>.<sha256(realm)>`**, apart from the cursor and status keys, because
+   Laravel's cache lock shares the store with them.
+3. **`JobReport` in the core**: the status command's lines, `--max-age` parsing (`90`, `90s`, `30m`, `2h`, `7d`) and
+   the exit code. The three commands are the same and only print it.
+4. **yiisoft/mutex takes no TTL.** A file mutex goes with its process; Redis keeps its own. The Yii3 adapter passes
+   only the name.
+5. **Bundle 0.8.0 uses `lock.factory` when the app has one** (`symfony/lock` with `framework.lock`; Symfony 8 sets
+   it when the package is installed, Symfony 7.4 needs it set), and also drops `symfony/event-dispatcher` from its
+   requirements: only the removed `EventDispatcherSink` used it.
+6. **keycloak-psr15-middleware 0.1.3** accepts core 0.3, which the Yii3 bridge 0.2.0 needs.
+7. **The stand's own `keycloak:events:status` is renamed `keycloak:events:copies`.** The stand apps had a demo
+   command under that name (local copies, events received, the cursor); the bridges' command now owns the name.
+8. **The stand's runners are opt-in** (compose profile `schedule`). The other flows check that the copies change
+   only through the path they test, and a runner every 10 minutes would break that at random.
+   `scripts/test-catch-up-schedule.py` starts them with a 5-second interval (Laravel's scheduler: every 10 s).
+   Item 5 of §4.5 uses `keycloak:events:hold-lock`, a stand command that holds the lock through the bridge's own
+   runner, instead of two runs started together, which would overlap only by chance.
+9. **Locks on the stand:** a PostgreSQL advisory lock (Symfony), Laravel's file cache lock, and Yii3's file mutex in
+   `runtime/`. The advisory lock and the file mutex go with a killed process. Laravel's cache lock stays until its
+   TTL, so a runner stopped in the middle of a run blocks the catch-up for `lock_ttl` seconds, as §8 says. The
+   stand sets 60 s, and the check waits for the lock first.
+

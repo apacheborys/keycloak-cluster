@@ -68,6 +68,9 @@ return [
         'secrets' => array_values(array_filter([env('KEYCLOAK_EVENTS_SECRET')])),
         'tolerance' => 300,
         'dedupe_ttl' => 345600, // seconds an event id is remembered (the core's default, four days)
+        // Seconds a catch-up or reconcile run holds its cache lock at most (TDD-007). A run killed mid-way (a stopped
+        // container) leaves the lock until then; the stand's runs take a second, so it uses a minute.
+        'lock_ttl' => (int) env('KEYCLOAK_EVENTS_LOCK_TTL', 900),
         'catch_up' => [
             'enabled' => (bool) env('KEYCLOAK_EVENTS_CATCH_UP_ENABLED', false),
             'realm' => null, // null: client_realm
