@@ -170,3 +170,32 @@ scheduled runs' status per app.
 - **Maintainer.** Read-only role, no secrets on the page, localhost only, a fixed command list, and checks against
   cross-site requests. The check fails when the stand's tables change. Found here: a user's own change is a user
   event, not an admin event, so the poller reads both, and skips `details_json` as it skips `representation`.
+
+## 11. As built (TASK-084 and TASK-085, 2026-12-30)
+
+Where the build differs from §4, or adds to it:
+1. **The push target.** The realm pushes to one app (`make events-up` points it at the Symfony app). The console reads
+   the realm's delivery settings (transport, target, enabled) through a view, `stand_console.delivery`, that the
+   grants script creates. The view leaves out `http.secret`, which sits in the same table. The diagram marks the
+   target, and the event flow runs only in that app: the server refuses it elsewhere with 409, because the flow
+   would wait for a copy that push never writes there.
+2. **Never read, enforced.** The role has `SELECT` only on the columns the console reads, so `representation`,
+   `details_json`, `payload` and `component_config` are refused by PostgreSQL itself. `make console-check` proves it.
+3. **Commands.** `POST /commands/{app}/{command}`. The page receives the token in a `<meta>` tag of `GET /` (the
+   page's policy allows no inline script). The server checks `Host`, then `Origin`, then the token.
+4. **The time limit is on silence.** Docker's API cannot stop an `exec`, so after 5 minutes without output the
+   console stops reading and says that the command may still run in its container. Output is cut at 1 MiB; the
+   last 64 KiB of each app's last run are kept for a page opened later.
+5. **What the data cannot say:**
+   - the time of receipt is when the console saw it (one poll, about a second);
+   - a copy keeps only its last write, with whole seconds, so two writes inside one poll show as one. A write is
+     put on the user's newest received event of the same type; a reconcile write shows as a copy change only;
+   - a delivered outbox row is deleted at once, so the outbox shows only what waits or is dead;
+   - which transport carried an event is not stored, so the diagram does not split delivery by transport.
+6. **Search on the server.** The first poll reads every copy, so that the search finds older users. The Symfony app
+   alone keeps about 1,900. The page asks `GET /users?q=` and gets the newest matches first, instead of receiving
+   every copy in its snapshot.
+7. **Tests.** 32 unit tests (`make console-test`). `make console-check` checks the refusals of the role, `Host`,
+   `Origin`, token, unknown and misplaced commands, then runs the status command and the event flow through the
+   console and waits for the whole chain on its stream. It is green on the stand with all four apps running.
+

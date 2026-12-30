@@ -364,13 +364,35 @@ M9, opened by the owner 2026-12-30: [EPIC-011](backlog/epics/EPIC-011-stand-cons
 Asked by the owner on 2026-12-30: a service on the stand that shows its processes live in a browser, and starts
 existing commands from there. Off-the-shelf tools were weighed (ADR 0017); the owner chose Python.
 
-- [ ] The console reads the stand's own tables and Docker, and shows each Keycloak change on its way to every app's
+- [x] The console reads the stand's own tables and Docker, and shows each Keycloak change on its way to every app's
       copy (TASK-084).
-- [ ] The console starts a fixed list of the stand's commands, safely (TASK-085).
+- [x] The console starts a fixed list of the stand's commands, safely (TASK-085).
 
 Order: after M8, before EPIC-006 (owner, 2026-12-30), so that the migration work can be watched on the page.
 
 ## Review log
+
+### 2026-12-30 — TASK-084 and TASK-085 built: the stand console
+
+- `console/`: Python 3.13, `psycopg` 3.3.11 pinned with hashes, the rest from the standard library; one HTML page with
+  plain JavaScript and SVG. `make console`, `make console-test` (32 unit tests), `make console-check`; `make lint`
+  covers it (ruff, hadolint, shellcheck for the grants script).
+- On the stand with all four apps: the page shows the services, the push target, each change from Keycloak with its
+  receipt and copy write, the outbox, the search, and the commands with their output. `make console-check` green.
+- As built, and where it differs from the design: TDD-008 §11.
+- Five-role review:
+  - **Prototyper.** The copy write is matched to an event by user and type; two writes inside one poll show as one
+    (TDD-008 §11, item 5). Good enough to watch; not a record.
+  - **Builder.** Found while building: the realm pushes to one app, so the first check expected receipts where none
+    come, and the flow in another app would only time out. The console now reads the push target, and the server
+    refuses the flow elsewhere. Found in review: a hung query could stall the poller (now `statement_timeout`), and
+    the connection string was built by hand (now `make_conninfo`).
+  - **Sweeper.** One dependency, no framework, no build step for the page. The containers' ids stay on the server.
+  - **Grower.** Found in review: an unreadable database left the page silent; the header now names it. The search
+    lists the newest users first.
+  - **Maintainer.** The grants are by column, and the check proves the refusals. The delivery secret is behind a
+    view. `Host`, `Origin` and a per-start token guard the commands; the port is on 127.0.0.1. Docker cannot stop an
+    `exec`, so a silent command is left running after 5 minutes, and the page says so.
 
 ### 2026-12-30 — M9 opened: the stand console; spike done, ADR 0017 and TDD-008 proposed
 

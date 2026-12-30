@@ -124,6 +124,29 @@ services:
     networks:
       - keycloak-net
 
+  stand-console:
+    # The stand console (TDD-008): the stand's processes live, in a browser. Opt-in: `make console`.
+    profiles: ["console"]
+    build:
+      context: ./console
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    environment:
+      CONSOLE_DB_PASSWORD: ${CONSOLE_DB_PASSWORD:-stand-console-not-for-production}
+      CONSOLE_REALM: demo
+      CONSOLE_KEYCLOAK_DB: ${POSTGRES_DB}
+      CONSOLE_APPS: symfony=${POSTGRES_DB_SYM},symfony8=${POSTGRES_DB_SYM8:-symfony8},laravel=${POSTGRES_DB_LARAVEL:-laravel},yii3=${POSTGRES_DB_YII3:-yii3}
+      CONSOLE_PROJECT: ${COMPOSE_PROJECT_NAME:-keycloak-cluster}
+      CONSOLE_PUBLIC_PORT: ${CONSOLE_PORT:-8095}
+    volumes:
+      # Root on the host: the port is published on 127.0.0.1 only, and the console checks Host (TDD-008 §4.5).
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "127.0.0.1:${CONSOLE_PORT:-8095}:8095"
+    networks:
+      - keycloak-net
+
   symfony:
     build:
       context: .
