@@ -349,7 +349,11 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
     - an HTTP client timeout for the Symfony apps, which wait 60 s for a key during an outage;
     - the Laravel app's unused imports.
 - The owner merged keycloak-psr15-middleware #3; 0.1.2 is released. The Yii3 bridge requires `^0.1.2`, and its local
-  CI passed (59 tests). `make suite-yii3` passed again on the release.
+  CI passed (59 tests). `make suite-yii3` passed again on the release. Five-role review of this release step
+  (2026-12-30): no findings.
+  - Checked: the CHANGELOG compare links; the stand's lock (middleware 0.1.2 at the merge commit, the bridge at
+    f32a966); the bridge's consumer test takes the middleware by its constraint.
+  - The ruleset that restricts tag creation let the owner's token through.
 
 ### 2026-12-29 — TASK-073 and TASK-074 done; the Yii3 spike opens
 
