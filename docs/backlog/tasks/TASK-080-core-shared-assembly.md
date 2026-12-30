@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review: keycloak-bridge-core #3 (unreleased; the merge and the 0.2.0 release need the owner's approval) |
+| Status | Done 2026-12-30: keycloak-bridge-core #3 merged with the owner's approval; 0.2.0 released (GitHub tag) |
 | Epic | [EPIC-009](../epics/EPIC-009-laravel-and-yii3-bridges.md) (milestone M7) |
 | Design | [TDD-006](../../architecture/tdd/TDD-006-psr15-middleware-psr16-and-yii3.md) §4.6, decision §9 Q6 (the owner, 2026-12-29, option A) |
 | Repos | `keycloak-bridge-core`; this stand (docs) |

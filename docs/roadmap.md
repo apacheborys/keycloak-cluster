@@ -263,7 +263,7 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
       [TDD-006](architecture/tdd/TDD-006-psr15-middleware-psr16-and-yii3.md) accepted by the owner with the §9
       recommendations; rollout TASK-076 to TASK-079. 2026-12-29: the owner amended it (§4.6, §9 Q6): the
       shared configuration and assembly go into the core 0.2.0 first
-      ([TASK-080](backlog/tasks/TASK-080-core-shared-assembly.md)).
+      ([TASK-080](backlog/tasks/TASK-080-core-shared-assembly.md), core 0.2.0 released 2026-12-30).
 - [ ] Generic PSR-15 middleware for Mezzio/Slim: in its own package, after the Laravel bridge, on demand
       (TDD-005 §9 Q4, owner 2026-12-28). 2026-12-29: the Yii3 bridge is the demand; the owner approved
       `apacheborys/keycloak-psr15-middleware` (public, baseline only); design TDD-006 §4.3, TASK-077.
@@ -316,6 +316,7 @@ M7, opened by the owner 2026-12-28: [EPIC-009](backlog/epics/EPIC-009-laravel-an
   Laravel code, and the Yii3 bridge needs them. The owner chose to move them into the core 0.2.0 (TDD-006 §4.6,
   §9 Q6). [TASK-080](backlog/tasks/TASK-080-core-shared-assembly.md) is in review (keycloak-bridge-core #3).
   Deferred: the core's Infection floor from 94 to 95.
+- 2026-12-30: the owner merged it; keycloak-bridge-core 0.2.0 is released. Next: TASK-078 on the core `^0.2`.
 
 ### 2026-12-29 — TASK-073 and TASK-074 done; the Yii3 spike opens
 
