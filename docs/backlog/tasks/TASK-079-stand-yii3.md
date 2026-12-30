@@ -69,7 +69,8 @@ Keycloak.
 - **Wait for a key during an outage.** The first request that needs a key waits for the HTTP timeouts:
   - the Yii3 app about 7 s (the bridge's 5 s connect timeout);
   - the Laravel app about 10 s;
-  - the Symfony app 60 s, because its HTTP client has no timeout.
+  - the Symfony app 60 s, because its HTTP client has no timeout. The post-M7 audit (C2) gave it timeouts, and the
+    check now bounds all three apps at 15 s.
 
   The check bounds the Yii3 app's wait at 15 s, which is the first test of the bridge's Guzzle timeouts.
 - **The one-copy check takes the apps as arguments,** so `make suite-laravel` does not need the Yii3 app

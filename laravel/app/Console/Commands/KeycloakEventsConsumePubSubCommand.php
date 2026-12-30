@@ -7,10 +7,7 @@ namespace App\Console\Commands;
 use App\Keycloak\Events\PubSubEventConsumer;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Illuminate\Console\Command;
-use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
 
 /** A small Pub/Sub worker for the demo (TASK-065): pulls Keycloak events from the subscription until stopped. */
 #[AsCommand(name: 'keycloak:events:consume-pubsub', description: 'Pull Keycloak events from the Pub/Sub subscription')]

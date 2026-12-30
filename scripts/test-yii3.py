@@ -20,8 +20,6 @@ import base64
 import json
 import time
 import unittest
-import urllib.error
-import urllib.request
 import uuid
 
 from eventstand import GATEWAY, admin_token, answers, call, compose, env, wait_until
@@ -47,16 +45,6 @@ def answering(base):
         return protected(base)[0] == 401
     except OSError:
         return False
-
-
-def slow_protected(base, token):
-    """The protected route with a long client timeout: during an outage the Symfony app waits 60 s for a key."""
-    request = urllib.request.Request(base + ROUTE, headers={"Authorization": "Bearer " + token})
-    try:
-        with urllib.request.urlopen(request, timeout=120) as response:
-            return response.status, json.loads(response.read())
-    except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read())
 
 
 def protected(base, token=None, route=ROUTE):
@@ -299,15 +287,13 @@ class Yii3StandTest(unittest.TestCase):
         try:
             status, body = protected(YII3, token)
             self.assertEqual((200, local_id), (status, body.get("user_identifier")), "a cached key still verifies")
-            started = time.monotonic()
-            refused = protected(YII3, uncached)
-            waited = time.monotonic() - started
-            self.assertEqual((401, "token_validation_failed"), (refused[0], refused[1].get("reason")), refused)
-            # The bridge's Guzzle client: connect_timeout 5 s, timeout 10 s, so the request does not hang.
-            self.assertLess(waited, 15, f"the key fetch waited {waited:.1f} s")
-            for base in self.others:
-                other = slow_protected(base, uncached)
-                self.assertEqual((refused[0], refused[1].get("reason")), (other[0], other[1].get("reason")), base)
+            # Every app's HTTP client has timeouts (connect 5 s, at most 10 s), so the key fetch does not hang.
+            for base in [YII3, *self.others]:
+                started = time.monotonic()
+                refused = protected(base, uncached)
+                waited = time.monotonic() - started
+                self.assertEqual((401, "token_validation_failed"), (refused[0], refused[1].get("reason")), base)
+                self.assertLess(waited, 15, f"{base}: the key fetch waited {waited:.1f} s")
         finally:
             compose("start", "keycloak-1", "keycloak-2")
             wait_until("Keycloak behind the gateway", lambda: answers(GATEWAY), timeout=240, step=2)

@@ -23,6 +23,8 @@ services:
 
     keycloak.psr18_client:
         class: Symfony\Component\HttpClient\Psr18Client
+        # The framework's http_client, with its timeouts (framework.yaml); a bare Psr18Client has none.
+        arguments: ['@http_client']
 
     Psr\Http\Client\ClientInterface:
         alias: keycloak.psr18_client
