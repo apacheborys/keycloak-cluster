@@ -77,7 +77,7 @@ still had `BridgeConfig` and `ConfigReader`, which moved into core 0.2, and repe
 
 ## Next
 
-1. Checked on a fresh clone with empty volumes: `make demo`, `demo-laravel` and `demo-yii3` (results in the roadmap
-   review log).
+1. Checked on a fresh clone with empty volumes: `make demo`, `demo-laravel` and `demo-yii3` are green (roadmap
+   review log, 2026-12-30).
 2. The owner decides whether to close EPIC-009 and M7. Roadmap Step 7 (catch-up on a schedule) waits for the owner's
    choice of milestone.

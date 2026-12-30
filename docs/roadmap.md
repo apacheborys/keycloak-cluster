@@ -332,6 +332,8 @@ What is missing:
       run can save an older cursor, and the next run re-reads those pages. On several hosts this happens every time.
 - [ ] **No health signal.** Nothing records when catch-up last succeeded. If the scheduler dies, nobody notices.
       Once Keycloak's stored events expire (7 days suggested), only the full reconcile can recover.
+      The same goes for a cursor lost with a cleared cache (`cache:clear` on deploy): every scheduled run then fails,
+      as designed, and only an alert makes that visible.
 - [ ] **The safety net is not scheduled either.** A transaction longer than the overlap, or an event that expired,
       needs the reconcile. A daily or weekly run is the usual answer.
 
@@ -355,6 +357,8 @@ Proposed (TASK-082, a TDD-004 §4.9 amendment for the owner):
   - laravel-keycloak-bridge 0.2.0 (#3);
   - symfony-keycloak-bundle 0.7.1 (#42).
 - The stand moved from the PR branches to these releases, and `docs/stack.md` shows one line of versions.
+- Fresh clone with empty volumes (`COMPOSE_PROJECT_NAME=kc-t81`): `make demo`, `make demo-laravel` and
+  `make demo-yii3` are green. The one-copy check finds no other copy, and app parity is 10/10 for both pairs.
 - Step 7 added at the owner's request: catch-up on a schedule, in the background. The command and its cursor exist.
   Missing: the schedule, a guard against overlapping runs, and a health signal. Proposed as TASK-082. The owner
   decides whether it goes before M7 is closed.
