@@ -372,6 +372,43 @@ Order: after M8, before EPIC-006 (owner, 2026-12-30), so that the migration work
 
 ## Review log
 
+### 2026-12-30 — Five-role audit of the whole codebase after M9
+
+The owner merged #92 (TASK-084, TASK-085) and asked for the audit the milestone rule requires.
+
+What was covered:
+- Read: the stand console (`console/`: model, sources, poller, server, commands, Docker client, page), its grants
+  script and check, and what changed elsewhere since the post-M8 audit (nothing outside the stand).
+- Run:
+  - `pip-audit` on the console's pinned requirements: none;
+  - `composer audit` in the four stand apps: none;
+  - Dependabot: no open alert on the seven PHP and stand repositories; the Java extensions keep B2 and B3;
+  - `check-one-copy.sh`: no copy in the bridges;
+  - after the fixes: `make console-test` (33 unit tests), `make console-check`, `make lint`.
+
+| # | Role | Finding | Action |
+|---|------|---------|--------|
+| E1 | Builder, Maintainer | **One stuck browser tab froze the console.** When a page's queue was full, the hub dropped the page with a blocking `put`. The poller and the commands publish through the hub, so the whole console stopped. Reproduced with a queue of two | Fixed here: the page's queue is emptied and the end marker put without blocking. A unit test proves that `publish` returns and the page gets nothing more |
+| E2 | Maintainer | `console-grants.sh` named the databases `symfony8`, `laravel` and `yii3` itself, while compose reads them from `.env` | Fixed here: the same variables and defaults as `docker-compose.yml` |
+| E3 | Maintainer | No repository has a `dependabot.yml`: alerts come through the dependency graph (it reads `console/requirements.txt` too), but no version updates are opened | Unchanged: on the backlog with the setup-php pin |
+| E4 | Prototyper | The console matches a copy write to an event by user and type; two writes inside one poll show as one | Unchanged: documented in TDD-008 §11 and on the page's purpose (to watch, not to record) |
+| E5 | Maintainer | Docker's API cannot stop an `exec`: a command silent for 5 minutes is left running | Unchanged: documented; the page says so |
+| E6 | Maintainer | The console runs as root in its container, to read the Docker socket | Unchanged: documented (TDD-008 §4.5); port on 127.0.0.1, opt-in, fixed commands |
+| E7 | Grower | Post-M8 D1: the sentence about `lock_ttl` above the longest run is still missing from the bundle's and the core's docs | Unchanged: with their next PR |
+
+**EPIC-011 against its criteria:**
+1. `make console` starts it; the page shows the services and their state: met.
+2. A change shows within 3 seconds, with its receipt and copy write in each app: met for the app that push delivery
+   reaches (the realm pushes to one app; the others receive through their catch-up). The stand check sees the
+   six changes of a flow arrive within about a second each.
+3. Repeats show as `×N`; a dead outbox row shows with its error: met (137 dead rows from the failure tests show).
+4. The listed commands run with their output; anything else is refused: met (`make console-check`).
+5. No secret on the page, localhost only, no command from another site: met (column grants, view without the secret,
+   `Host`, `Origin`, token).
+
+The owner decides whether to close EPIC-011 and M9. Next, as the owner ranked it: EPIC-006, bulk migration and a
+safe cut-over (M10).
+
 ### 2026-12-30 — TASK-084 and TASK-085 built: the stand console
 
 - `console/`: Python 3.13, `psycopg` 3.3.11 pinned with hashes, the rest from the standard library; one HTML page with
