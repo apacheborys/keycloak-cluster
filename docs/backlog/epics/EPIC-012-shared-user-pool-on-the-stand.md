@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Opened by the owner 2026-12-31 (milestone M10); spike [TASK-087](../tasks/TASK-087-shared-pool-spike.md) done; [ADR 0018](../../architecture/adr/0018-several-event-destinations-per-realm.md) and [TDD-009](../../architecture/tdd/TDD-009-shared-user-pool.md) accepted 2026-12-31 |
+| Status | Done — closed by the owner 2026-12-31 (milestone M10); criteria checked in the post-M10 audit (roadmap review log, 2026-12-31); TASK-088 to TASK-090 done (event-delivery #11, stand #95). Opened by the owner 2026-12-31; spike [TASK-087](../tasks/TASK-087-shared-pool-spike.md) done; [ADR 0018](../../architecture/adr/0018-several-event-destinations-per-realm.md) and [TDD-009](../../architecture/tdd/TDD-009-shared-user-pool.md) accepted 2026-12-31 |
 | Roadmap | Step 9 / milestone M10 |
 | Decision | [ADR 0018](../../architecture/adr/0018-several-event-destinations-per-realm.md) (Accepted) |
 | Design | [TDD-009](../../architecture/tdd/TDD-009-shared-user-pool.md) (Accepted) |
@@ -36,7 +36,7 @@ Out:
 - filters per destination (which event types an app wants): later, if asked;
 - destinations in another realm.
 
-## Acceptance criteria (draft)
+## Acceptance criteria
 
 1. A realm with four destinations delivers every event to each of them; one destination down does not delay the
    others, and its rows retry and die on their own.

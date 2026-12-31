@@ -43,7 +43,7 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | 6 | Optional outbox for the app's writes to Keycloak (owner, 2026-12-30: a later milestone, deferred) | client, core, bridges, stand | 5 |
 | 7 | Catch-up on a schedule, in the background (M8) — [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md) (Done: closed by the owner 2026-12-30), [TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) | core, bridges, stand | 4, 5 |
 | 8 | The stand console: the stand's processes live, and its commands, in a browser (M9) — [EPIC-011](backlog/epics/EPIC-011-stand-console.md) (Done: closed by the owner 2026-12-31), [ADR 0017](architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](architecture/tdd/TDD-008-stand-console.md) (Accepted) | stand | 4, 7 |
-| 9 | One pool of users, many apps: every change reaches every app, and the stand shows it (M10, opened 2026-12-31) — [EPIC-012](backlog/epics/EPIC-012-shared-user-pool-on-the-stand.md), [ADR 0018](architecture/adr/0018-several-event-destinations-per-realm.md) and [TDD-009](architecture/tdd/TDD-009-shared-user-pool.md) (Accepted) | event-delivery, stand | 4, 8 |
+| 9 | One pool of users, many apps: every change reaches every app, and the stand shows it (M10) — [EPIC-012](backlog/epics/EPIC-012-shared-user-pool-on-the-stand.md) (Done: closed by the owner 2026-12-31), [ADR 0018](architecture/adr/0018-several-event-destinations-per-realm.md) and [TDD-009](architecture/tdd/TDD-009-shared-user-pool.md) (Accepted) | event-delivery, stand | 4, 8 |
 
 ---
 
@@ -373,7 +373,7 @@ Order: after M8, before EPIC-006 (owner, 2026-12-30), so that the migration work
 
 ## Step 9 — one pool of users, many apps (M10)
 
-M10, opened by the owner 2026-12-31: [EPIC-012](backlog/epics/EPIC-012-shared-user-pool-on-the-stand.md),
+M10, opened and closed by the owner 2026-12-31: [EPIC-012](backlog/epics/EPIC-012-shared-user-pool-on-the-stand.md),
 [ADR 0018](architecture/adr/0018-several-event-destinations-per-realm.md) and
 [TDD-009](architecture/tdd/TDD-009-shared-user-pool.md) (Accepted 2026-12-31, with the recommendations of TDD-009 §9), spike
 [TASK-087](backlog/tasks/TASK-087-shared-pool-spike.md) done.
@@ -389,6 +389,43 @@ every other app is told; another app changes it, and a third deletes it, each wi
 Order: before EPIC-006 (owner, 2026-12-31), which moves to M11.
 
 ## Review log
+
+### 2026-12-31 — Five-role audit of the whole codebase after M10
+
+The owner merged #95 (TASK-088 to TASK-090 and the follow-up with realistic names), closed EPIC-012 and M10, and
+asked for the audit the milestone rule requires.
+
+What was covered:
+- Read: what changed since the post-M9 audit: keycloak-event-delivery 0.3.0 (destinations, the outbox per
+  destination, removed destinations, the tab of 0.2), and on the stand the per-app clients, the destinations
+  script, `keycloak:pool` in the four apps, the console's author, destinations and playground, and the docs.
+- Run:
+  - `composer audit` in the four stand apps: none;
+  - `pip-audit` on the console's pinned requirements: none;
+  - Dependabot: no open alert on the seven PHP and stand repositories; the two Java extensions keep B2 and B3
+    (event-delivery: micrometer-core and keycloak-parent; the hash provider: keycloak-parent), as before;
+  - `check-one-copy.sh laravel yii3`: no copy in the bridges;
+  - Keycloak 26.0.5 with `--features=declarative-ui` and the stand's jars, in a throwaway container: starts.
+
+| # | Role | Finding | Action |
+|---|------|---------|--------|
+| F1 | Maintainer | `declarative-ui` was untested on Keycloak 26.0, the stand's other supported version (deferred by the follow-up of #95) | Closed: 26.0.5 starts with it and the extension; TASK-087 had shown the page there |
+| F2 | Grower | The stand's manual (`docs/stand/running.md`) did not describe `make pool`, the per-app clients or where the destinations show in the admin console | Fixed here |
+| F3 | Grower | The other stand checks still create technical names (`events-flow-…`, `upgrade-0-2-…`, `multi-…`), and the console shows them beside the pool's realistic ones | Proposed to the owner as a small task: the same `first.last` names in the apps' `keycloak:events:flow` and the Python checks |
+| F4 | Maintainer | The 0.2 tab is to be removed "in a later version" (extension README), but no item tracks it | Added to the backlog below: remove the tab in 0.4 or later, once the stand's events suites switch transports on a page destination |
+| F5 | Builder | No unit tests of `keycloak:pool` in the apps (deferred by TASK-089) | Unchanged: `make pool-check` and `make console-check` run all three actions in the four apps, and the refusals were checked by hand. Not library code |
+| F6 | Maintainer | The four destinations share the stand's one webhook secret (deferred by TASK-089) | Unchanged: a stand choice, documented in TDD-009 §10; the extension stores a secret per destination |
+| F7 | Maintainer | The outbox changeSet of 0.3 is tested on PostgreSQL only; whether the SQS client heals after its endpoint is recreated is unknown | Unchanged: documented in TDD-009 §10 and the extension's README |
+| F8 | Grower | Post-M8 D1 (`lock_ttl` sentence in the bundle's and the core's docs) and E3 (`dependabot.yml`) are still open | Unchanged: on the backlog |
+
+**EPIC-012 against its criteria:**
+1. Four destinations, each delivered on its own; one down does not delay the others: met (TASK-088, on the stand).
+2. A realm of 0.2 delivers after the upgrade without being set up again: met (TASK-088: three pending rows delivered).
+3. Created by one app, changed by a second, deleted by a third, every copy written in all four: met (`make pool-check`).
+4. The console names the author and shows each destination's delivery: met (`make console-check`, browser).
+5. The playground runs only the fixed commands, with the name checked on the server: met (`make console-check`).
+
+Next, as the owner ranked it: EPIC-006, bulk migration and a safe cut-over (M11).
 
 ### 2026-12-31 — TASK-089 and TASK-090: one pool, four apps, on the stand and in the console
 
@@ -2064,6 +2101,8 @@ checked before any work, buffers cleared, and hashing refused (verify-only).
       [TASK-068](backlog/tasks/TASK-068-per-user-order.md) done, released in keycloak-event-delivery 0.2.0.
       Still open: the bundle's `keycloak-events.md` gets an "Order" paragraph with its next PR; a gauge of
       held users (deferred in TASK-068).
+- [ ] Audit F4 (post-M10): remove the event-delivery tab of 0.2 in 0.4 or later. First the stand's events suites
+      switch transports on a page destination instead of the tab (`scripts/bootstrap-events.py`).
 - [ ] Audit B2/B3: dismiss the Dependabot alerts on the provided Keycloak and Micrometer (owner's call).
 - [ ] Audit B5: refresh the `shivammathur/setup-php` pin in the client and the bundle with their next PR. The
       checkout v7 and setup-java v6 majors are the owner's call.
