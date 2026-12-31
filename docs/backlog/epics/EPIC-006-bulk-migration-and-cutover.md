@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Status | Deferred by the owner (2026-12-25): services follow these rules by discipline for now, and the libraries add the safeguards step by step. The findings stay documented here and in EPIC-007 item 10 |
-| Roadmap | Step 3b, after M7 |
+| Status | Milestone M11 (owner, 2026-12-31: after M10, EPIC-012). Deferred by the owner 2026-12-25; spike [TASK-086](../tasks/TASK-086-bulk-import-spike.md) done 2026-12-31. To open: decision records and a design |
+| Roadmap | Step 3b / milestone M11 |
 | Decision | to write: identity key and idempotency (roadmap backlog), coexistence rule for password changes |
-| Repos | bundle → client → keycloak-cluster |
+| Repos | keycloak-bridge-core → bundle, Laravel and Yii3 bridges → client → legacy-hash extension → keycloak-cluster |
 
 ## Goal
 
@@ -46,9 +46,19 @@ In:
 - **The stand:** `keycloak:migration:flow` seeds N users with mixed hashes, migrates them, logs in as a sample, and
   re-runs the migration to prove idempotency.
 
+- **A cap on argon2 verifications running at once** in the legacy-hash extension (TDD-003, open question 2): the
+  spike's first-login storm with PHP's default argon2id overloaded the stand (TASK-086).
+
+The owner's rule, 2026-12-31: delays of seconds are normal in everyday work. A migration runs at a controlled pace,
+and a failure on the way (a PostgreSQL problem, a 5xx, a 429, a lost connection) is retried, not fatal.
+
+Since the epic was written: the bridges for Laravel and Yii3 and the shared core exist (M7, ADR 0016), and the
+Laravel and Yii3 bridges already have a simple `keycloak:users:export`. The command belongs in the core, with each
+bridge adding its source of users. Keycloak events (M6) and several destinations (M10) exist: a migration's own
+events reach every app.
+
 Out:
-- Keycloak events (step 4 / M6). The coexistence rule may later use them.
-- Other frameworks (M7).
+- other identity providers' formats.
 
 ## Acceptance criteria (draft)
 
@@ -65,3 +75,6 @@ Out:
 - Keycloak 26.8.4 with admin events and representations on: creating a user with an imported hash stores a
   representation without `credentialData`, `secretData` or the hash (stand spike, 2026-12-25). Re-check this on
   26.0 in the epic's e2e test.
+- The spike of 2026-12-31 (TASK-086): create users one request at a time, about 4 at once, with retries;
+  `partialImport` fails a whole batch on one bad user and its `OVERWRITE` changes ids. Keycloak cannot make an
+  attribute unique; username and email are the keys it enforces.
