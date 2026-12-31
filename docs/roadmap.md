@@ -42,7 +42,7 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (Done: closed by the owner 2026-12-30) | new packages, stand | Q; webhooks after 4 |
 | 6 | Optional outbox for the app's writes to Keycloak (owner, 2026-12-30: a later milestone, deferred) | client, core, bridges, stand | 5 |
 | 7 | Catch-up on a schedule, in the background (M8) — [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md) (Done: closed by the owner 2026-12-30), [TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) | core, bridges, stand | 4, 5 |
-| 8 | The stand console: the stand's processes live, and its commands, in a browser (M9, opened 2026-12-30) — [EPIC-011](backlog/epics/EPIC-011-stand-console.md), [ADR 0017](architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](architecture/tdd/TDD-008-stand-console.md) (Accepted) | stand | 4, 7 |
+| 8 | The stand console: the stand's processes live, and its commands, in a browser (M9) — [EPIC-011](backlog/epics/EPIC-011-stand-console.md) (Done: closed by the owner 2026-12-31), [ADR 0017](architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](architecture/tdd/TDD-008-stand-console.md) (Accepted) | stand | 4, 7 |
 
 ---
 
@@ -357,7 +357,7 @@ Proposed (TASK-082; designed in TDD-007 rather than as a TDD-004 §4.9 amendment
 
 ## Step 8 — the stand console (M9)
 
-M9, opened by the owner 2026-12-30: [EPIC-011](backlog/epics/EPIC-011-stand-console.md),
+M9, opened by the owner 2026-12-30 and closed by the owner 2026-12-31: [EPIC-011](backlog/epics/EPIC-011-stand-console.md),
 [ADR 0017](architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](architecture/tdd/TDD-008-stand-console.md)
 (Accepted 2026-12-30, with the recommendations of TDD-008 §9), spike [TASK-083](backlog/tasks/TASK-083-stand-console-spike.md) done.
 
@@ -406,7 +406,7 @@ What was covered:
 5. No secret on the page, localhost only, no command from another site: met (column grants, view without the secret,
    `Host`, `Origin`, token).
 
-The owner decides whether to close EPIC-011 and M9. Next, as the owner ranked it: EPIC-006, bulk migration and a
+The owner approved the audit and closed EPIC-011 and M9 (2026-12-31). Next, as the owner ranked it: EPIC-006, bulk migration and a
 safe cut-over (M10).
 
 ### 2026-12-30 — TASK-084 and TASK-085 built: the stand console
