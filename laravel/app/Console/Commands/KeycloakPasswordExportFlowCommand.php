@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Stand\Person;
 use Apacheborys\KeycloakPhpClient\DTO\PasswordDto;
 use App\Keycloak\FunctionalFlowInput;
 use App\Keycloak\KeycloakFunctionalFlowService;
@@ -56,7 +57,8 @@ final class KeycloakPasswordExportFlowCommand extends Command
         $n = 0;
 
         foreach (self::SCENARIOS as $label => [$driver, $options]) {
-            $username = sprintf('password-export-%d-%s', ++$n, $stamp);
+            $person = Person::random();
+            $username = $person->username;
             $io->section(sprintf('Scenario: %s (username=%s)', $label, $username));
             try {
                 // What the application has in its database: the hash, never the password. Read as a stored row (the
@@ -68,9 +70,9 @@ final class KeycloakPasswordExportFlowCommand extends Command
                 $io->writeln(sprintf('  exported as %s', $passwordDto->getHashAlgorithm()?->value));
                 $user = new LocalUser(
                     username: $username,
-                    email: $username . '@example.com',
-                    firstName: 'Password',
-                    lastName: 'Export',
+                    email: $person->email(),
+                    firstName: $person->firstName,
+                    lastName: $person->lastName,
                     emailVerified: true,
                 );
                 $this->flowService->runCreateLoginRefreshDelete(

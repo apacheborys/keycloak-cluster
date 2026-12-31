@@ -390,6 +390,38 @@ Order: before EPIC-006 (owner, 2026-12-31), which moves to M11.
 
 ## Review log
 
+### 2026-12-31 — Audit F3: realistic names in the stand's checks
+
+- The owner approved the post-M10 audit (#96 merged) and F3.
+- `App\Stand\Person` in the four apps (the Symfony copies identical, as `check-app-drift.sh` requires) gives
+  `anna.kowalska4821` (Anna Kowalska, `…@example.com`). Four digits keep runs apart.
+  - It is used by `keycloak:events:flow`, the functional suite and the role, JWT, mapper, local-id fallback and
+    password-export flows.
+  - A flow's change of first name gives another realistic first name. Its change of e-mail moves the address to
+    `example.org`.
+  - The functional suite still takes a base username, and first and last names, when they are given.
+- `scripts/eventstand.py` has `person()` for the Python checks.
+  - `test-laravel.py` and `test-yii3.py` make their users at `laravel.example.com` and `yii3.example.com`. The
+    cleanup finds them by that domain.
+  - Users of the old prefixes are no longer cleaned up by these checks.
+- `test-app-parity.py` reads a person's name as `<person>`, as it reads ids as `<hex>`.
+- Left as they were:
+  - the events e2e, the fitness checks and `legacy-hash`, each in a realm of its own, which the console does not
+    show;
+  - the users `multi-…` and `upgrade-0-2-…` in the demo realm, left by the hand checks of TASK-088. No code makes
+    them.
+- Checks:
+  - `make suite`, `suite-sf8`, `suite-laravel` and `suite-yii3` (with parity);
+  - `test-events-flow.py` for symfony, laravel and yii3;
+  - `pool-check`, `console-check`, `lint` and the drift check.
+  - All green.
+- Five-role review:
+  - Builder: arrow functions cannot read `$this` in the flows' static closures, so the new first name is a local.
+  - Sweeper: `Person` is repeated in the three apps, as the stand's other app classes are.
+  - Maintainer: the cleanup now matches the domain exactly (`endswith`), not a substring.
+  - Builder: a check's names end in four digits and the pool's in at most three, so `keycloak:pool` and the
+    playground never reach a check's user.
+
 ### 2026-12-31 — Five-role audit of the whole codebase after M10
 
 The owner merged #95 (TASK-088 to TASK-090 and the follow-up with realistic names), closed EPIC-012 and M10, and
@@ -411,7 +443,7 @@ What was covered:
 |---|------|---------|--------|
 | F1 | Maintainer | `declarative-ui` was untested on Keycloak 26.0, the stand's other supported version (deferred by the follow-up of #95) | Closed: 26.0.5 starts with it and the extension; TASK-087 had shown the page there |
 | F2 | Grower | The stand's manual (`docs/stand/running.md`) did not describe `make pool`, the per-app clients or where the destinations show in the admin console | Fixed here |
-| F3 | Grower | The other stand checks still create technical names (`events-flow-…`, `upgrade-0-2-…`, `multi-…`), and the console shows them beside the pool's realistic ones | Proposed to the owner as a small task: the same `first.last` names in the apps' `keycloak:events:flow` and the Python checks |
+| F3 | Grower | The other stand checks still create technical names (`events-flow-…`, `upgrade-0-2-…`, `multi-…`), and the console shows them beside the pool's realistic ones | Done (approved by the owner 2026-12-31): see the next entry above, "Audit F3" |
 | F4 | Maintainer | The 0.2 tab is to be removed "in a later version" (extension README), but no item tracks it | Added to the backlog below: remove the tab in 0.4 or later, once the stand's events suites switch transports on a page destination |
 | F5 | Builder | No unit tests of `keycloak:pool` in the apps (deferred by TASK-089) | Unchanged: `make pool-check` and `make console-check` run all three actions in the four apps, and the refusals were checked by hand. Not library code |
 | F6 | Maintainer | The four destinations share the stand's one webhook secret (deferred by TASK-089) | Unchanged: a stand choice, documented in TDD-009 §10; the extension stores a secret per destination |

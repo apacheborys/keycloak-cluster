@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Stand\Person;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\AssignUserRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetRolesDto;
@@ -54,6 +55,9 @@ final class KeycloakEventsFlowCommand extends Command
 
     private SymfonyStyle $io;
 
+    /** The user each run creates and changes: a realistic person (App\Stand\Person). */
+    private Person $person;
+
     /** Run while waiting for a change: reads the queue or subscription on the sqs and pubsub paths. */
     private ?\Closure $pump = null;
 
@@ -92,7 +96,8 @@ final class KeycloakEventsFlowCommand extends Command
         }
 
         $this->io->title('Keycloak events flow via ' . $via);
-        $username = 'events-flow-' . bin2hex(random_bytes(4));
+        $this->person = Person::random();
+        $username = $this->person->username;
         $since = gmdate('Y-m-d\TH:i:s\Z', time() - 5);
 
         try {
@@ -117,13 +122,14 @@ final class KeycloakEventsFlowCommand extends Command
 
     private function viaWebhook(string $username, int $timeout): void
     {
+        $newFirstName = $this->person->newFirstName;
         $userId = $this->createUser($username);
         $this->waitFor('created', $userId, $timeout, static fn(?array $c): bool => $c !== null && !$c['deleted']);
 
-        $this->updateUser($username, $userId, firstName: 'Changed');
-        $this->waitFor('first name', $userId, $timeout, static fn(?array $c): bool => $c['first_name'] === 'Changed');
+        $this->updateUser($username, $userId, firstName: $this->person->newFirstName);
+        $this->waitFor('first name', $userId, $timeout, static fn(?array $c): bool => $c['first_name'] === $newFirstName);
 
-        $email = $username . '@changed.example.test';
+        $email = $this->person->email('example.org');
         $this->updateUser($username, $userId, email: $email);
         $this->waitFor('email', $userId, $timeout, static fn(?array $c): bool => $c['email'] === $email);
 
@@ -184,9 +190,10 @@ final class KeycloakEventsFlowCommand extends Command
 
     private function viaCatchUp(string $username, string $since): void
     {
+        $newFirstName = $this->person->newFirstName;
         $userId = $this->createUser($username);
-        $this->updateUser($username, $userId, firstName: 'Changed');
-        $email = $username . '@changed.example.test';
+        $this->updateUser($username, $userId, firstName: $this->person->newFirstName);
+        $email = $this->person->email('example.org');
         $this->updateUser($username, $userId, email: $email);
         $this->assignRole($userId);
         $this->resetPassword($userId);
@@ -196,7 +203,7 @@ final class KeycloakEventsFlowCommand extends Command
 
         $this->runCommand('keycloak:events:catch-up', ['--since' => $since]);
         $this->check('copy after the catch-up', $userId, static fn(?array $c): bool => $c !== null
-            && $c['first_name'] === 'Changed' && $c['email'] === $email && !$c['deleted']);
+            && $c['first_name'] === $newFirstName && $c['email'] === $email && !$c['deleted']);
 
         $this->deleteUser($userId);
         $this->runCommand('keycloak:events:catch-up', ['--since' => $since]);
@@ -213,14 +220,15 @@ final class KeycloakEventsFlowCommand extends Command
      */
     private function viaSchedule(string $username, int $timeout): void
     {
+        $newFirstName = $this->person->newFirstName;
         $userId = $this->createUser($username);
-        $this->updateUser($username, $userId, firstName: 'Changed');
-        $email = $username . '@changed.example.test';
+        $this->updateUser($username, $userId, firstName: $this->person->newFirstName);
+        $email = $this->person->email('example.org');
         $this->updateUser($username, $userId, email: $email);
         $this->assignRole($userId);
         $this->resetPassword($userId);
         $this->waitFor('the changes, by the scheduled catch-up', $userId, $timeout, static fn(?array $c): bool => $c !== null
-            && $c['first_name'] === 'Changed' && $c['email'] === $email && !$c['deleted']);
+            && $c['first_name'] === $newFirstName && $c['email'] === $email && !$c['deleted']);
         // A run may still be on its way through the page: delete only once the last change is in, so that each event
         // finds the user it is about (the copy reads the user from Keycloak).
         $this->waitForEvent('user.password_changed', $userId, $timeout);
@@ -234,11 +242,12 @@ final class KeycloakEventsFlowCommand extends Command
 
     private function viaReconcile(string $username): void
     {
+        $newFirstName = $this->person->newFirstName;
         $userId = $this->createUser($username);
-        $this->updateUser($username, $userId, firstName: 'Changed');
+        $this->updateUser($username, $userId, firstName: $this->person->newFirstName);
         $this->runCommand('keycloak:events:reconcile', ['--since' => gmdate('Y-m-d\TH:i:s\Z', time() - 300)]);
         $this->check('copy after the reconcile', $userId, static fn(?array $c): bool => $c !== null
-            && $c['first_name'] === 'Changed' && $c['source'] === 'reconcile' && !$c['deleted']);
+            && $c['first_name'] === $newFirstName && $c['source'] === 'reconcile' && !$c['deleted']);
 
         $this->deleteUser($userId);
         $this->runCommand('keycloak:events:reconcile', []);
@@ -250,11 +259,11 @@ final class KeycloakEventsFlowCommand extends Command
     {
         $this->keycloak->createUser(new CreateUserDto(new CreateUserProfileDto(
             username: $username,
-            email: $username . '@example.test',
+            email: $this->person->email(),
             emailVerified: true,
             enabled: true,
-            firstName: 'Events',
-            lastName: 'Flow',
+            firstName: $this->person->firstName,
+            lastName: $this->person->lastName,
             realm: $this->realm,
         )));
         $found = $this->keycloak->getUsers(new SearchUsersDto(realm: $this->realm, username: $username, exact: true));

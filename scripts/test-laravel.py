@@ -17,12 +17,14 @@ import json
 import unittest
 import uuid
 
-from eventstand import GATEWAY, admin_token, call, compose, env, wait_until
+from eventstand import GATEWAY, admin_token, call, compose, env, person, wait_until
 
 LARAVEL = "http://localhost:8009"
 SYMFONY = "http://localhost:8000"
 ROUTE = "/api/protected/me"
 PREFIX = "laravel-stand-"
+# The users this check makes: realistic people, all at this domain, which the cleanup looks for.
+DOMAIN = "laravel.example.com"
 FOREIGN_REALM = "laravel-stand-foreign"
 ATTRIBUTE = "external-user-id"
 EXPORT_MODEL = "--model=App\\Models\\User"
@@ -71,9 +73,9 @@ class LaravelStandTest(unittest.TestCase):
 
     @classmethod
     def cleanup(cls):
-        _, users = cls.admin_call("GET", f"/users?search={PREFIX}&max=500")
+        _, users = cls.admin_call("GET", f"/users?search={DOMAIN}&max=500")
         for user in users or []:
-            if user["username"].startswith(PREFIX) or (user.get("email") or "").startswith(PREFIX):
+            if (user.get("email") or "").endswith("@" + DOMAIN):
                 cls.admin_call("DELETE", f"/users/{user['id']}")
         _, clients = cls.admin_call("GET", f"/clients?clientId={PREFIX}audience")
         for client in clients or []:
@@ -98,7 +100,7 @@ class LaravelStandTest(unittest.TestCase):
         return body
 
     def local_user(self, algo):
-        email = f"{PREFIX}{algo}-{uuid.uuid4().hex[:8]}@example.test"
+        email = f"{person()[2]}@{DOMAIN}"
         password = f"Old-{algo}-{uuid.uuid4().hex[:6]}"
         local_id = artisan("stand:user", email, password, f"--algo={algo}")
         return email, password, local_id
@@ -150,7 +152,7 @@ class LaravelStandTest(unittest.TestCase):
 
     def refused_tokens(self):
         """Each token the apps must refuse, with the status and reason both give."""
-        email, password = f"{PREFIX}noid-{uuid.uuid4().hex[:8]}@example.test", "No-identifier-1"
+        email, password = f"{person()[2]}@{DOMAIN}", "No-identifier-1"
         self.keycloak_user(email, password)
         tokens = self.login(email, password, scope="openid profile email")
         access = tokens["access_token"]

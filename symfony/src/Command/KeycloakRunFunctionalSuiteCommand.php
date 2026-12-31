@@ -9,6 +9,7 @@ use App\Keycloak\FunctionalFlowInput;
 use App\Keycloak\KeycloakFunctionalFlowService;
 use App\Keycloak\KeycloakPasswordDtoFactory;
 use App\Keycloak\LocalUser;
+use App\Stand\Person;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -39,11 +40,11 @@ final class KeycloakRunFunctionalSuiteCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addArgument('base-username', InputArgument::OPTIONAL, 'Base username prefix', 'functional-user')
+            ->addArgument('base-username', InputArgument::OPTIONAL, 'Base username prefix (default: a realistic person per scenario)', '')
             ->addArgument('password', InputArgument::OPTIONAL, 'Password used for all tests', 'StrongPass123')
             ->addOption('email-domain', null, InputOption::VALUE_OPTIONAL, 'Email domain', 'example.com')
-            ->addOption('first-name', null, InputOption::VALUE_OPTIONAL, 'First name', 'Functional')
-            ->addOption('last-name', null, InputOption::VALUE_OPTIONAL, 'Last name', 'Tester')
+            ->addOption('first-name', null, InputOption::VALUE_OPTIONAL, 'First name (default: the person\'s)', '')
+            ->addOption('last-name', null, InputOption::VALUE_OPTIONAL, 'Last name (default: the person\'s)', '')
             ->addOption('email-verified', null, InputOption::VALUE_NONE, 'Mark email as verified');
     }
 
@@ -77,14 +78,15 @@ final class KeycloakRunFunctionalSuiteCommand extends Command
         foreach ($scenarios as $scenario) {
             $label = $scenario['label'];
             $algorithm = $scenario['algorithm'];
-            $username = sprintf('%s-%s-%s', $baseUsername, $label, $stamp);
+            $person = Person::random();
+            $username = $baseUsername === '' ? $person->username : sprintf('%s-%s-%s', $baseUsername, $label, $stamp);
             $email = sprintf('%s@%s', $username, $emailDomain);
 
             $localUser = new LocalUser(
                 username: $username,
                 email: $email,
-                firstName: $firstName,
-                lastName: $lastName,
+                firstName: $firstName !== '' ? $firstName : $person->firstName,
+                lastName: $lastName !== '' ? $lastName : $person->lastName,
                 enabled: true,
                 emailVerified: $emailVerified,
             );
