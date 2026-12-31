@@ -11,7 +11,7 @@ const state = {
   containers: new Map(),
   sources: {},
   outbox: {},
-  delivery: null,
+  delivery: [],
   copyCounts: {},
   runs: new Map(),
   output: new Map(),
@@ -100,24 +100,46 @@ function paintNodes() {
   }
 }
 
-// The app that the realm's push delivery reaches, from the target's host name ("http://symfony:8000/…").
-function deliveryApp(d) {
+// The app a destination reaches, from its target's host name ("http://symfony:8000/…").
+function destinationApp(d) {
   if (!d || d.transport !== "http" || !d.target) return null;
   try { return state.apps.find((a) => new URL(d.target).hostname === a) || null; } catch { return null; }
 }
 
+// The apps that push delivery reaches: an enabled http destination names them.
+function reachedApps() {
+  return new Set(state.delivery.filter((d) => d.enabled).map(destinationApp).filter(Boolean));
+}
+
 function paintDelivery() {
-  const d = state.delivery;
   const sub = document.getElementById("sub-delivery");
-  if (sub && d) {
-    const app = deliveryApp(d);
-    const where = app ? (APP_LABELS[app] || app) : (d.target || "").split("/").pop();
-    sub.textContent = d.enabled ? `${d.transport} → ${where}` : "push off";
-  }
+  const on = state.delivery.filter((d) => d.enabled);
+  if (sub) sub.textContent = on.length ? `${on.length} destination${on.length > 1 ? "s" : ""}` : "push off";
+  const reached = reachedApps();
   for (const a of state.apps) {
     const edge = document.getElementById(`edge-delivery-app:${a}`);
-    if (edge) edge.classList.toggle("target", Boolean(d && d.enabled && deliveryApp(d) === a));
+    if (edge) edge.classList.toggle("target", reached.has(a));
   }
+  const body = document.querySelector("#destinations tbody");
+  body.replaceChildren(...state.delivery.map((d) => {
+    const tr = document.createElement("tr");
+    const app = destinationApp(d);
+    const cells = [
+      [d.name, app ? `→ ${APP_LABELS[app] || app}` : ""],
+      [d.enabled ? d.transport || "—" : "off", ""],
+      [d.target || "—", ""],
+      [String(d.waiting ?? 0), ""],
+      [String(d.dead ?? 0), ""],
+    ];
+    cells.forEach(([text, note], i) => {
+      const td = document.createElement("td");
+      td.append(span(text, i === 4 && d.dead ? "cell-bad" : i === 1 && !d.enabled ? "cell-wait" : ""));
+      if (note) td.append(small(note));
+      if (i === 2) td.classList.add("mono");
+      tr.append(td);
+    });
+    return tr;
+  }));
 }
 
 function pulse(id) {
@@ -177,22 +199,37 @@ function appCell(event, app) {
   }
   td.append(span("received", "cell-ok"));
   if (s.receivedAfterMs !== null) td.append(" ", span(seconds(s.receivedAfterMs), "muted"));
+  if (s.own) td.append(small("its own change"));
   if (s.received > 1) td.append(small(`×${s.received}: ${s.received - 1} repeat(s) dropped`));
   if (s.copySource) td.append(small(`copy by ${s.copySource} ${seconds(s.copyAfterMs)}`));
   return td;
 }
 
+// Each destination whose row is still in the outbox; a destination that delivered is not listed.
 function outboxCell(event) {
   const td = document.createElement("td");
   if (event.login) return td;
-  if (event.outbox) {
-    const bad = event.outbox.status === "DEAD";
-    td.append(span(event.outbox.status.toLowerCase(), bad ? "cell-bad" : "cell-repeat"));
-    td.append(small(`attempts ${event.outbox.attempts}`));
-    if (event.outbox.lastError) td.append(small(event.outbox.lastError));
-  } else {
+  const rows = Object.entries(event.outbox || {});
+  if (!rows.length) {
     td.append(span("—", "cell-wait"));
+    return td;
   }
+  for (const [name, o] of rows) {
+    const line = document.createElement("div");
+    line.append(span(`${name}: `, "muted"), span(o.status.toLowerCase(), o.status === "DEAD" ? "cell-bad" : "cell-repeat"));
+    line.append(small(`attempts ${o.attempts}${o.lastError ? ` · ${o.lastError}` : ""}`));
+    td.append(line);
+  }
+  return td;
+}
+
+// Who made the change: the app whose client it was, another client as itself, or the user (a login, a password).
+function authorCell(event) {
+  const td = document.createElement("td");
+  if (event.authorApp) td.append(span(APP_LABELS[event.authorApp] || event.authorApp, "author"));
+  else if (event.author) td.append(span(event.author === "admin-cli" ? "an admin" : event.author, "muted"));
+  else td.append(span(event.origin === "user" ? "the user" : "—", "muted"));
+  if (event.author && event.authorApp) td.append(small(event.author));
   return td;
 }
 
@@ -210,7 +247,7 @@ function row(event, fresh) {
   const user = document.createElement("td");
   user.append(span(event.username || "", ""), small((event.userId || "").slice(0, 8)));
   user.classList.add("mono");
-  tr.append(when, change, user, outboxCell(event), ...state.apps.map((a) => appCell(event, a)));
+  tr.append(when, change, authorCell(event), user, outboxCell(event), ...state.apps.map((a) => appCell(event, a)));
   return tr;
 }
 
@@ -228,13 +265,14 @@ function render() {
     .slice(0, MAX_ROWS);
   const body = document.querySelector("#timeline tbody");
   body.replaceChildren(...events.map((e) => row(e, !state.rendered.has(e.id))));
+  paintPoolUsers();
   for (const e of events) state.rendered.add(e.id);
   document.getElementById("empty").hidden = events.length > 0;
 }
 
 function drawHead() {
   const head = document.getElementById("timeline-head");
-  head.replaceChildren(...["Time", "Change", "User", "Outbox", ...state.apps.map((a) => APP_LABELS[a] || a)]
+  head.replaceChildren(...["Time", "Change", "By", "User", "Outbox", ...state.apps.map((a) => APP_LABELS[a] || a)]
     .map((t) => { const th = document.createElement("th"); th.textContent = t; return th; }));
 }
 
@@ -252,7 +290,7 @@ function running(app) {
 
 function drawCommands() {
   const body = document.querySelector("#commands tbody");
-  const target = deliveryApp(state.delivery);
+  const reached = reachedApps();
   body.replaceChildren(...state.apps.map((app) => {
     const tr = document.createElement("tr");
     const name = document.createElement("td");
@@ -263,8 +301,8 @@ function drawCommands() {
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = label;
-      b.disabled = !up || running(app) || (id === "flow-webhook" && target !== app);
-      if (id === "flow-webhook" && target !== app) b.title = "push delivery does not reach this app";
+      b.disabled = !up || running(app) || (id === "flow-webhook" && !reached.has(app));
+      if (id === "flow-webhook" && !reached.has(app)) b.title = "push delivery does not reach this app";
       b.addEventListener("click", () => startCommand(app, id));
       buttons.append(b);
     }
@@ -273,8 +311,9 @@ function drawCommands() {
   }));
 }
 
-async function startCommand(app, command) {
-  const response = await fetch(`/commands/${encodeURIComponent(app)}/${encodeURIComponent(command)}`, {
+async function startCommand(app, command, name) {
+  const path = `/commands/${encodeURIComponent(app)}/${encodeURIComponent(command)}`;
+  const response = await fetch(name ? `${path}/${encodeURIComponent(name)}` : path, {
     method: "POST",
     headers: { "X-Console-Token": TOKEN },
   });
@@ -313,6 +352,51 @@ function onRun(run) {
   paintRun();
 }
 
+// Playground ---------------------------------------------------------------------------------------------------
+
+function newPoolName() {
+  const bytes = crypto.getRandomValues(new Uint8Array(3));
+  return `pool-${[...bytes].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function drawPlayground() {
+  const select = document.getElementById("pool-app");
+  const chosen = select.value;
+  select.replaceChildren(...state.apps.map((app) => {
+    const option = document.createElement("option");
+    option.value = app;
+    option.textContent = APP_LABELS[app] || app;
+    return option;
+  }));
+  if (state.apps.includes(chosen)) select.value = chosen;
+  const name = document.getElementById("pool-name");
+  if (!name.value) name.value = newPoolName();
+}
+
+// The playground users the events show, the newest first, for update and delete.
+function paintPoolUsers() {
+  const names = [];
+  for (const e of [...state.events.values()].sort((a, b) => b.atMs - a.atMs)) {
+    if (e.username && e.username.startsWith("pool-") && !names.includes(e.username)) names.push(e.username);
+  }
+  const list = document.getElementById("pool-users");
+  list.replaceChildren(...names.slice(0, 20).map((n) => { const o = document.createElement("option"); o.value = n; return o; }));
+}
+
+document.getElementById("playground").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const app = document.getElementById("pool-app").value;
+  const action = document.getElementById("pool-action").value;
+  const name = document.getElementById("pool-name").value.trim();
+  startCommand(app, action, name);
+  // The user exists now: the next step is usually to change it, from another app.
+  if (action === "pool-create") document.getElementById("pool-action").value = "pool-update";
+});
+document.getElementById("pool-new").addEventListener("click", () => {
+  document.getElementById("pool-name").value = newPoolName();
+  document.getElementById("pool-action").value = "pool-create";
+});
+
 // Messages -----------------------------------------------------------------------------------------------------
 
 function onEvent(event) {
@@ -347,6 +431,7 @@ const handlers = {
     state.apps = m.apps;
     drawHead();
     drawCommands();
+    drawPlayground();
     drawDiagram();
     queueRender();
   },
@@ -365,7 +450,7 @@ const handlers = {
     pill.textContent = `cannot read: ${down.join(", ")}`;
     pill.title = "The console cannot read these databases now. After migrating an app, run make console again.";
   },
-  delivery(m) { state.delivery = m.delivery; paintDelivery(); drawCommands(); },
+  delivery(m) { state.delivery = m.delivery || []; paintDelivery(); drawCommands(); },
   run(m) { onRun(m.run); },
   output(m) {
     state.output.set(m.runId, (state.output.get(m.runId) || "") + m.text);

@@ -30,10 +30,41 @@
       </p>
     </section>
 
+    <section aria-labelledby="destinations-title">
+      <h2 id="destinations-title">Destinations</h2>
+      <p class="muted small-text">Where Keycloak sends each change (keycloak-event-delivery). Each destination has its
+        own outbox rows: one that is down does not hold the others back.</p>
+      <table id="destinations">
+        <thead><tr><th>Destination</th><th>Transport</th><th>Target</th><th>Waiting</th><th>Dead</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="playground-title">
+      <h2 id="playground-title">Playground</h2>
+      <p class="muted small-text">One pool of users, many apps. Pick an app: it changes the user in Keycloak with its
+        own client, and every app is told. The change shows below with the app that made it.</p>
+      <form id="playground" class="playground">
+        <label>App <select id="pool-app"></select></label>
+        <label>Action
+          <select id="pool-action">
+            <option value="pool-create">create</option>
+            <option value="pool-update">update</option>
+            <option value="pool-delete">delete</option>
+          </select>
+        </label>
+        <label>User <input id="pool-name" list="pool-users" autocomplete="off" spellcheck="false"
+          pattern="pool-[a-z0-9\-]{1,32}" title="pool- and 1 to 32 of a-z, 0-9 and -" required></label>
+        <datalist id="pool-users"></datalist>
+        <button type="submit">Run</button>
+        <button type="button" id="pool-new" title="A new name">new name</button>
+      </form>
+    </section>
+
     <section aria-labelledby="commands-title">
       <h2 id="commands-title">Commands</h2>
       <p class="muted small-text">The stand's own commands, run in each app's container. The event flow changes a user
-        in Keycloak and waits for its copy, so it runs in the app that push delivery reaches.</p>
+        in Keycloak and waits for its copy, so it runs in an app that push delivery reaches.</p>
       <table id="commands"><tbody></tbody></table>
       <div id="run-head" class="run-head" hidden></div>
       <pre id="run-output" hidden></pre>
@@ -51,10 +82,10 @@
         <label><input id="logins" type="checkbox"> show logins</label>
       </div>
       <table id="timeline">
-        <thead><tr id="timeline-head"><th>Time</th><th>Change</th><th>User</th><th>Outbox</th></tr></thead>
+        <thead><tr id="timeline-head"><th>Time</th><th>Change</th><th>By</th><th>User</th><th>Outbox</th></tr></thead>
         <tbody></tbody>
       </table>
-      <p id="empty" class="muted">No change in the last 15 minutes yet. Change a user in Keycloak, or run an event flow.</p>
+      <p id="empty" class="muted">No change in the last 15 minutes yet. Change a user in the playground, in Keycloak, or run an event flow.</p>
     </section>
   </main>
 

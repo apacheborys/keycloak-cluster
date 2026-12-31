@@ -384,11 +384,31 @@ every other app is told; another app changes it, and a third deletes it, each wi
 - [x] The extension delivers a realm's events to several destinations, each on its own; 0.2 settings carry over;
       release 0.3.0 (TASK-088). Done 2026-12-31: PR #11 merged and v0.3.0 released, as the owner approved.
 - [x] The stand: every app is a destination, writes with a client of its own, and has the pool commands (TASK-089).
-- [ ] The console: the author of each change, delivery per destination, the playground (TASK-090).
+- [x] The console: the author of each change, delivery per destination, the playground (TASK-090).
 
 Order: before EPIC-006 (owner, 2026-12-31), which moves to M11.
 
 ## Review log
+
+### 2026-12-31 — TASK-089 and TASK-090: one pool, four apps, on the stand and in the console
+
+- The owner approved: PR #11 merged and keycloak-event-delivery v0.3.0 released. The stand pins 0.3.0.
+- TASK-089:
+  - each app has a client of its own, and its writes carry it;
+  - `make pool` makes every app a destination: three page destinations beside the tab, which serves the Symfony
+    app;
+  - `keycloak:pool` in each app; `make pool-check`.
+- TASK-090:
+  - the console shows the author of each change and its own receipt, and each destination's delivery and rows;
+  - a playground runs `keycloak:pool` in an app, with the name checked on the server.
+- Checks: listed in TASK-089 and TASK-090, all green.
+- Five-role review:
+  - Grower: after a create, the playground offers update, so a second click no longer tries the same create.
+  - Maintainer: `console-check` now also checks that the console's role is refused client secrets. The console's
+    grants need event-delivery 0.3, which the stand pins.
+- Deferred to the post-M10 audit:
+  - each destination with its own webhook secret (all share the stand's one now);
+  - unit tests of `keycloak:pool` in the apps (the stand checks cover them).
 
 ### 2026-12-31 — TASK-088 built: several destinations per realm (event-delivery PR #11)
 

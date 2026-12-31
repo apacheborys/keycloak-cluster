@@ -11,6 +11,26 @@ class ArgvTest(unittest.TestCase):
         self.assertEqual(["php", "artisan", "keycloak:events:catch-up"], argv("laravel", "catch-up"))
         self.assertEqual(["./yii", "keycloak:events:flow", "--via=webhook"], argv("yii3", "flow-webhook"))
 
+    def test_the_playground_commands_take_a_pool_name_as_their_last_argument(self):
+        self.assertEqual(
+            ["php", "artisan", "keycloak:pool", "create", "pool-anna"], argv("laravel", "pool-create", "pool-anna")
+        )
+        self.assertEqual(["./yii", "keycloak:pool", "delete", "pool-a-1"], argv("yii3", "pool-delete", "pool-a-1"))
+
+    def test_a_name_must_be_a_pool_name_and_only_where_one_is_taken(self):
+        for command, name in (
+            ("pool-create", None),
+            ("pool-create", "anna"),
+            ("pool-update", "pool-Anna"),
+            ("pool-delete", "pool-a;rm -rf /"),
+            ("pool-delete", "pool-" + "a" * 33),
+            ("pool-create", "pool-a\n"),
+            ("status", "pool-anna"),
+        ):
+            with self.assertRaises(Refused) as caught:
+                argv("symfony", command, name)
+            self.assertEqual(400, caught.exception.status, (command, name))
+
     def test_anything_else_is_refused(self):
         for app, command in (("symfony", "rm"), ("other", "status"), ("symfony", "status; rm -rf /")):
             with self.assertRaises(Refused) as caught:
@@ -33,7 +53,7 @@ class RunnerTest(unittest.TestCase):
         return 3
 
     def runner(self, target="symfony"):
-        return Runner(self.exec_in, self.messages.extend, lambda: target, ["symfony", "laravel"])
+        return Runner(self.exec_in, self.messages.extend, lambda: frozenset({target}), ["symfony", "laravel"])
 
     def test_runs_and_publishes_output_and_the_exit_code(self):
         run = self.runner().start("symfony", "status")
@@ -67,6 +87,13 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(409, caught.exception.status)
         runner.start("laravel", "copies")  # another app is free
         self.release.set()
+
+    def test_a_playground_run_names_its_user(self):
+        run = self.runner().start("laravel", "pool-create", "pool-anna")
+        self.release.set()
+        self.done.wait(5)
+        self.assertEqual("pool-create pool-anna", run.command)
+        self.assertEqual(("laravel", ["php", "artisan", "keycloak:pool", "create", "pool-anna"]), self.calls[0])
 
     def test_the_flow_runs_only_where_push_delivery_goes(self):
         with self.assertRaises(Refused) as caught:

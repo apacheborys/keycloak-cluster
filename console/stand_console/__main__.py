@@ -37,6 +37,12 @@ def apps() -> list[tuple[str, str]]:
     return [(name.strip(), db.strip()) for name, db in pairs]
 
 
+def clients() -> dict[str, str]:
+    """CONSOLE_CLIENTS: "client-id=app,…", each app's Keycloak client (TDD-009 §4.3)."""
+    pairs = [item.split("=", 1) for item in os.environ.get("CONSOLE_CLIENTS", "").split(",") if "=" in item]
+    return {client.strip(): app.strip() for client, app in pairs}
+
+
 def main() -> None:
     logging.basicConfig(level=os.environ.get("CONSOLE_LOG_LEVEL", "INFO"), format="%(levelname)s %(name)s: %(message)s")
     realm = os.environ.get("CONSOLE_REALM", "demo")
@@ -44,7 +50,7 @@ def main() -> None:
     public_port = int(os.environ.get("CONSOLE_PUBLIC_PORT", str(port)))
     hosts = frozenset(f"{name}:{public_port}" for name in ("localhost", "127.0.0.1"))
 
-    book = Book()
+    book = Book(clients=clients())
     lock = threading.Lock()
     hub = Hub()
     keycloak = KeycloakSource(Database(conninfo(os.environ.get("CONSOLE_KEYCLOAK_DB", "keycloak")), "keycloak"), realm)
@@ -62,10 +68,10 @@ def main() -> None:
             raise Refused(409, f"{service} is not running")
         return docker.exec_in(found[0]["id"], argv, on_output, timeout)
 
-    runner = Runner(exec_in, hub.publish, poller.push_target, [s.name for s in sources])
+    runner = Runner(exec_in, hub.publish, poller.push_targets, [s.name for s in sources])
 
-    def start_command(app: str, command: str) -> dict:
-        return runner.start(app, command).to_json()
+    def start_command(app: str, command: str, name: str | None = None) -> dict:
+        return runner.start(app, command, name).to_json()
 
     def snapshot() -> list[dict]:
         with lock:

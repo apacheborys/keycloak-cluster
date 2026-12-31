@@ -21,11 +21,14 @@ ROW_LIMIT = 1000
 
 REALM_ID = "SELECT id FROM realm WHERE name = %s"
 
+# The author: the client the change was made with (each app has its own, TDD-009 §4.3).
 ADMIN_EVENTS = """
-SELECT id, admin_event_time AS time, operation_type AS operation, resource_type, resource_path
-FROM admin_event_entity
-WHERE realm_id = %s AND admin_event_time > %s
-ORDER BY admin_event_time
+SELECT a.id, a.admin_event_time AS time, a.operation_type AS operation, a.resource_type, a.resource_path,
+       c.client_id AS author
+FROM admin_event_entity a
+LEFT JOIN client c ON c.id = a.auth_client_id
+WHERE a.realm_id = %s AND a.admin_event_time > %s
+ORDER BY a.admin_event_time
 LIMIT %s
 """
 
@@ -37,17 +40,22 @@ ORDER BY event_time
 LIMIT %s
 """
 
+# keycloak-event-delivery 0.3: one row per event and destination.
 OUTBOX_ROWS = """
-SELECT id, status, attempts, last_error
+SELECT event_id, destination_id, status, attempts, last_error
 FROM evd_outbox
 WHERE realm_id = %s AND created_at > %s
 ORDER BY created_at
 LIMIT %s
 """
 
-DELIVERY = "SELECT name, value FROM stand_console.delivery WHERE realm = %s"
+DELIVERY = "SELECT destination_id, destination, name, value FROM stand_console.delivery WHERE realm = %s"
 
-OUTBOX_COUNTS = "SELECT status, count(*) AS n FROM evd_outbox WHERE realm_id = %s GROUP BY status"
+OUTBOX_COUNTS = """
+SELECT destination_id, status, count(*) AS n FROM evd_outbox WHERE realm_id = %s GROUP BY destination_id, status
+"""
+
+TARGETS = {"http": "http.url", "aws-sqs": "aws-sqs.queueUrl", "gcp-pubsub": "gcp-pubsub.topic"}
 
 RECEIVED = """
 SELECT event_id, type, received_count
@@ -125,7 +133,8 @@ class KeycloakSource:
     def user_events(self, since_ms: int) -> list[dict]:
         return self._read(USER_EVENTS, since_ms)
 
-    def outbox(self, since_ms: int) -> tuple[list[dict], dict[str, int]] | None:
+    def outbox(self, since_ms: int) -> tuple[list[dict], dict[str, dict[str, int]]] | None:
+        """The rows of the window, and the counts of each destination by status."""
         realm = self.realm_id()
         if realm is None:
             return None
@@ -133,22 +142,33 @@ class KeycloakSource:
         counts = self.db.query(OUTBOX_COUNTS, (realm,))
         if rows is None or counts is None:
             return None
-        return rows, {row["status"]: row["n"] for row in counts}
+        by_destination: dict[str, dict[str, int]] = {}
+        for row in counts:
+            by_destination.setdefault(row["destination_id"] or "", {})[row["status"]] = row["n"]
+        return rows, by_destination
 
-    def delivery(self) -> dict | None:
-        """The realm's delivery settings: enabled, transport and its target. None if they cannot be read."""
+    def delivery(self) -> list[dict] | None:
+        """The realm's destinations: id, name, enabled, transport and target; `default` first. None if unreadable."""
         rows = self.db.query(DELIVERY, (self.realm,))
         if rows is None:
             return None
-        settings = {row["name"]: row["value"] for row in rows}
-        transport = settings.get("transport")
-        targets = {"http": "http.url", "aws-sqs": "aws-sqs.queueUrl", "gcp-pubsub": "gcp-pubsub.topic"}
-        target = targets.get(transport or "")
-        return {
-            "enabled": settings.get("enabled") == "true",
-            "transport": transport,
-            "target": settings.get(target) if target else None,
-        }
+        settings: dict[str, dict] = {}
+        for row in rows:
+            entry = settings.setdefault(row["destination_id"], {"name": row["destination"]})
+            entry[row["name"]] = row["value"]
+        destinations = []
+        for destination_id, s in settings.items():
+            target = TARGETS.get(s.get("transport") or "")
+            destinations.append(
+                {
+                    "id": destination_id,
+                    "name": s["name"],
+                    "enabled": s.get("enabled") == "true",
+                    "transport": s.get("transport"),
+                    "target": s.get(target) if target else None,
+                }
+            )
+        return sorted(destinations, key=lambda d: (d["name"] != "default", d["name"]))
 
     def _read(self, sql: str, since_ms: int) -> list[dict]:
         realm = self.realm_id()

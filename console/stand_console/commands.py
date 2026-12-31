@@ -1,8 +1,10 @@
-"""The commands the page can start (TDD-008 §4.4): a fixed list, nothing from the request but its two names."""
+"""The commands the page can start (TDD-008 §4.4): a fixed list. Nothing comes from the request but the app, the
+command and, for the playground's commands (TDD-009 §4.5), a user name checked against NAME."""
 
 from __future__ import annotations
 
 import itertools
+import re
 import threading
 import time
 from collections.abc import Callable
@@ -22,9 +24,15 @@ COMMANDS = {
     "reconcile": ["keycloak:events:reconcile"],
     "status": ["keycloak:events:status"],
     "copies": ["keycloak:events:copies"],
+    # The playground: the app changes a pool-* user with its own client (TASK-089); the name is the last argument.
+    "pool-create": ["keycloak:pool", "create"],
+    "pool-update": ["keycloak:pool", "update"],
+    "pool-delete": ["keycloak:pool", "delete"],
 }
+WITH_NAME = frozenset({"pool-create", "pool-update", "pool-delete"})
+NAME = re.compile(r"^pool-[a-z0-9-]{1,32}$")
 
-# The flow waits for its changes to reach this app's copy, so it runs only in the app that push delivery reaches.
+# The flow waits for its changes to reach this app's copy, so it runs only in an app that push delivery reaches.
 NEEDS_PUSH_TARGET = frozenset({"flow-webhook"})
 
 OUTPUT_CAP = 1024 * 1024
@@ -40,12 +48,18 @@ class Refused(Exception):
         self.reason = reason
 
 
-def argv(app: str, command: str) -> list[str]:
+def argv(app: str, command: str, name: str | None = None) -> list[str]:
     if app not in CONSOLES:
         raise Refused(404, f"unknown app {app!r}")
     if command not in COMMANDS:
         raise Refused(404, f"unknown command {command!r}")
-    return [*CONSOLES[app], *COMMANDS[command]]
+    if command not in WITH_NAME:
+        if name is not None:
+            raise Refused(400, f"{command} takes no name")
+        return [*CONSOLES[app], *COMMANDS[command]]
+    if name is None or NAME.fullmatch(name) is None:
+        raise Refused(400, "the name must be pool- and 1 to 32 of a-z, 0-9 and -")
+    return [*CONSOLES[app], *COMMANDS[command], name]
 
 
 @dataclass
@@ -84,28 +98,30 @@ class Runner:
         self,
         exec_in: Exec,
         publish: Callable[[list[dict]], None],
-        push_target: Callable[[], str | None],
+        push_targets: Callable[[], frozenset[str]],
         apps: list[str],
     ) -> None:
         self._exec = exec_in
         self._publish = publish
-        self._push_target = push_target
+        self._push_targets = push_targets
         self._apps = frozenset(apps)
         self._busy: dict[str, Run] = {}
         self._last: dict[str, Run] = {}
         self._lock = threading.Lock()
         self._ids = itertools.count(1)
 
-    def start(self, app: str, command: str) -> Run:
-        cmd = argv(app, command)
+    def start(self, app: str, command: str, name: str | None = None) -> Run:
+        cmd = argv(app, command, name)
         if app not in self._apps:
             raise Refused(404, f"unknown app {app!r}")
-        if command in NEEDS_PUSH_TARGET and self._push_target() != app:
-            raise Refused(409, f"{command} runs only in the app that push delivery reaches ({self._push_target()})")
+        if command in NEEDS_PUSH_TARGET and app not in self._push_targets():
+            reached = ", ".join(sorted(self._push_targets())) or "none"
+            raise Refused(409, f"{command} runs only in an app that push delivery reaches ({reached})")
         with self._lock:
             if app in self._busy:
                 raise Refused(409, f"{app} is already running {self._busy[app].command}")
-            run = Run(next(self._ids), app, command, int(time.time() * 1000))
+            label = command if name is None else f"{command} {name}"
+            run = Run(next(self._ids), app, label, int(time.time() * 1000))
             self._busy[app] = run
         self._publish([{"kind": "run", "run": run.to_json()}])
         threading.Thread(target=self._work, args=(run, cmd), name=f"run-{run.id}", daemon=True).start()

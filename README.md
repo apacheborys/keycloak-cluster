@@ -25,7 +25,8 @@ make demo   # build, start, bootstrap Keycloak, migrate, run all flows; idempote
   `keycloak:events:copies` shows what the events did.
 - `make console` opens the stand console at http://localhost:8095 (TDD-008): each change made in Keycloak on its way
   to every app's local copy, live, and the apps' `keycloak:events:*` commands with their output. `make console-check`
-  checks it against the running stand.
+  checks it against the running stand. With `make pool` it also shows the author of each change, each destination's
+  delivery, and a playground: pick an app, create, update or delete a `pool-` user, and watch every app get the change.
 - `make pool` shows one pool of users shared by four apps (TDD-009). Each app writes to Keycloak with a client of
   its own, and gets every change through its own event destination. Create a user from one app, change it from
   another and delete it from a third:

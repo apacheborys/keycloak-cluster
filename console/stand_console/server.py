@@ -78,7 +78,7 @@ class Console:
         snapshot: Callable[[], list[dict]],
         search: Callable[[str], dict],
         hosts: frozenset[str],
-        start_command: Callable[[str, str], dict] | None = None,
+        start_command: Callable[[str, str, str | None], dict] | None = None,
         token: str = "",
     ) -> None:
         self.hub = hub
@@ -121,8 +121,8 @@ def make_handler(console: Console) -> type[BaseHTTPRequestHandler]:
         def do_POST(self) -> None:
             if not self._host_allowed():
                 return
-            parts = urllib.parse.urlsplit(self.path).path.strip("/").split("/")
-            if len(parts) != 3 or parts[0] != "commands" or console.start_command is None:
+            parts = [urllib.parse.unquote(p) for p in urllib.parse.urlsplit(self.path).path.strip("/").split("/")]
+            if len(parts) not in (3, 4) or parts[0] != "commands" or console.start_command is None:
                 self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
                 return
             # Against requests from another site in the same browser: the Origin and the page's token.
@@ -133,7 +133,8 @@ def make_handler(console: Console) -> type[BaseHTTPRequestHandler]:
                 self._json(HTTPStatus.FORBIDDEN, {"error": "missing or wrong token"})
                 return
             try:
-                run = console.start_command(parts[1], parts[2])
+                # /commands/<app>/<command>[/<name>]: the playground's commands take a user name.
+                run = console.start_command(parts[1], parts[2], parts[3] if len(parts) == 4 else None)
             except Refused as e:
                 self._json(HTTPStatus(e.status), {"error": e.reason})
                 return

@@ -24,10 +24,10 @@ class ServerTest(unittest.TestCase):
         self.port = self.server.server_address[1]
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
-    def start(self, app, command):
+    def start(self, app, command, name=None):
         if command == "busy":
             raise Refused(409, "busy")
-        self.started.append((app, command))
+        self.started.append((app, command) if name is None else (app, command, name))
         return {"id": 1, "app": app, "command": command}
 
     def post(self, path, origin="http://localhost:8095", token="the-token"):
@@ -53,6 +53,13 @@ class ServerTest(unittest.TestCase):
         self.assertEqual([("symfony", "status")], self.started)
         self.assertEqual("status", body["run"]["command"])
 
+    def test_a_playground_command_carries_its_name(self):
+        status, _ = self.post("/commands/laravel/pool-create/pool-anna")
+        self.assertEqual(202, status)
+        self.assertEqual([("laravel", "pool-create", "pool-anna")], self.started)
+        status, _ = self.post("/commands/laravel/pool-create/pool-anna/more")
+        self.assertEqual(404, status)
+
     def test_a_command_from_another_site_or_without_the_token_is_refused(self):
         for origin, token in (
             ("http://evil.example", "the-token"),
@@ -69,7 +76,7 @@ class ServerTest(unittest.TestCase):
         self.assertEqual((409, "busy"), (status, body["error"]))
 
     def test_other_post_paths_are_not_found(self):
-        for path in ("/commands/symfony", "/commands/a/b/c", "/other/a/b"):
+        for path in ("/commands/symfony", "/commands/a/b/c/d", "/other/a/b"):
             status, _ = self.post(path)
             self.assertEqual(404, status, path)
 
