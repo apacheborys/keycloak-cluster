@@ -109,6 +109,16 @@
     the payload check, and the 100 000-row bound. It takes a few minutes. `FITNESS_LOGINS`, `FITNESS_UPDATES` and `FITNESS_SLACK_MS` change the sample.
   - `make events-vectors-check` checks that the client's copies of the extension's signature and mapping
     vectors (`../keycloak-php-client/tests/Fixtures/events/`) match `docs/` of the release tag `v$EVENTS_VERSION`.
+  - `make pool` (TDD-009, TASK-089) starts the four apps and makes each a destination of the demo realm: the
+    Symfony app stays on the realm's tab of 0.2 (the destination `default`), and `scripts/bootstrap-destinations.py`
+    adds the destinations `symfony8`, `laravel` and `yii3` (`--off` disables them). Each app writes with its own
+    client (`backend-symfony`, `backend-symfony8`, `backend-laravel`, `backend-yii3`, made by
+    `scripts/bootstrap-app-clients.sh` in `make bootstrap`), so each admin event names its app.
+    `keycloak:pool create|update|delete first.last` in any app changes a user of the pool; `make pool-check` runs a
+    create, an update and a delete from three apps and checks all four copies. `scripts/test-events-flow.py`
+    disables the three destinations while it runs and turns them back on afterwards.
+  - In the admin console, realm `demo` → Configure → *Event destinations* lists the destinations (Keycloak runs with
+    the feature `declarative-ui` for it), and Realm settings → *Event delivery* is the tab of 0.2.
   A plain `make up` recreates Keycloak without that overlay. Delete the jar to run the stand without the
   extension.
 
