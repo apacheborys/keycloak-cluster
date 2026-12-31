@@ -54,10 +54,10 @@ class ServerTest(unittest.TestCase):
         self.assertEqual("status", body["run"]["command"])
 
     def test_a_playground_command_carries_its_name(self):
-        status, _ = self.post("/commands/laravel/pool-create/pool-anna")
+        status, _ = self.post("/commands/laravel/pool-create/anna.kowalska")
         self.assertEqual(202, status)
-        self.assertEqual([("laravel", "pool-create", "pool-anna")], self.started)
-        status, _ = self.post("/commands/laravel/pool-create/pool-anna/more")
+        self.assertEqual([("laravel", "pool-create", "anna.kowalska")], self.started)
+        status, _ = self.post("/commands/laravel/pool-create/anna.kowalska/more")
         self.assertEqual(404, status)
 
     def test_a_command_from_another_site_or_without_the_token_is_refused(self):

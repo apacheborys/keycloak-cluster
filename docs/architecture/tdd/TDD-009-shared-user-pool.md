@@ -159,4 +159,6 @@ Each app gets one command, `keycloak:pool`, through its own bridge (the real pat
   - TASK-089 gives the reasons.
 - §4.4: `keycloak:pool` calls each app's Keycloak HTTP client, not the bridge's `createUser` with a local user. The
   playground keeps no local users, and the apps' copies come from the events.
+- §4.4, §4.5: names are `first.last` (up to 3 digits may follow), not `pool-*`, at the owner's request. The
+  e-mail `first.last@example.com`, which the pool gives, marks the pool's users: update and delete touch no other.
 

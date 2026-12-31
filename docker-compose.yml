@@ -39,6 +39,8 @@ services:
       KC_PROXY_HEADERS: xforwarded
       KC_HOSTNAME_STRICT: "false"
       KC_HTTP_ENABLED: "true"
+      # Shows the event-delivery page "Event destinations" in the admin console (Configure).
+      KC_FEATURES: ${KC_FEATURES:-declarative-ui}
     command: ["start"]
     volumes:
       - ./extensions:/opt/keycloak/providers
@@ -82,6 +84,8 @@ services:
       KC_PROXY_HEADERS: xforwarded
       KC_HOSTNAME_STRICT: "false"
       KC_HTTP_ENABLED: "true"
+      # Shows the event-delivery page "Event destinations" in the admin console (Configure).
+      KC_FEATURES: ${KC_FEATURES:-declarative-ui}
     command: ["start"]
     volumes:
       - ./extensions:/opt/keycloak/providers

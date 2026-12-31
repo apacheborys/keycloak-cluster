@@ -410,6 +410,19 @@ Order: before EPIC-006 (owner, 2026-12-31), which moves to M11.
   - each destination with its own webhook secret (all share the stand's one now);
   - unit tests of `keycloak:pool` in the apps (the stand checks cover them).
 
+### 2026-12-31 — PR #95 follow-up: realistic names, the destinations page in the admin console
+
+- The owner asked where the extensions' settings show in Keycloak, and for realistic test names.
+- The stand's Keycloak runs with `declarative-ui`, so realm → Configure → *Event destinations* shows the page of
+  0.3; Realm settings → *Event delivery* shows the tab of 0.2. README says where to look.
+- The playground's users are `first.last` (e-mail `first.last@example.com`); an update gives another last name.
+  Update and delete touch only a user with the pool's e-mail.
+- Checks: `console-test` (38), `lint`, `pool-check`, `console-check` with the playground, the command's refusals,
+  and the admin console and the stand console in the browser. All green.
+- Five-role review: no finding to fix. Deferred to the post-M10 audit:
+  - `declarative-ui` not yet started on Keycloak 26.0 (the stand's other supported version);
+  - the other checks still make technical names (`events-flow-…`, `upgrade-0-2-…`), which the console shows too.
+
 ### 2026-12-31 — TASK-088 built: several destinations per realm (event-delivery PR #11)
 
 - The extension has a page *Event destinations*, and one outbox row per enabled destination. Delivery, order per

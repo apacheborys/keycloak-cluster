@@ -37,7 +37,7 @@
 - Commands:
   - the playground's commands are `pool-create`, `pool-update` and `pool-delete` in the fixed list, at
     `POST /commands/<app>/<command>/<name>`;
-  - the server builds the argument list itself and checks the name against `^pool-[a-z0-9-]{1,32}$`
+  - the server builds the argument list itself and checks the name against `^[a-z]{2,20}\.[a-z]{2,20}[0-9]{0,3}$`
     (`fullmatch`, so a trailing newline is refused too). The Host, Origin and token checks of TDD-008 §4.4 apply;
   - the event flow now runs in any app that an enabled http destination reaches, not only in the tab's.
 - The page shows each app's receipt time as the console saw it. The console reads the apps once a second, so the

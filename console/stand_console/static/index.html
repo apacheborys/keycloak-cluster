@@ -54,7 +54,7 @@
           </select>
         </label>
         <label>User <input id="pool-name" list="pool-users" autocomplete="off" spellcheck="false"
-          pattern="pool-[a-z0-9\-]{1,32}" title="pool- and 1 to 32 of a-z, 0-9 and -" required></label>
+          pattern="[a-z]{2,20}\.[a-z]{2,20}[0-9]{0,3}" title="first.last (a-z), then up to 3 digits" required></label>
         <datalist id="pool-users"></datalist>
         <button type="submit">Run</button>
         <button type="button" id="pool-new" title="A new name">new name</button>

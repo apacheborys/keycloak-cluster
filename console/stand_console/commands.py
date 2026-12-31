@@ -24,13 +24,13 @@ COMMANDS = {
     "reconcile": ["keycloak:events:reconcile"],
     "status": ["keycloak:events:status"],
     "copies": ["keycloak:events:copies"],
-    # The playground: the app changes a pool-* user with its own client (TASK-089); the name is the last argument.
+    # The playground: the app changes a pool user with its own client (TASK-089); the name is the last argument.
     "pool-create": ["keycloak:pool", "create"],
     "pool-update": ["keycloak:pool", "update"],
     "pool-delete": ["keycloak:pool", "delete"],
 }
 WITH_NAME = frozenset({"pool-create", "pool-update", "pool-delete"})
-NAME = re.compile(r"^pool-[a-z0-9-]{1,32}$")
+NAME = re.compile(r"^[a-z]{2,20}\.[a-z]{2,20}[0-9]{0,3}$")
 
 # The flow waits for its changes to reach this app's copy, so it runs only in an app that push delivery reaches.
 NEEDS_PUSH_TARGET = frozenset({"flow-webhook"})
@@ -58,7 +58,7 @@ def argv(app: str, command: str, name: str | None = None) -> list[str]:
             raise Refused(400, f"{command} takes no name")
         return [*CONSOLES[app], *COMMANDS[command]]
     if name is None or NAME.fullmatch(name) is None:
-        raise Refused(400, "the name must be pool- and 1 to 32 of a-z, 0-9 and -")
+        raise Refused(400, "the name must be first.last (a-z), then up to 3 digits")
     return [*CONSOLES[app], *COMMANDS[command], name]
 
 

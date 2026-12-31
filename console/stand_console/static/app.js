@@ -354,9 +354,21 @@ function onRun(run) {
 
 // Playground ---------------------------------------------------------------------------------------------------
 
+// Same shape as the apps' keycloak:pool check: first.last, then up to 3 digits.
+const POOL_NAME = /^[a-z]{2,20}\.[a-z]{2,20}[0-9]{0,3}$/;
+const FIRST_NAMES = ["anna", "oleh", "maria", "liam", "sofia", "jonas", "emma", "yuki", "lukas", "ingrid", "amira", "mateo"];
+const LAST_NAMES = ["kowalska", "shevchenko", "garcia", "smith", "rossi", "weber", "dubois", "tanaka", "novak", "larsen",
+  "haddad", "silva"];
+
+function pick(list) {
+  return list[crypto.getRandomValues(new Uint32Array(1))[0] % list.length];
+}
+
+// A realistic name not yet seen in the events: anna.rossi, else anna.rossi42.
 function newPoolName() {
-  const bytes = crypto.getRandomValues(new Uint8Array(3));
-  return `pool-${[...bytes].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+  const seen = new Set([...state.events.values()].map((e) => e.username));
+  const name = `${pick(FIRST_NAMES)}.${pick(LAST_NAMES)}`;
+  return seen.has(name) ? `${name}${crypto.getRandomValues(new Uint16Array(1))[0] % 1000}` : name;
 }
 
 function drawPlayground() {
@@ -377,7 +389,7 @@ function drawPlayground() {
 function paintPoolUsers() {
   const names = [];
   for (const e of [...state.events.values()].sort((a, b) => b.atMs - a.atMs)) {
-    if (e.username && e.username.startsWith("pool-") && !names.includes(e.username)) names.push(e.username);
+    if (e.username && POOL_NAME.test(e.username) && !names.includes(e.username)) names.push(e.username);
   }
   const list = document.getElementById("pool-users");
   list.replaceChildren(...names.slice(0, 20).map((n) => { const o = document.createElement("option"); o.value = n; return o; }));

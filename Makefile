@@ -198,7 +198,7 @@ console-check: console ## The stand console against the running stand: an event 
 
 pool: events-up bootstrap migrate up-sf8 up-laravel up-yii3 events-bootstrap ## One pool of users, four apps (TDD-009): each app's client, and every app a destination of the realm's events
 	python3 scripts/bootstrap-destinations.py
-	@echo "Try it: docker compose exec laravel php artisan keycloak:pool create pool-anna (then update or delete it from another app)"
+	@echo "Try it: docker compose exec laravel php artisan keycloak:pool create anna.kowalska (then update or delete it from another app)"
 
 pool-check: ## A change by one app reaches all four: Laravel creates, Yii3 updates, Symfony 8 deletes (scripts/test-pool.py)
 	python3 scripts/test-pool.py

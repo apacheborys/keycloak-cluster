@@ -15,6 +15,8 @@ make demo   # build, start, bootstrap Keycloak, migrate, run all flows; idempote
 ```
 
 - Keycloak admin console: http://localhost:8080 (`admin` / `admin`); users live in the realm `demo`.
+  With the event-delivery extension (`make events-up`): realm `demo` → Configure → *Event destinations* (the
+  destinations of `make pool`), and Realm settings → *Event delivery* (the realm's tab of 0.2, the Symfony app's).
 - Legacy password hash provider: admin console → Server info → Provider info → `password-hashing` shows its
   version and `self-test: OK`.
 - Symfony app: http://localhost:8000; its [JWT endpoints](docs/stand/checks.md#jwt-debug-endpoints-symfony-http).
@@ -26,13 +28,14 @@ make demo   # build, start, bootstrap Keycloak, migrate, run all flows; idempote
 - `make console` opens the stand console at http://localhost:8095 (TDD-008): each change made in Keycloak on its way
   to every app's local copy, live, and the apps' `keycloak:events:*` commands with their output. `make console-check`
   checks it against the running stand. With `make pool` it also shows the author of each change, each destination's
-  delivery, and a playground: pick an app, create, update or delete a `pool-` user, and watch every app get the change.
+  delivery, and a playground: pick an app, create, update or delete a user such as `anna.kowalska`, and watch every app get the change.
 - `make pool` shows one pool of users shared by four apps (TDD-009). Each app writes to Keycloak with a client of
   its own, and gets every change through its own event destination. Create a user from one app, change it from
   another and delete it from a third:
-  `docker compose exec laravel php artisan keycloak:pool create pool-anna`, then
-  `docker compose exec yii3 ./yii keycloak:pool update pool-anna`, then
-  `docker compose exec symfony8 php bin/console keycloak:pool delete pool-anna`. Names start with `pool-`. Each app's
+  `docker compose exec laravel php artisan keycloak:pool create anna.kowalska`, then
+  `docker compose exec yii3 ./yii keycloak:pool update anna.kowalska`, then
+  `docker compose exec symfony8 php bin/console keycloak:pool delete anna.kowalska`. A name is `first.last` (up to 3 digits may follow), and the user's
+  e-mail is `first.last@example.com`; update and delete touch only such users. An update gives another last name. Each app's
   `keycloak:events:copies` shows the change, and the admin console's admin events name the app that made it.
   `make pool-check` runs these three steps and checks all four apps.
 - `make catch-up-schedule` (and `-laravel`, `-yii3`) runs an app's catch-up in the background, as a scheduler would

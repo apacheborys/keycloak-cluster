@@ -43,6 +43,12 @@
 - `keycloak:pool` uses each app's Keycloak HTTP client, the one its bridge is built on, as the apps' events flows
   do. It does not use the bridge's `createUser` with a local user: the playground has no local users to keep, and
   the apps' copies come from the events. The author is still the app's own client.
+- Names (asked by the owner on 2026-12-31): `first.last`, then up to 3 digits (`^[a-z]{2,20}\.[a-z]{2,20}[0-9]{0,3}$`),
+  not `pool-*`. The user gets the e-mail `first.last@example.com` and the names First and Last; an update gives
+  another last name from a fixed list. Update and delete touch a user only if its e-mail is the one the pool
+  gives, so the stand's other users stay safe.
+- The stand's Keycloak runs with the feature `declarative-ui` (`KC_FEATURES`), so the page *Event destinations*
+  shows in the admin console.
 - The schema of 0.3 needed two stand tests to change:
   - `test-events.py` finds a row by `event_id`;
   - `test-events-fitness.py` inserts `event_id` and `destination_id`.

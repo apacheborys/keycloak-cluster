@@ -224,7 +224,7 @@ def main() -> None:
         fail("a command from another origin was not refused")
     if post("/commands/symfony/rm", token)[0] != 404:
         fail("an unknown command was not refused")
-    for name in ("anna", "pool-Anna", "pool-a%3Brm", "pool-" + "a" * 33):
+    for name in ("anna", "Anna.Kowalska", "anna.k%3Brm", "anna." + "k" * 21):
         if post(f"/commands/laravel/pool-create/{name}", token)[0] != 400:
             fail(f"a playground command with the name {name!r} was not refused")
     unreached = [app for app in running if app not in reached]
@@ -278,7 +278,8 @@ def main() -> None:
 
 
 def playground(stream: Stream, token: str) -> None:
-    name = f"pool-console-{os.urandom(3).hex()}"
+    # A realistic name (TASK-089 follow-up), with digits so that runs do not meet.
+    name = f"sofia.rossi{int.from_bytes(os.urandom(2), 'big') % 1000}"
     for app, command, app_type in (
         ("laravel", "pool-create", "user.created"),
         ("yii3", "pool-update", "user.updated"),

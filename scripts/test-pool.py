@@ -70,7 +70,7 @@ def follow(step, user_id, condition):
         for app, database in dbs.items():
             if app in took:
                 continue
-            sql = f"SELECT first_name, deleted FROM keycloak_user_copies WHERE keycloak_id = '{user_id}'"
+            sql = f"SELECT first_name, last_name, deleted FROM keycloak_user_copies WHERE keycloak_id = '{user_id}'"
             row = query(database, sql)
             if row and condition(*row.split("|")):
                 took[app] = round(time.monotonic() - started, 1)
@@ -83,22 +83,22 @@ def follow(step, user_id, condition):
 
 def main():
     e = env()
-    name = "pool-check-" + secrets.token_hex(3)
+    name = f"maria.garcia{secrets.randbelow(1000)}"
     failures = []
 
     print("create, by the Laravel app")
     user_id = pool("laravel", "create", name)
-    follow("create", user_id, lambda first, deleted: first == "Pool" and deleted == "f")
+    follow("create", user_id, lambda first, last, deleted: (first, last, deleted) == ("Maria", "Garcia", "f"))
     failures += [] if author(user_id) == e.get("KEYCLOAK_LARAVEL_CLIENT_ID", "backend-laravel") else ["create author"]
 
     print("update, by the Yii3 app")
     pool("yii3", "update", name)
-    follow("update", user_id, lambda first, deleted: first.startswith("Changed") and deleted == "f")
+    follow("update", user_id, lambda first, last, deleted: last != "Garcia" and deleted == "f")
     failures += [] if author(user_id) == e.get("KEYCLOAK_YII3_CLIENT_ID", "backend-yii3") else ["update author"]
 
     print("delete, by the Symfony 8 app")
     pool("symfony8", "delete", name)
-    follow("delete", user_id, lambda first, deleted: deleted == "t")
+    follow("delete", user_id, lambda first, last, deleted: deleted == "t")
     failures += [] if author(user_id) == e.get("KEYCLOAK_SYMFONY8_CLIENT_ID", "backend-symfony8") else ["delete author"]
 
     if failures:

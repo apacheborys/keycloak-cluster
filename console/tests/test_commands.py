@@ -13,19 +13,24 @@ class ArgvTest(unittest.TestCase):
 
     def test_the_playground_commands_take_a_pool_name_as_their_last_argument(self):
         self.assertEqual(
-            ["php", "artisan", "keycloak:pool", "create", "pool-anna"], argv("laravel", "pool-create", "pool-anna")
+            ["php", "artisan", "keycloak:pool", "create", "anna.kowalska"],
+            argv("laravel", "pool-create", "anna.kowalska"),
         )
-        self.assertEqual(["./yii", "keycloak:pool", "delete", "pool-a-1"], argv("yii3", "pool-delete", "pool-a-1"))
+        self.assertEqual(
+            ["./yii", "keycloak:pool", "delete", "oleh.shevchenko12"], argv("yii3", "pool-delete", "oleh.shevchenko12")
+        )
 
     def test_a_name_must_be_a_pool_name_and_only_where_one_is_taken(self):
         for command, name in (
             ("pool-create", None),
             ("pool-create", "anna"),
-            ("pool-update", "pool-Anna"),
-            ("pool-delete", "pool-a;rm -rf /"),
-            ("pool-delete", "pool-" + "a" * 33),
-            ("pool-create", "pool-a\n"),
-            ("status", "pool-anna"),
+            ("pool-update", "Anna.Kowalska"),
+            ("pool-update", "pool-anna"),
+            ("pool-delete", "anna.k;rm -rf /"),
+            ("pool-delete", "anna." + "k" * 21),
+            ("pool-delete", "anna.kowalska1234"),
+            ("pool-create", "anna.kowalska\n"),
+            ("status", "anna.kowalska"),
         ):
             with self.assertRaises(Refused) as caught:
                 argv("symfony", command, name)
@@ -89,11 +94,11 @@ class RunnerTest(unittest.TestCase):
         self.release.set()
 
     def test_a_playground_run_names_its_user(self):
-        run = self.runner().start("laravel", "pool-create", "pool-anna")
+        run = self.runner().start("laravel", "pool-create", "anna.kowalska")
         self.release.set()
         self.done.wait(5)
-        self.assertEqual("pool-create pool-anna", run.command)
-        self.assertEqual(("laravel", ["php", "artisan", "keycloak:pool", "create", "pool-anna"]), self.calls[0])
+        self.assertEqual("pool-create anna.kowalska", run.command)
+        self.assertEqual(("laravel", ["php", "artisan", "keycloak:pool", "create", "anna.kowalska"]), self.calls[0])
 
     def test_the_flow_runs_only_where_push_delivery_goes(self):
         with self.assertRaises(Refused) as caught:
