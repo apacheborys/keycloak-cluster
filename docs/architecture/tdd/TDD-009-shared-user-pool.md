@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Proposed 2026-12-31 (waits for the owner, with ADR 0018) |
+| Status | Accepted 2026-12-31 by the owner, with the recommendations of §9 |
 | Epic | [EPIC-012](../../backlog/epics/EPIC-012-shared-user-pool-on-the-stand.md) (milestone M10) |
-| Decision | [ADR 0018](../adr/0018-several-event-destinations-per-realm.md) (Proposed: an outbox row per destination) |
+| Decision | [ADR 0018](../adr/0018-several-event-destinations-per-realm.md) (Accepted: an outbox row per destination) |
 | Builds on | [TDD-004](TDD-004-event-delivery-extension.md) (the extension), [TDD-008](TDD-008-stand-console.md) (the console) |
 | Repos | `keycloak-event-delivery` (0.3.0), `keycloak-cluster` |
 | Author / date | Claude, 2026-12-31 |
@@ -43,7 +43,7 @@ TDD-007); bulk migration (EPIC-006).
   this order: `name` (shown first in the list; unique in the realm), `enabled`, `transport`, and the chosen
   transport's settings as in 0.2 (`http.url`, `http.secret`, `aws-sqs.*`, `gcp-pubsub.*`). Validation as in 0.2, plus
   a unique name.
-- **The settings of 0.2** (proposal, owner decides, §9 Q1): the extension reads the realm's old `Event delivery`
+- **The settings of 0.2** (§9 Q1, as the owner chose): the extension reads the realm's old `Event delivery`
   component as one more destination, named `default`, and never writes to it. The tab stays, so the operator can
   still change it, and the page says that it can be moved. Nothing changes in a realm at start-up, on any node.
   The tab is removed in a later version, announced in the CHANGELOG.
@@ -133,7 +133,7 @@ Each app gets one command, `keycloak:pool`, through its own bridge (the real pat
 - `UiPageProvider` depends on the `declarative-ui` feature in the admin console, as the 0.2 tab does; the Admin REST
   API works without it.
 
-## 9. Decisions for the owner
+## 9. Decisions (the owner, 2026-12-31: the recommendations below)
 
 - **Q1. The settings of 0.2.** (a) read the old tab as the destination `default`, write nothing (recommended:
   nothing changes at start-up, and it can be undone); (b) move the tab's settings into a destination once, at

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Done 2026-12-31 — findings below; the design is ADR 0018 and TDD-009 (Proposed) |
+| Status | Done 2026-12-31 — findings below; the design is ADR 0018 and TDD-009 (Accepted 2026-12-31) |
 | Epic | [EPIC-012](../epics/EPIC-012-shared-user-pool-on-the-stand.md), first step of M10 |
 | Repos | none (throwaway provider and Keycloak containers; no code kept) |
 | Size | S |

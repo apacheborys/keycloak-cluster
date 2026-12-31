@@ -43,7 +43,7 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | 6 | Optional outbox for the app's writes to Keycloak (owner, 2026-12-30: a later milestone, deferred) | client, core, bridges, stand | 5 |
 | 7 | Catch-up on a schedule, in the background (M8) — [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md) (Done: closed by the owner 2026-12-30), [TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) | core, bridges, stand | 4, 5 |
 | 8 | The stand console: the stand's processes live, and its commands, in a browser (M9) — [EPIC-011](backlog/epics/EPIC-011-stand-console.md) (Done: closed by the owner 2026-12-31), [ADR 0017](architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](architecture/tdd/TDD-008-stand-console.md) (Accepted) | stand | 4, 7 |
-| 9 | One pool of users, many apps: every change reaches every app, and the stand shows it (M10, opened 2026-12-31) — [EPIC-012](backlog/epics/EPIC-012-shared-user-pool-on-the-stand.md), [ADR 0018](architecture/adr/0018-several-event-destinations-per-realm.md) and [TDD-009](architecture/tdd/TDD-009-shared-user-pool.md) (Proposed) | event-delivery, stand | 4, 8 |
+| 9 | One pool of users, many apps: every change reaches every app, and the stand shows it (M10, opened 2026-12-31) — [EPIC-012](backlog/epics/EPIC-012-shared-user-pool-on-the-stand.md), [ADR 0018](architecture/adr/0018-several-event-destinations-per-realm.md) and [TDD-009](architecture/tdd/TDD-009-shared-user-pool.md) (Accepted) | event-delivery, stand | 4, 8 |
 
 ---
 
@@ -375,7 +375,7 @@ Order: after M8, before EPIC-006 (owner, 2026-12-30), so that the migration work
 
 M10, opened by the owner 2026-12-31: [EPIC-012](backlog/epics/EPIC-012-shared-user-pool-on-the-stand.md),
 [ADR 0018](architecture/adr/0018-several-event-destinations-per-realm.md) and
-[TDD-009](architecture/tdd/TDD-009-shared-user-pool.md) (Proposed), spike
+[TDD-009](architecture/tdd/TDD-009-shared-user-pool.md) (Accepted 2026-12-31, with the recommendations of TDD-009 §9), spike
 [TASK-087](backlog/tasks/TASK-087-shared-pool-spike.md) done.
 
 Asked by the owner on 2026-12-31: the stand must show the pool of users all apps share. One app creates a user and
@@ -421,7 +421,7 @@ Order: before EPIC-006 (owner, 2026-12-31), which moves to M11.
   - **Maintainer.** Four clients with the same minimal roles as `backend` (ADR 0009); secrets per destination,
     masked by Keycloak and kept out of the console's view; the way back to 0.2 needs an empty outbox, and the
     CHANGELOG will say so.
-- Waits for the owner: ADR 0018 and TDD-009, with the questions of TDD-009 §9.
+- The owner accepted ADR 0018 and TDD-009 with the recommendations of TDD-009 §9 (2026-12-31).
 
 ### 2026-12-30 — Five-role audit of the whole codebase after M9
 

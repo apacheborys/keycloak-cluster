@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Status | Opened by the owner 2026-12-31 (milestone M10); spike [TASK-087](../tasks/TASK-087-shared-pool-spike.md) done; [ADR 0018](../../architecture/adr/0018-several-event-destinations-per-realm.md) and [TDD-009](../../architecture/tdd/TDD-009-shared-user-pool.md) Proposed |
+| Status | Opened by the owner 2026-12-31 (milestone M10); spike [TASK-087](../tasks/TASK-087-shared-pool-spike.md) done; [ADR 0018](../../architecture/adr/0018-several-event-destinations-per-realm.md) and [TDD-009](../../architecture/tdd/TDD-009-shared-user-pool.md) accepted 2026-12-31 |
 | Roadmap | Step 9 / milestone M10 |
-| Decision | [ADR 0018](../../architecture/adr/0018-several-event-destinations-per-realm.md) (Proposed) |
-| Design | [TDD-009](../../architecture/tdd/TDD-009-shared-user-pool.md) (Proposed) |
+| Decision | [ADR 0018](../../architecture/adr/0018-several-event-destinations-per-realm.md) (Accepted) |
+| Design | [TDD-009](../../architecture/tdd/TDD-009-shared-user-pool.md) (Accepted) |
 | Repos | keycloak-event-delivery → keycloak-cluster |
 
 ## Goal
@@ -51,6 +51,6 @@ Out:
 | Task | What | Status |
 |---|---|---|
 | [TASK-087](../tasks/TASK-087-shared-pool-spike.md) | Spike: several destinations per realm; who made a change | Done |
-| TASK-088 | Extension: destinations, an outbox row per destination, the settings of 0.2 carried over; release 0.3.0 (TDD-009 §4.1–4.2) | To do (waits for ADR 0018 and TDD-009) |
+| [TASK-088](../tasks/TASK-088-event-destinations.md) | Extension: destinations, an outbox row per destination, the settings of 0.2 carried over; release 0.3.0 (TDD-009 §4.1–4.2) | In progress |
 | TASK-089 | Stand: four destinations, a client per app, the pool commands in each app (TDD-009 §4.3–4.4) | To do |
 | TASK-090 | Console: author, delivery per destination, the playground (TDD-009 §4.5) | To do |

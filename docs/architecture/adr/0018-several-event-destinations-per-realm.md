@@ -2,9 +2,9 @@
 
 ## Status
 
-Proposed 2026-12-31, after the TASK-087 spike. The owner asked on 2026-12-31 for every app on the stand to be told
+Accepted by the owner on 2026-12-31, option A, with the recommendations of TDD-009 §9 (proposed the same day, after the TASK-087 spike). The owner asked on 2026-12-31 for every app on the stand to be told
 of each change; this answers the "several destinations per realm later" left open by ADR 0014. The design is
-[TDD-009](../tdd/TDD-009-shared-user-pool.md) (Proposed).
+[TDD-009](../tdd/TDD-009-shared-user-pool.md) (Accepted).
 
 ## Context
 
@@ -46,15 +46,15 @@ enabled destination, together, after the change commits (ADR 0013). Each row is 
 - Against: not real time for any app but one; a relay is one more service to secure and run; the stand would show a
   set-up that production should not copy.
 
-## Decision (proposed)
+## Decision
 
 **Option A.** A realm has a list of destinations, each a component with a name, a transport and that transport's
 settings, managed on an admin console page "Event destinations" or over the Admin REST API. Recording writes one
 outbox row per enabled destination; the dispatcher delivers, orders, retries, bounds and breaks per destination.
 The envelope, its id (the event id) and the signature do not change, so the apps' de-duplication works as before.
 
-The settings of 0.2 carry over without action from the operator (TDD-009 §4.1 proposes how; the owner decides,
-TDD-009 §9).
+The settings of 0.2 carry over without action from the operator (TDD-009 §4.1: the old tab is read as the destination
+`default`, chosen by the owner in TDD-009 §9 Q1).
 
 ## Consequences
 
