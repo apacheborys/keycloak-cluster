@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Stand\Person;
 use App\Keycloak\FunctionalFlowInput;
 use App\Keycloak\KeycloakFunctionalFlowService;
 use App\Keycloak\LocalUser;
@@ -59,7 +60,8 @@ final class KeycloakPasswordExportFlowCommand extends Command
         $n = 0;
 
         foreach (self::SCENARIOS as $label => [$madeBy, $hasherName]) {
-            $username = sprintf('password-export-%d-%s', ++$n, $stamp);
+            $person = Person::random();
+            $username = $person->username;
             $io->section(sprintf('Scenario: %s (username=%s)', $label, $username));
 
             try {
@@ -69,9 +71,9 @@ final class KeycloakPasswordExportFlowCommand extends Command
                 $hash = $hasher->hash(self::PASSWORD, self::SALT);
                 $user = new LocalUser(
                     username: $username,
-                    email: $username . '@example.com',
-                    firstName: 'Password',
-                    lastName: 'Export',
+                    email: $person->email(),
+                    firstName: $person->firstName,
+                    lastName: $person->lastName,
                     emailVerified: true,
                     password: $hash,
                     salt: self::SALT,

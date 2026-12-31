@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Stand\Person;
 use App\Keycloak\Fixture\SymfonyFixtureUserStore;
 use App\Keycloak\JwtAuthorizationFlowInput;
 use App\Keycloak\KeycloakJwtAuthorizationFlowService;
@@ -77,11 +78,12 @@ final class KeycloakCustomMapperFlowCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $cleanup = !$input->getOption('no-cleanup');
         $runId = Uuid::uuid4()->toString();
+        $person = Person::random();
         $fixtureInserted = false;
 
         $username = trim((string) $input->getArgument('username'));
         if ($username === '') {
-            $username = sprintf('kc-mapper-%s', substr(str_replace('-', '', $runId), 0, 12));
+            $username = $person->username;
         }
 
         $email = trim((string) $input->getArgument('email'));
@@ -92,12 +94,12 @@ final class KeycloakCustomMapperFlowCommand extends Command
         $password = (string) $input->getArgument('password');
         $firstName = trim((string) $input->getOption('first-name'));
         if ($firstName === '') {
-            $firstName = 'Mapper';
+            $firstName = $person->firstName;
         }
 
         $lastName = trim((string) $input->getOption('last-name'));
         if ($lastName === '') {
-            $lastName = 'Flow';
+            $lastName = $person->lastName;
         }
 
         $roles = array_values(

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Stand\Person;
 use App\Keycloak\Fixture\FixtureUserStore;
 use App\Keycloak\FixtureUser;
 use App\Keycloak\KeycloakLocalIdFallbackFlowService;
@@ -59,11 +60,12 @@ final class KeycloakLocalIdFallbackFlowCommand extends Command
         $io = $this->output;
         $cleanup = !$input->getOption('no-cleanup');
         $runId = Uuid::uuid4()->toString();
+        $person = Person::random();
         $fixtureInserted = false;
 
         $username = trim((string) $input->getArgument('username'));
         if ($username === '') {
-            $username = sprintf('kc-fallback-%s', substr(str_replace('-', '', $runId), 0, 12));
+            $username = $person->username;
         }
 
         $email = trim((string) $input->getArgument('email'));
@@ -74,12 +76,12 @@ final class KeycloakLocalIdFallbackFlowCommand extends Command
         $password = (string) $input->getArgument('password');
         $firstName = trim((string) $input->getOption('first-name'));
         if ($firstName === '') {
-            $firstName = 'Fallback';
+            $firstName = $person->firstName;
         }
 
         $lastName = trim((string) $input->getOption('last-name'));
         if ($lastName === '') {
-            $lastName = 'Source';
+            $lastName = $person->lastName;
         }
 
         $updatedFirstName = trim((string) $input->getOption('updated-first-name'));
@@ -93,7 +95,7 @@ final class KeycloakLocalIdFallbackFlowCommand extends Command
         }
 
         $updatedEmail = sprintf(
-            '%s-updated@%s',
+            '%s@mail.%s',
             $username,
             (string) $input->getOption('updated-email-domain'),
         );

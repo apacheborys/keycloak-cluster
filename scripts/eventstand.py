@@ -3,6 +3,7 @@ bootstrap-events.py): the Keycloak Admin API over the gateway, compose, psql and
 
 import http.client
 import json
+import secrets
 import subprocess
 import time
 import urllib.error
@@ -18,6 +19,29 @@ HOOK = "http://events-receiver:8090/hook"
 TAB = "org.keycloak.services.ui.extend.UiTabProvider"
 COMPOSE = ["docker", "compose", "-f", "docker-compose.yml", "-f", "docker-compose.events.yml"]
 DEFAULT_SECRET = "stand-events-secret-not-for-production"
+
+# Realistic people for the checks' users (as App\Stand\Person in the apps), so the consoles show people.
+FIRST_NAMES = ["Anna", "Oleh", "Maria", "Liam", "Sofia", "Jonas", "Emma", "Yuki", "Lukas", "Ingrid", "Amira", "Mateo"]
+LAST_NAMES = [
+    "Kowalska",
+    "Shevchenko",
+    "Garcia",
+    "Smith",
+    "Rossi",
+    "Weber",
+    "Dubois",
+    "Tanaka",
+    "Novak",
+    "Larsen",
+    "Haddad",
+    "Silva",
+]
+
+
+def person():
+    """A realistic person: ("Anna", "Kowalska", "anna.kowalska4821"); four digits keep runs apart."""
+    first, last = secrets.choice(FIRST_NAMES), secrets.choice(LAST_NAMES)
+    return first, last, f"{first}.{last}".lower() + str(1000 + secrets.randbelow(9000))
 
 
 def env():

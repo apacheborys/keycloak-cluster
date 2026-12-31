@@ -60,6 +60,7 @@ def normalise(text):
     text = re.sub(r"\x1b\[[0-9;]*m", "", text)
     text = re.sub(r"^\[\d{4}-\d\d-\d\d [^\]]*\] .*$", "", text, flags=re.MULTILINE)  # log lines
     text = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "<uuid>", text)
+    text = re.sub(r"\b[a-z]+\.[a-z]+\d{4}\b", "<person>", text)  # App\Stand\Person: anna.kowalska4821
     text = re.sub(r"\b[0-9a-f]{8,32}\b", "<hex>", text)
     text = re.sub(r"\d{14}", "<stamp>", text)
     text = re.sub(r"expires_in=\d+", "expires_in=N", text)
