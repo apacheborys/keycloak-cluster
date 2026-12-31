@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed 2026-12-31, for the owner, with [TDD-010](../tdd/TDD-010-bulk-migration-and-cutover.md). It settles the
+Accepted by the owner on 2026-12-31, with the recommendations of TDD-010 §9. Proposed 2026-12-31 with [TDD-010](../tdd/TDD-010-bulk-migration-and-cutover.md). It settles the
 open item "identity key" (roadmap, still open since the project review of 2026-12-25) that EPIC-006 needs first.
 
 ## Context
@@ -52,6 +52,9 @@ person another person's account, which is worse than a reported conflict an oper
 - The local-id attribute must be declared in the realm's user profile (an undeclared attribute is dropped without
   an error, TASK-086). The pre-flight checks it (TDD-010 §4.6).
 - Two apps migrating into one realm do not race on the same user: each app has its own callsign in the attribute.
+- The migration is a writer like any other (the owner's rule of boundaries, ADR 0020): it creates users and keeps
+  their Keycloak ids in its own app. Other apps learn of the new users from Keycloak's events and keep their own
+  records.
 
 ## Compliance
 
@@ -63,6 +66,6 @@ person another person's account, which is worse than a reported conflict an oper
 
 - Author: Claude
 - Created: 2026-12-31
-- Approved by / date:
+- Approved by / date: the owner, 2026-12-31
 - Related: ADR 0016 (callsign), ADR 0020 (coexistence), TDD-010, EPIC-006, TASK-086
 - Last modified: 2026-12-31

@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed 2026-12-31, for the owner, with [TDD-010](../tdd/TDD-010-bulk-migration-and-cutover.md). It answers the
+Accepted by the owner on 2026-12-31, with the rule of boundaries the owner added the same day (Decision, 3). Proposed 2026-12-31 with [TDD-010](../tdd/TDD-010-bulk-migration-and-cutover.md). It answers the
 project review's B1 (2026-12-25), which EPIC-006 requires before any code.
 
 ## Context
@@ -36,16 +36,18 @@ We will take **option A**:
    Keycloak's `reset-password`, with retries on 429, 5xx and lost connections, never in the user's request. The plain
    password is kept only until it is sent, encrypted with the app's key, then deleted; it is never logged. A
    change made while the migration is creating that user is caught by the migration itself (TDD-010 §4.1).
-3. **A change in Keycloak drops the app's hash.** On `user.password_changed` for an exported user, the bridge's
-   listener empties the local hash, so the old password stops working in the app. A change the app forwarded
-   itself comes back as the same event; the listener knows it by the client that made it, the app's own client
-   (TDD-009), and keeps the hash. Today's envelope does not carry that client: keycloak-event-delivery 0.4 adds it
-   (`clientId`, optional, from the event's auth details; an additive change), and the catch-up reads it from the
-   stored event. Without it, the listener would also drop the hash of the app's own change: the user would then
-   log in to the app through Keycloak, which is still correct, only earlier than planned.
+3. **Every app reacts to the change on its own.** Keycloak tells every participant of `user.password_changed`,
+   the app that made the change included. An app that keeps local hashes empties the hash of that user, so the
+   user's next login to the app goes through Keycloak, with the password Keycloak holds. No app needs to know who
+   made the change, and none tells another (the owner's rule of boundaries, below).
 4. **A re-hash on login is not a change.** The bridges' password upgraders keep re-hashing locally and forward
    nothing.
 5. **After the cut-over** the app checks no password; the forwarding stops being used.
+
+The owner's rule of boundaries (2026-12-31): the app that makes a change writes it to Keycloak and keeps what it needs
+for itself, such as the Keycloak id; Keycloak tells every participant; each participant keeps its own records from
+the event, and an app that needs more than the event carries reads it from Keycloak itself. Nothing in the design
+makes one app write for another or know who made a change.
 
 Why it is worth it: the owner's rule (2026-12-31) is that delays of seconds are fine and failures are retried. A
 password change that silently does not reach the other side is a support call per user; a forward that waits a few
@@ -53,7 +55,9 @@ seconds in an outbox is invisible.
 
 ## Consequences
 
-- keycloak-event-delivery 0.4.0: the envelope's `clientId`; the client library reads it.
+- After any password change, wherever it was made, the user logs in to the app through Keycloak. During
+  coexistence that is earlier than the cut-over for that user, and correct: Keycloak owns the password.
+- The envelope needs no author, so keycloak-event-delivery needs no new version for this.
 - Each bridge adds the call, the outbox table (one migration), the worker command, and the listener. The Symfony
   bundle uses Messenger's Doctrine transport, Laravel its queue, Yii3 a table the app migrates (TDD-010 §4.4).
 - The plain password sits in the app's database for seconds. That table needs the same protection as the users
@@ -67,12 +71,12 @@ seconds in an outbox is invisible.
 - The stand's `keycloak:migration:flow` changes a password in the app and logs in to Keycloak with it, and resets
   one in Keycloak and checks that the app refuses the old one (triggered, every stand check).
 - Unit tests: the forward is written in the app's transaction; a failed send is retried and its plain text deleted
-  after the last attempt; a re-hash forwards nothing; the app's own change does not drop its hash.
+  after the last attempt; a re-hash forwards nothing; a password change, whoever made it, drops the local hash.
 
 ## Notes
 
 - Author: Claude
 - Created: 2026-12-31
-- Approved by / date:
+- Approved by / date: the owner, 2026-12-31
 - Related: ADR 0012 and 0013 (outbox), ADR 0019, TDD-010, EPIC-006, project review B1
 - Last modified: 2026-12-31

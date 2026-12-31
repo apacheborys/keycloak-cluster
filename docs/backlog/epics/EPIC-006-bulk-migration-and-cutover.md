@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | Opened by the owner 2026-12-31 (milestone M11), after M10. Spike [TASK-086](../tasks/TASK-086-bulk-import-spike.md) done; [ADR 0019](../../architecture/adr/0019-migration-identity-key-and-idempotency.md), [ADR 0020](../../architecture/adr/0020-keycloak-owns-the-password-from-export.md) and [TDD-010](../../architecture/tdd/TDD-010-bulk-migration-and-cutover.md) proposed 2026-12-31 |
+| Status | Opened by the owner 2026-12-31 (milestone M11), after M10. Spike [TASK-086](../tasks/TASK-086-bulk-import-spike.md) done; [ADR 0019](../../architecture/adr/0019-migration-identity-key-and-idempotency.md), [ADR 0020](../../architecture/adr/0020-keycloak-owns-the-password-from-export.md) and [TDD-010](../../architecture/tdd/TDD-010-bulk-migration-and-cutover.md) accepted by the owner 2026-12-31 |
 | Roadmap | Step 3b / milestone M11 |
-| Decision | [ADR 0019](../../architecture/adr/0019-migration-identity-key-and-idempotency.md) (identity key, idempotency) and [ADR 0020](../../architecture/adr/0020-keycloak-owns-the-password-from-export.md) (coexistence), both Proposed |
-| Design | [TDD-010](../../architecture/tdd/TDD-010-bulk-migration-and-cutover.md) (Proposed) |
-| Repos | client → keycloak-event-delivery → legacy-hash extension → keycloak-bridge-core → bundle, Laravel and Yii3 bridges → keycloak-cluster (TDD-010 §7) |
+| Decision | [ADR 0019](../../architecture/adr/0019-migration-identity-key-and-idempotency.md) (identity key, idempotency) and [ADR 0020](../../architecture/adr/0020-keycloak-owns-the-password-from-export.md) (coexistence), both Accepted 2026-12-31 |
+| Design | [TDD-010](../../architecture/tdd/TDD-010-bulk-migration-and-cutover.md) (Accepted 2026-12-31) |
+| Repos | client → legacy-hash extension → keycloak-bridge-core → bundle, Laravel and Yii3 bridges → keycloak-cluster (TDD-010 §7) |
 
 ## Goal
 
@@ -82,15 +82,14 @@ Out:
 
 ## Tasks
 
-Planned in TDD-010 §7; each opens once the ADRs and the TDD are accepted.
+Planned in TDD-010 §7; the ADRs and the TDD were accepted by the owner on 2026-12-31.
 
 | Task | What | Status |
 |---|---|---|
 | [TASK-086](../tasks/TASK-086-bulk-import-spike.md) | Spike: bulk import, the first-login storm, the identity key | Done 2026-12-31 |
-| TASK-091 | Client: create with required actions and no credential, read credentials, `reset-password`, `clientId` on typed events | Planned |
-| TASK-092 | keycloak-event-delivery 0.4.0: the envelope's `clientId` | Planned |
-| TASK-093 | Legacy-hash extension 0.2.0: the argon2 cap (TDD-010 §4.7) | Planned |
-| TASK-094 | Core: `UserMigrator`, `PasswordForwarder`, the legacy report, the pre-flight | Planned |
-| TASK-095 | Symfony bundle: `keycloak:users:migrate`, Doctrine source, forward store and worker, listener | Planned |
-| TASK-096 | Laravel and Yii3 bridges: the same, `export` kept as an alias | Planned |
-| TASK-097 | Stand: `keycloak:migration:flow`, `make migration-check`, the runbook, the console | Planned |
+| TASK-091 | Client: create with required actions and no credential, read credentials, `reset-password` | Open |
+| TASK-092 | Legacy-hash extension 0.2.0: the argon2 cap (TDD-010 §4.7) | Planned |
+| TASK-093 | Core: `UserMigrator`, `PasswordForwarder`, the legacy report, the pre-flight | Planned |
+| TASK-094 | Symfony bundle: `keycloak:users:migrate`, Doctrine source, forward store and worker, listener | Planned |
+| TASK-095 | Laravel and Yii3 bridges: the same, `export` kept as an alias | Planned |
+| TASK-096 | Stand: `keycloak:migration:flow`, `make migration-check`, the runbook, the console | Planned |

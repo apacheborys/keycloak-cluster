@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | Proposed 2026-12-31, for the owner (questions in §9) |
+| Status | Accepted 2026-12-31 by the owner, with the recommendations of §9 and the rule of boundaries (§4.0) |
 | Epic | [EPIC-006](../../backlog/epics/EPIC-006-bulk-migration-and-cutover.md) (milestone M11) |
-| Decisions | [ADR 0019](../adr/0019-migration-identity-key-and-idempotency.md) (identity key, idempotency), [ADR 0020](../adr/0020-keycloak-owns-the-password-from-export.md) (coexistence) — both Proposed |
+| Decisions | [ADR 0019](../adr/0019-migration-identity-key-and-idempotency.md) (identity key, idempotency), [ADR 0020](../adr/0020-keycloak-owns-the-password-from-export.md) (coexistence) — both Accepted |
 | Builds on | [TDD-003](TDD-003-legacy-hash-provider.md) (legacy hashes), [TDD-005](TDD-005-bridge-core-and-laravel.md) and [TDD-006](TDD-006-psr15-middleware-psr16-and-yii3.md) (core and bridges), [TDD-007](TDD-007-catch-up-on-a-schedule.md) (job lock), [TDD-009](TDD-009-shared-user-pool.md) (author of a change) |
-| Repos | `keycloak-bridge-core`, `symfony-keycloak-bundle`, `laravel-keycloak-bridge`, `yii3-keycloak-bridge`, `keycloak-php-client`, `keycloak-event-delivery`, `standalone-keycloak-password-hashprovider-extension`, `keycloak-cluster` |
+| Repos | `keycloak-bridge-core`, `symfony-keycloak-bundle`, `laravel-keycloak-bridge`, `yii3-keycloak-bridge`, `keycloak-php-client`, `standalone-keycloak-password-hashprovider-extension`, `keycloak-cluster` |
 | Author / date | Claude, 2026-12-31 |
 
 ## 1. Problem
@@ -55,6 +55,20 @@ Non-goals:
   - first login with argon2id at PHP's defaults, 20 at once: 27–64 s, with 500 and 504 answers.
 
 ## 4. Target design
+
+### 4.0 Boundaries (the owner, 2026-12-31)
+
+- **The writer.** The app that creates, changes or deletes a user writes it to Keycloak. It keeps what it needs for
+  itself, such as the Keycloak id in its own table. It writes for no other app.
+- **Keycloak tells every participant.** Each registered destination gets the event, the writer included.
+- **Each participant keeps its own records** from the event. An app that needs more than the event carries (the
+  Keycloak id, the type, the realm) reads it from Keycloak itself.
+- **What follows for this design:**
+  - the migration is a writer: it creates users and keeps their ids in its own app; the other apps learn of the
+    users from the events;
+  - a password change is written to Keycloak by the app that made it; every app, that one too, reacts to
+    `user.password_changed` on its own;
+  - no part needs to know who made a change. No bridge calls another app.
 
 ### 4.1 The core: the migration service
 
@@ -140,14 +154,11 @@ wants to decide user by user.
 - **The app's call:** after it changes a password, the app calls `KeycloakPasswords::changed($user, $plain)`.
   - If the user has no Keycloak id, the call does nothing.
   - The bridges' READMEs show the one line to add in the change-password and reset flows.
-- **A change in Keycloak:** the bridges' listener for `UserPasswordChanged` (the client's typed event) empties the
-  local hash of the user with that Keycloak id. It keeps the hash when the event's `clientId` is the app's own
-  client.
+- **A password change, from anywhere:** the bridges' listener for `UserPasswordChanged` (the client's typed event)
+  empties the local hash of the user with that Keycloak id, whoever made the change (§4.0). The user's next login
+  to the app goes through Keycloak.
 - **Re-hash on login** (Symfony's `PasswordUpgraderInterface`, Laravel's re-hash) is left alone and forwards
   nothing.
-- **keycloak-event-delivery 0.4.0:** the envelope gains an optional `clientId`, the client of the change, from the
-  event's auth details. The client library maps it to the typed event, and the catch-up reads it from the stored
-  event. It is an additive change and needs no migration.
 
 ### 4.5 The legacy-credential report
 
@@ -221,9 +232,9 @@ back:
   - the pace: concurrency, rate and `Retry-After`;
   - the report formats;
   - `PasswordForwarder`: written once, retried, the plain text deleted;
-  - the listener: drops the hash; keeps it for the app's own client; ignores a user it does not know.
+  - the listener: drops the hash on any password change; ignores a user it does not know.
 - **Unit (bridges):** each source (keyset order, `markMigrated`); the command options.
-- **Unit (extension):** the semaphore (wait, refusal after the wait, the metric); the envelope's `clientId`.
+- **Unit (extension):** the semaphore (wait, refusal after the wait, the metric).
 - **Client e2e on the stand:** create without a credential with `UPDATE_PASSWORD`; the credentials read; a
   `reset-password`.
 - **Stand:** `make migration-check` for the three frameworks; a storm of 50 first logins with argon2id at the stand's
@@ -242,15 +253,14 @@ back:
 
 The order follows the dependencies:
 1. **keycloak-php-client:** create without a credential with required actions; read credentials;
-   `reset-password`; `clientId` on the typed events.
-2. **keycloak-event-delivery 0.4.0:** the envelope's `clientId`.
-3. **standalone-keycloak-password-hashprovider-extension 0.2.0:** the argon2 cap.
-4. **keycloak-bridge-core:** migration, forwarder, legacy report, pre-flight.
-5. **The three bridges:**
+   `reset-password`.
+2. **standalone-keycloak-password-hashprovider-extension 0.2.0:** the argon2 cap.
+3. **keycloak-bridge-core:** migration, forwarder, legacy report, pre-flight.
+4. **The three bridges:**
    - `migrate`, with `export` as an alias;
    - the forward store and worker;
    - the listener.
-6. **The stand:** pinned releases, `keycloak:migration:flow`, `make migration-check`, the runbook.
+5. **The stand:** pinned releases, `keycloak:migration:flow`, `make migration-check`, the runbook.
 
 Each release has its own PR and the owner's approval, as before. Packagist stays deferred.
 
@@ -264,12 +274,12 @@ Each release has its own PR and the owner's approval, as before. Packagist stays
 | The argon2 cap turns a storm into errors instead of a slow page | A refused login can be tried again; the metric shows it; the pace of the cut-over (announce, then spread) is in the runbook |
 | An attribute lookup races a run of another tool | The job lock covers our runs only; the runbook says one migration at a time |
 
-## 9. Open questions for the owner (recommendations)
+## 9. Decisions (the owner, 2026-12-31: the recommendations below, and §4.0)
 
 1. **Identity key (ADR 0019):** Keycloak id, then the attribute; a 409 is a conflict, never a link. *Recommended:*
    accept.
-2. **Coexistence (ADR 0020):** option A, the app forwards and drops a stale hash. *Recommended:* accept, with the
-   envelope's `clientId` in event-delivery 0.4.
+2. **Coexistence (ADR 0020):** option A, the app forwards its change, and every app drops its hash on a change.
+   *Recommended:* accept. Decided with the rule of boundaries (§4.0), which removed the envelope's `clientId`.
 3. **Users without an exportable hash:** created with `UPDATE_PASSWORD` by default, `--refuse-without-hash` for
    today's behaviour. *Recommended:* accept, as EPIC-006 says.
 4. **The argon2 cap:** default the number of CPUs, wait 10 s. *Recommended:* accept; tune on the stand.
