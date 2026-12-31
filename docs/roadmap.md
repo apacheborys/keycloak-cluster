@@ -37,7 +37,7 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | 2 | Stand hardening, CI, Packagist, commit | stand, client, bundle | 1 |
 | 3a | Rewrite the legacy password hash provider | extension, client, bundle | 2 |
 | Q | Quality baseline across all repositories (M5) — [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md) (Done 2026-12-26) | all | 3a |
-| 3b | Bulk user migration and a safe cut-over (M11, owner 2026-12-31) — [EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md); spike [TASK-086](backlog/tasks/TASK-086-bulk-import-spike.md) done | core, bridges, client, extension, stand | 3a, 9 |
+| 3b | Bulk user migration and a safe cut-over (M11, opened 2026-12-31) — [EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md); spike [TASK-086](backlog/tasks/TASK-086-bulk-import-spike.md) done; [ADR 0019](architecture/adr/0019-migration-identity-key-and-idempotency.md), [ADR 0020](architecture/adr/0020-keycloak-owns-the-password-from-export.md) and [TDD-010](architecture/tdd/TDD-010-bulk-migration-and-cutover.md) (Accepted) | core, bridges, client, hash extension, stand | 3a, 9 |
 | 4 | Keycloak events → PHP sync (M6) — [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md), [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (ADR Accepted) | new extension, client, bundle, stand | Q |
 | 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (Done: closed by the owner 2026-12-30) | new packages, stand | Q; webhooks after 4 |
 | 6 | Optional outbox for the app's writes to Keycloak (owner, 2026-12-30: a later milestone, deferred) | client, core, bridges, stand | 5 |
@@ -190,25 +190,31 @@ passwords; non-constant-time MD5 compare; no Symfony legacy hashers; no cost lim
 ## Step 3b — bulk user migration command
 
 The stand proves one user at a time; real migrations need a batch tool.
+
+M11, opened by the owner 2026-12-31: [ADR 0019](architecture/adr/0019-migration-identity-key-and-idempotency.md)
+(identity key, idempotency), [ADR 0020](architecture/adr/0020-keycloak-owns-the-password-from-export.md)
+(coexistence) and [TDD-010](architecture/tdd/TDD-010-bulk-migration-and-cutover.md) are Accepted (the owner, 2026-12-31).
+The design replaces the list below with the tasks of EPIC-006. The list stays as the history of the scope.
 [EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md) is deferred by the owner (2026-12-25): services
 follow the rules by discipline for now, and the libraries add the safeguards step by step. The project review of 2026-12-25 added
 the items below the original list.
 
-- [ ] Spike (Prototyper, throwaway): `POST /admin/realms/{realm}/partialImport` with
+- [x] Spike (Prototyper, throwaway), done 2026-12-31 (TASK-086): `POST /admin/realms/{realm}/partialImport` with
       credentials vs. per-user create — throughput, error reporting, how to read back ids.
 - [ ] Bundle: `keycloak-bridge:migrate-users` over a `MigrationUserSource` interface
       (Doctrine default): batches, `--dry-run`, `--limit`, resume cursor, idempotent (skip /
       link users found by local-id attribute, username or email), write `keycloakId` back,
       roles + attributes, JSON/CSV report, conservative concurrency and backoff on 429/5xx.
 - [ ] Users without a usable hash → created with `UPDATE_PASSWORD` required action.
-- [ ] Client: partial import endpoint + DTOs if the spike picks it.
+- [x] Client: partial import endpoint + DTOs if the spike picks it. Not needed: the spike picked per-user create.
 - [ ] Stand: `keycloak:migration:flow` — seed N local users with mixed hashes, migrate,
       log in as a sample of them, re-run to prove idempotency.
 - [ ] Coexistence rule (review B1): a password changed in Symfony after export, including Symfony's own re-hash
       on login, must not leave Keycloak with the old hash. Either re-export on change or block local changes;
       record the decision first.
 - [ ] Cut-over runbook (review G1, B2): pre-flight, export, coexistence, cut-over, decommission, rollback.
-- [ ] Spike also measures the cut-over login storm: one legacy verification plus one argon2 hash per first login.
+- [x] Spike also measures the cut-over login storm: one legacy verification plus one argon2 hash per first login.
+      Done (TASK-086): argon2id at PHP's defaults overloads the stand; TDD-010 §4.7 caps it.
 - [ ] Legacy-credential report by algorithm id (moved here from the hardening backlog).
 
 ## Step 4 — Keycloak events → PHP sync
@@ -389,6 +395,48 @@ every other app is told; another app changes it, and a third deletes it, each wi
 Order: before EPIC-006 (owner, 2026-12-31), which moves to M11.
 
 ## Review log
+
+### 2026-12-31 — ADR 0019, ADR 0020 and TDD-010 accepted, with the owner's rule of boundaries
+
+- The owner accepted the ADRs and TDD-010 with the recommendations of §9, and added a rule:
+  - the app that makes a change writes it to Keycloak and keeps the Keycloak id for itself;
+  - Keycloak tells every participant;
+  - each participant keeps its own records, and fetches more from Keycloak itself if it needs it.
+- The rule simplified the design:
+  - every app drops its local hash on any `user.password_changed`, the app that made the change included;
+  - the envelope needs no `clientId`, and the event-delivery 0.4 task is dropped;
+  - tasks renumbered: TASK-091 to TASK-096.
+- TDD-010 §4.0 records the rule; ADR 0020's decision, item 3, follows it.
+- The owner asked to delete the stand's tombstones as well: 6,652 deleted copy rows went from the four apps' tables
+  (`keycloak_user_copies WHERE deleted`).
+
+### 2026-12-31 — M11 opened: bulk migration and a safe cut-over; ADR 0019, ADR 0020 and TDD-010 proposed
+
+- The owner merged #97 (audit F3) and opened M11 with EPIC-006.
+- At the owner's request, 27 old test users of the demo realm (`events-flow-…`, `upgrade-0-2-…`, an old `pool-…`
+  and `multi-…`) were deleted through the admin API. The apps' copies follow through the events. The thousands of
+  deleted copies kept by the apps' tables (tombstones) are left for the owner to decide.
+- Proposed:
+  - ADR 0019: a user is found by its Keycloak id, then by its local-id attribute; a 409 is a conflict, never a
+    link; one run at a time.
+  - ADR 0020: Keycloak owns the password from the export. The app forwards a change through an outbox and drops
+    its hash on a change in Keycloak. A re-hash on login is not a change. (As proposed, this needed the envelope's
+    `clientId` in event-delivery 0.4; see the next entry.)
+  - TDD-010:
+    - the core's `UserMigrator` and `keycloak:users:migrate` in the three frameworks;
+    - `UPDATE_PASSWORD` for users without an exportable hash;
+    - the legacy report and the pre-flight;
+    - the argon2 cap in the hash extension;
+    - `keycloak:migration:flow` on the stand.
+  - Open questions: TDD-010 §9.
+- Five-role review of the design:
+  - Builder: a password changed while the migration creates that user fell between ADR 0019 and ADR 0020. Now the
+    write-back is conditional on the exported hash; otherwise the user is deleted and retried (TDD-010 §4.1).
+  - Sweeper: `--rate` dropped; one request at a time, or `--concurrency`.
+  - Grower: a progress line, done of total, rate and time left, also in `JobStatus`.
+  - Maintainer: forwarded passwords are encrypted with the app's key; the pre-flight checks `manage-users`.
+- Found while writing the design: the event envelope does not name the client of a change (`Envelope` has id,
+  type, time, realm, user, origin, Keycloak type). ADR 0020 needs it, so event-delivery 0.4 adds it.
 
 ### 2026-12-31 — Audit F3: realistic names in the stand's checks
 
