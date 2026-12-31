@@ -37,12 +37,13 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | 2 | Stand hardening, CI, Packagist, commit | stand, client, bundle | 1 |
 | 3a | Rewrite the legacy password hash provider | extension, client, bundle | 2 |
 | Q | Quality baseline across all repositories (M5) — [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md) (Done 2026-12-26) | all | 3a |
-| 3b | Bulk user migration and a safe cut-over — [EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md) (Deferred: safeguards come step by step) | bundle, client, stand | 3a |
+| 3b | Bulk user migration and a safe cut-over (M11, owner 2026-12-31) — [EPIC-006](backlog/epics/EPIC-006-bulk-migration-and-cutover.md); spike [TASK-086](backlog/tasks/TASK-086-bulk-import-spike.md) done | core, bridges, client, extension, stand | 3a, 9 |
 | 4 | Keycloak events → PHP sync (M6) — [EPIC-008](backlog/epics/EPIC-008-keycloak-event-webhooks.md), [ADR 0012](architecture/adr/0012-keycloak-webhooks-through-a-transactional-outbox.md) (ADR Accepted) | new extension, client, bundle, stand | Q |
 | 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (Done: closed by the owner 2026-12-30) | new packages, stand | Q; webhooks after 4 |
 | 6 | Optional outbox for the app's writes to Keycloak (owner, 2026-12-30: a later milestone, deferred) | client, core, bridges, stand | 5 |
 | 7 | Catch-up on a schedule, in the background (M8) — [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md) (Done: closed by the owner 2026-12-30), [TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) | core, bridges, stand | 4, 5 |
 | 8 | The stand console: the stand's processes live, and its commands, in a browser (M9) — [EPIC-011](backlog/epics/EPIC-011-stand-console.md) (Done: closed by the owner 2026-12-31), [ADR 0017](architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](architecture/tdd/TDD-008-stand-console.md) (Accepted) | stand | 4, 7 |
+| 9 | One pool of users, many apps: every change reaches every app, and the stand shows it (M10, opened 2026-12-31) — [EPIC-012](backlog/epics/EPIC-012-shared-user-pool-on-the-stand.md), [ADR 0018](architecture/adr/0018-several-event-destinations-per-realm.md) and [TDD-009](architecture/tdd/TDD-009-shared-user-pool.md) (Accepted) | event-delivery, stand | 4, 8 |
 
 ---
 
@@ -370,7 +371,57 @@ existing commands from there. Off-the-shelf tools were weighed (ADR 0017); the o
 
 Order: after M8, before EPIC-006 (owner, 2026-12-30), so that the migration work can be watched on the page.
 
+## Step 9 — one pool of users, many apps (M10)
+
+M10, opened by the owner 2026-12-31: [EPIC-012](backlog/epics/EPIC-012-shared-user-pool-on-the-stand.md),
+[ADR 0018](architecture/adr/0018-several-event-destinations-per-realm.md) and
+[TDD-009](architecture/tdd/TDD-009-shared-user-pool.md) (Accepted 2026-12-31, with the recommendations of TDD-009 §9), spike
+[TASK-087](backlog/tasks/TASK-087-shared-pool-spike.md) done.
+
+Asked by the owner on 2026-12-31: the stand must show the pool of users all apps share. One app creates a user and
+every other app is told; another app changes it, and a third deletes it, each with notifications.
+
+- [ ] The extension delivers a realm's events to several destinations, each on its own; 0.2 settings carry over;
+      release 0.3.0 (TASK-088).
+- [ ] The stand: every app is a destination, writes with a client of its own, and has the pool commands (TASK-089).
+- [ ] The console: the author of each change, delivery per destination, the playground (TASK-090).
+
+Order: before EPIC-006 (owner, 2026-12-31), which moves to M11.
+
 ## Review log
+
+### 2026-12-31 — M10 opened: one pool of users, many apps; spikes done, ADR 0018 and TDD-009 proposed
+
+- The owner merged #93 and closed EPIC-011 and M9. Asked for the bulk migration next, then, on seeing the stand,
+  for the pool of users that all apps share: one app creates a user, every other app is told; another changes it,
+  a third deletes it. The owner put this first (M10) and moved EPIC-006 to M11.
+- Spike for EPIC-006, TASK-086 (realm `spike-m10`, deleted):
+  - one request per user, 4 at once: 274 users/s, an error and an id per user;
+  - `partialImport` is faster (~400/s) but fails a whole batch on one bad user, and `OVERWRITE` changes ids;
+  - 20 first logins at once with PHP's default argon2id overloaded the stand (the deferred argon2 cap is now in
+    EPIC-006);
+  - Keycloak cannot make an attribute unique; every imported user emits an admin event.
+- The owner on the numbers: delays of seconds are normal in everyday work; a migration runs at a controlled pace and
+  retries a failure such as a PostgreSQL problem. Recorded in EPIC-006.
+- Spike for M10, TASK-087: a list of destination components (`UiPageProvider`) works on Keycloak 26.0.5 and 26.8.4,
+  with validation, masked secrets and an admin console page; admin events record their client, and the four apps
+  share `backend`.
+- Incident: two throwaway Keycloaks started at once next to the stand exhausted the Docker VM's memory; the owner
+  restarted Docker. The stand came back by itself. Such checks now run one Keycloak at a time with a capped heap.
+- Proposed: ADR 0018 (an outbox row per destination) and TDD-009; EPIC-012 with TASK-088 to TASK-090.
+- Five-role review:
+  - **Prototyper.** The spike's numbers come from the stand, two nodes in one Docker VM: an order of size, not a
+    capacity plan. The re-check of admin events on 26.0 stays in EPIC-006.
+  - **Builder.** Found in review and fixed in TDD-009: a waiting row without a destination after the upgrade (now
+    dead with a reason; 0.2 would let it wait forever), the rows of a deleted destination (`preRemove`), and a failed
+    insert of N rows (logged and counted; the apps' catch-up closes the gap).
+  - **Sweeper.** Option B was rejected for its joins; the pool commands stay in the stand apps, not the libraries.
+  - **Grower.** The playground fills in a name, offers existing playground users, and marks an app's receipt of its
+    own change.
+  - **Maintainer.** Four clients with the same minimal roles as `backend` (ADR 0009); secrets per destination,
+    masked by Keycloak and kept out of the console's view; the way back to 0.2 needs an empty outbox, and the
+    CHANGELOG will say so.
+- The owner accepted ADR 0018 and TDD-009 with the recommendations of TDD-009 §9 (2026-12-31).
 
 ### 2026-12-30 — Five-role audit of the whole codebase after M9
 
@@ -2018,7 +2069,8 @@ checked before any work, buffers cleared, and hashing refused (verify-only).
     bundle's create/update paths (create-or-link instead of failing on a duplicate).
 - [ ] Extension: cap the number of argon2 verifications running at once (TDD-003, open question 2). Deferred
       2026-12-25: the limits bound the cost of one login; revisit when a load test or a real cut-over shows heap
-      pressure.
+      pressure. **Triggered 2026-12-31** (TASK-086): 20 first logins at once with PHP's default argon2id overloaded the
+      stand. Now in EPIC-006 (M11).
 - [ ] Step 3b: report how many users still have a legacy credential (by algorithm id), so operators know when the
       migration is complete and when to expire the remaining hashes (TASK-033 review). Now in EPIC-006.
 - [x] M5 quality baseline (closed 2026-12-26): [EPIC-007](backlog/epics/EPIC-007-project-review-hardening.md). Item 10 documents the

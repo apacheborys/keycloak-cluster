@@ -65,6 +65,7 @@ Architecture" anti-pattern: one place per decision).
 | [0015](adr/0015-catch-up-through-keycloak-stored-events.md) | Consumers catch up through Keycloak's stored events (Admin API), with one id for push and pull | Accepted |
 | [0016](adr/0016-shared-bridge-core-for-framework-adapters.md) | A shared bridge core (`keycloak-bridge-core`) for the Symfony, Laravel and Yii3 adapters | Accepted |
 | [0017](adr/0017-stand-console-of-our-own.md) | A stand console of our own, on the stand's own data | Accepted |
+| [0018](adr/0018-several-event-destinations-per-realm.md) | Several event destinations per realm, each with its own outbox rows | Accepted |
 
 ### Technical design docs
 
@@ -78,6 +79,7 @@ Architecture" anti-pattern: one place per decision).
 | [TDD-006](tdd/TDD-006-psr15-middleware-psr16-and-yii3.md) | The PSR-15 middleware, PSR-16 in the client, and the Yii3 bridge | [EPIC-009](../backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) | Accepted |
 | [TDD-007](tdd/TDD-007-catch-up-on-a-schedule.md) | Catch-up on a schedule, in the background | [EPIC-010](../backlog/epics/EPIC-010-catch-up-on-a-schedule.md) | Accepted |
 | [TDD-008](tdd/TDD-008-stand-console.md) | The stand console: the stand's processes live, and its commands, in a browser | [EPIC-011](../backlog/epics/EPIC-011-stand-console.md) | Accepted |
+| [TDD-009](tdd/TDD-009-shared-user-pool.md) | One pool of users, many apps: destinations per realm, a client per app, and the playground | [EPIC-012](../backlog/epics/EPIC-012-shared-user-pool-on-the-stand.md) | Accepted |
 
 ## Sources
 
