@@ -45,7 +45,7 @@ class Poller:
         self._copies_since: dict[str, int] = {app.name: 0 for app in apps}
         self._first = True
         self._containers: list[dict] | None = None
-        self._delivery: dict | None = None
+        self._delivery: list[dict] | None = None
         self._sources: dict[str, bool] = {}
         self._stop = threading.Event()
 
@@ -71,11 +71,13 @@ class Poller:
         admin = self._keycloak.admin_events(self._admin_since)
         user = self._keycloak.user_events(self._user_since)
         outbox = self._keycloak.outbox(now - WINDOW_MS)
+        destinations = self._keycloak.delivery()
+        names = {d["id"]: d["name"] for d in destinations or self._delivery or []}
         with self._lock:
             out += self._book.apply_admin_events(admin)
             out += self._book.apply_user_events(user)
             if outbox is not None:
-                out += self._book.apply_outbox(*outbox)
+                out += self._book.apply_outbox(outbox[0], outbox[1], names)
         if admin:
             self._admin_since = max(self._admin_since, admin[-1]["time"] - OVERLAP_MS)
         if user:
@@ -88,10 +90,20 @@ class Poller:
                 out += self._book.apply_received(app.name, list(reversed(received)), None if self._first else now)
                 out += self._book.apply_copies(app.name, copies)
 
-        delivery = self._keycloak.delivery()
-        if delivery is not None and delivery != self._delivery:
-            self._delivery = delivery
-            out.append({"kind": "delivery", "delivery": delivery})
+        if destinations is not None:
+            # Each destination with its waiting and dead rows.
+            counts = outbox[1] if outbox is not None else {}
+            delivery = [
+                d
+                | {
+                    "waiting": sum(n for s, n in counts.get(d["id"], {}).items() if s != "DEAD"),
+                    "dead": counts.get(d["id"], {}).get("DEAD", 0),
+                }
+                for d in destinations
+            ]
+            if delivery != self._delivery:
+                self._delivery = delivery
+                out.append({"kind": "delivery", "delivery": delivery})
 
         sources = {"keycloak": self._keycloak.db.up} | {app.name: app.db.up for app in self._apps}
         if sources != self._sources:
@@ -113,20 +125,22 @@ class Poller:
             self._containers = public
             self._publish([{"kind": "containers", "containers": public}])
 
-    def push_target(self) -> str | None:
-        """The app that push delivery reaches: the http target's host name, if it names an app."""
-        d = self._delivery or {}
-        if not d.get("enabled") or d.get("transport") != "http":
-            return None
-        host = urllib.parse.urlsplit(d.get("target") or "").hostname
-        return next((app.name for app in self._apps if app.name == host), None)
+    def push_targets(self) -> frozenset[str]:
+        """The apps that push delivery reaches: an enabled http destination whose host names the app."""
+        names = {app.name for app in self._apps}
+        hosts = {
+            urllib.parse.urlsplit(d.get("target") or "").hostname
+            for d in self._delivery or []
+            if d.get("enabled") and d.get("transport") == "http"
+        }
+        return frozenset(names & hosts)
 
     def state(self) -> list[dict]:
         """What a new page needs besides the book's snapshot."""
         return [
             {"kind": "containers", "containers": self._containers or []},
             {"kind": "sources", "sources": self._sources},
-            *([{"kind": "delivery", "delivery": self._delivery}] if self._delivery else []),
+            *([{"kind": "delivery", "delivery": self._delivery}] if self._delivery is not None else []),
         ]
 
     def _read_copies(self, app: AppSource) -> list[dict]:

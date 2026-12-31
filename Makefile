@@ -24,10 +24,10 @@ EXTENSION_URL = https://github.com/apacheborys/keycloak-legacy-password-hash-pro
 EXTENSION_JAR = extensions/keycloak-legacy-hash.jar
 # Event delivery extension (TDD-004): the pinned release, each jar checked against a checksum kept here.
 # `make events-extension-local` builds EVENTS_SRC instead, for unreleased changes.
-EVENTS_VERSION ?= 0.2.0
-EVENTS_SHA256 ?= 6caf1d5f921687ba11e76e49e6da36c68f8e1c50cfaea8df9e1f8f5ee173b333
-EVENTS_SQS_SHA256 ?= 9f470026f4f034b7adb004742d29ebcbe043e5fa4c154391240009553d113e05
-EVENTS_PUBSUB_SHA256 ?= 7801d398375334eb3ada38b8009e65f2b9254d3a0c8e8401143809bae335d618
+EVENTS_VERSION ?= 0.3.0
+EVENTS_SHA256 ?= 7188c85d21a90efcf9a32898cf30d9e01982a97804553a3150d97e7292e0aa83
+EVENTS_SQS_SHA256 ?= 27a0c004084251c1d1392069b1f647ec1e21271da7a9790166479f6c0a800fe3
+EVENTS_PUBSUB_SHA256 ?= b781e9df290609aec5d6cca3f51fd59e1c86f760141efd5b3a78f3a1cb72c96c
 EVENTS_URL = https://github.com/apacheborys/keycloak-event-delivery/releases/download/v$(EVENTS_VERSION)
 EVENTS_SRC ?= ../keycloak-event-delivery
 EVENTS_JAR = extensions/keycloak-event-delivery.jar
@@ -35,7 +35,7 @@ EVENTS_SQS_JAR = extensions/keycloak-event-delivery-aws-sqs.jar
 EVENTS_PUBSUB_JAR = extensions/keycloak-event-delivery-gcp-pubsub.jar
 COMPOSE_EVENTS = docker compose -f docker-compose.yml -f docker-compose.events.yml
 
-.PHONY: help demo up wait bootstrap migrate suite jwt-policy legacy-hash extension extension-local events-extension events-extension-local events-up events-e2e events-bootstrap events-flow events-fitness events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8 demo-laravel up-laravel suite-laravel events-flow-laravel demo-yii3 up-yii3 suite-yii3 events-flow-yii3 catch-up-schedule catch-up-schedule-laravel catch-up-schedule-yii3 console console-test console-check
+.PHONY: help demo up wait bootstrap pool pool-check migrate suite jwt-policy legacy-hash extension extension-local events-extension events-extension-local events-up events-e2e events-bootstrap events-flow events-fitness events-vectors-check test lint e2e demo-sf8 up-sf8 suite-sf8 demo-laravel up-laravel suite-laravel events-flow-laravel demo-yii3 up-yii3 suite-yii3 events-flow-yii3 catch-up-schedule catch-up-schedule-laravel catch-up-schedule-yii3 console console-test console-check
 
 help: ## List the targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{ printf "  make %-12s %s\n", $$1, $$2 }'
@@ -60,8 +60,9 @@ wait: ## Wait until both Keycloak nodes and nginx answer
 	  echo "ready: $$url"; \
 	done
 
-bootstrap: ## Create or reconcile the Keycloak client and service account
+bootstrap: ## Create or reconcile the Keycloak clients and service accounts: the shared one and one per app
 	./scripts/bootstrap-keycloak.sh
+	./scripts/bootstrap-app-clients.sh
 
 migrate: ## Run the Symfony database migrations
 	docker compose exec -T symfony php bin/console doctrine:migrations:migrate --no-interaction
@@ -194,6 +195,13 @@ console-test: ## The stand console's unit tests, in its image
 
 console-check: console ## The stand console against the running stand: an event flow shows on its stream (scripts/test-console.py)
 	python3 scripts/test-console.py
+
+pool: events-up bootstrap migrate up-sf8 up-laravel up-yii3 events-bootstrap ## One pool of users, four apps (TDD-009): each app's client, and every app a destination of the realm's events
+	python3 scripts/bootstrap-destinations.py
+	@echo "Try it: docker compose exec laravel php artisan keycloak:pool create anna.kowalska (then update or delete it from another app)"
+
+pool-check: ## A change by one app reaches all four: Laravel creates, Yii3 updates, Symfony 8 deletes (scripts/test-pool.py)
+	python3 scripts/test-pool.py
 
 demo-sf8: .env up wait bootstrap up-sf8 suite-sf8 ## The same demo on the Symfony 8 app (./symfony8, port 8008 or SYMFONY8_PORT; ADR 0010)
 	@echo "Symfony 8 demo is green."

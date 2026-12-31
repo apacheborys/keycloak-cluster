@@ -381,14 +381,65 @@ M10, opened by the owner 2026-12-31: [EPIC-012](backlog/epics/EPIC-012-shared-us
 Asked by the owner on 2026-12-31: the stand must show the pool of users all apps share. One app creates a user and
 every other app is told; another app changes it, and a third deletes it, each with notifications.
 
-- [ ] The extension delivers a realm's events to several destinations, each on its own; 0.2 settings carry over;
-      release 0.3.0 (TASK-088).
-- [ ] The stand: every app is a destination, writes with a client of its own, and has the pool commands (TASK-089).
-- [ ] The console: the author of each change, delivery per destination, the playground (TASK-090).
+- [x] The extension delivers a realm's events to several destinations, each on its own; 0.2 settings carry over;
+      release 0.3.0 (TASK-088). Done 2026-12-31: PR #11 merged and v0.3.0 released, as the owner approved.
+- [x] The stand: every app is a destination, writes with a client of its own, and has the pool commands (TASK-089).
+- [x] The console: the author of each change, delivery per destination, the playground (TASK-090).
 
 Order: before EPIC-006 (owner, 2026-12-31), which moves to M11.
 
 ## Review log
+
+### 2026-12-31 — TASK-089 and TASK-090: one pool, four apps, on the stand and in the console
+
+- The owner approved: PR #11 merged and keycloak-event-delivery v0.3.0 released. The stand pins 0.3.0.
+- TASK-089:
+  - each app has a client of its own, and its writes carry it;
+  - `make pool` makes every app a destination: three page destinations beside the tab, which serves the Symfony
+    app;
+  - `keycloak:pool` in each app; `make pool-check`.
+- TASK-090:
+  - the console shows the author of each change and its own receipt, and each destination's delivery and rows;
+  - a playground runs `keycloak:pool` in an app, with the name checked on the server.
+- Checks: listed in TASK-089 and TASK-090, all green.
+- Five-role review:
+  - Grower: after a create, the playground offers update, so a second click no longer tries the same create.
+  - Maintainer: `console-check` now also checks that the console's role is refused client secrets. The console's
+    grants need event-delivery 0.3, which the stand pins.
+- Deferred to the post-M10 audit:
+  - each destination with its own webhook secret (all share the stand's one now);
+  - unit tests of `keycloak:pool` in the apps (the stand checks cover them).
+
+### 2026-12-31 — PR #95 follow-up: realistic names, the destinations page in the admin console
+
+- The owner asked where the extensions' settings show in Keycloak, and for realistic test names.
+- The stand's Keycloak runs with `declarative-ui`, so realm → Configure → *Event destinations* shows the page of
+  0.3; Realm settings → *Event delivery* shows the tab of 0.2. README says where to look.
+- The playground's users are `first.last` (e-mail `first.last@example.com`); an update gives another last name.
+  Update and delete touch only a user with the pool's e-mail.
+- Checks: `console-test` (38), `lint`, `pool-check`, `console-check` with the playground, the command's refusals,
+  and the admin console and the stand console in the browser. All green.
+- Five-role review: no finding to fix. Deferred to the post-M10 audit:
+  - `declarative-ui` not yet started on Keycloak 26.0 (the stand's other supported version);
+  - the other checks still make technical names (`events-flow-…`, `upgrade-0-2-…`), which the console shows too.
+
+### 2026-12-31 — TASK-088 built: several destinations per realm (event-delivery PR #11)
+
+- The extension has a page *Event destinations*, and one outbox row per enabled destination. Delivery, order per
+  user, retries, the bound and the circuit breaker work per destination. The 0.2 tab is read as `default`.
+  changeSet `evd-outbox-4`.
+- Checks: local CI on 26.0.5 and 26.8.4. On the stand: an upgrade from 0.2 with waiting rows; four destinations,
+  one of them down; `events-flow`, `events-e2e`, `events-fitness` and `console-check` — details in TASK-088.
+- Five-role review:
+  - Builder: a transport that throws was retried and never logged. It now logs at WARN, found when SQS and
+    Pub/Sub failed once on the stand after the Docker restart (cause unknown, fine after a node restart).
+  - Sweeper: the unused `settingsOf` was removed.
+  - Maintainer: the way back to 0.2 needs an empty outbox (CHANGELOG). The changeSet is tested on PostgreSQL only.
+  - Grower: the page and the log name destinations. While a 0.2 tab and a page destination point at one target,
+    events go there twice (README).
+- Deferred:
+  - the Testcontainers tests of TDD-009 §5 (TDD-009 §10; the stand script in TASK-089);
+  - whether a cached SQS client heals after its endpoint is recreated (observed once, not reproduced).
 
 ### 2026-12-31 — M10 opened: one pool of users, many apps; spikes done, ADR 0018 and TDD-009 proposed
 

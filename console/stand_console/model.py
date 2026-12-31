@@ -34,9 +34,11 @@ class AppState:
     copy_source: str | None = None
     copy_seen_ms: int | None = None
 
-    def to_json(self, event_ms: int) -> dict:
+    def to_json(self, event_ms: int, own: bool = False) -> dict:
         return {
             "received": self.received,
+            # The app that made the change gets its own event too: the page marks it.
+            "own": own,
             "receivedAfterMs": None if self.seen_ms is None else max(0, self.seen_ms - event_ms),
             # The copy's time is whole seconds, so a write in the same second as the event shows as 0.
             "copySource": self.copy_source,
@@ -52,7 +54,10 @@ class Event:
     user_id: str | None
     at_ms: int
     app_type: str | None = None  # the type the apps stored: "user.updated", ...
-    outbox: dict | None = None  # status, attempts, lastError, while the row is in the outbox
+    # Per destination name: status, attempts, lastError, while its row is in the outbox. None once all have left.
+    outbox: dict[str, dict] | None = None
+    author: str | None = None  # the client an admin change was made with
+    author_app: str | None = None  # the app whose client that is
     apps: dict[str, AppState] = field(default_factory=dict)
 
     @property
@@ -69,7 +74,12 @@ class Event:
             "atMs": self.at_ms,
             "login": self.is_login,
             "outbox": self.outbox,
-            "apps": {name: state.to_json(self.at_ms) for name, state in sorted(self.apps.items())},
+            "author": self.author,
+            "authorApp": self.author_app,
+            "apps": {
+                name: state.to_json(self.at_ms, own=name == self.author_app)
+                for name, state in sorted(self.apps.items())
+            },
         }
 
 
@@ -93,16 +103,17 @@ class Copy:
 class Book:
     """The last MAX_EVENTS events and each app's copies. Each apply_* returns the messages for the page."""
 
-    def __init__(self, max_events: int = MAX_EVENTS) -> None:
+    def __init__(self, max_events: int = MAX_EVENTS, clients: dict[str, str] | None = None) -> None:
         self._events: OrderedDict[str, Event] = OrderedDict()
         self._max = max_events
+        self._clients = clients or {}  # client id -> app
         self.copies: dict[str, dict[str, Copy]] = {}
         self.outbox_counts: dict[str, int] = {}
 
     # Keycloak ------------------------------------------------------------------------------------------------
 
     def apply_admin_events(self, rows: list[dict]) -> list[dict]:
-        """Rows: id, time (ms), operation, resource_type, resource_path."""
+        """Rows: id, time (ms), operation, resource_type, resource_path, author (a client id, or None)."""
         out = []
         for row in rows:
             if row["id"] in self._events or row["resource_type"] not in USER_RESOURCE_TYPES:
@@ -111,7 +122,11 @@ class Book:
             if user is None:
                 continue
             kind = f"{row['operation']} {row['resource_type']}"
-            out.append(self._add(Event(row["id"], "admin", kind, user, row["time"])))
+            author = row.get("author")
+            event = Event(
+                row["id"], "admin", kind, user, row["time"], author=author, author_app=self._clients.get(author)
+            )
+            out.append(self._add(event))
         return out
 
     def apply_user_events(self, rows: list[dict]) -> list[dict]:
@@ -123,22 +138,32 @@ class Book:
             out.append(self._add(Event(row["id"], "user", row["type"], row["user_id"], row["time"])))
         return out
 
-    def apply_outbox(self, rows: list[dict], counts: dict[str, int]) -> list[dict]:
-        """Rows: the outbox rows still there (id, status, attempts, last_error). A row that left was delivered."""
+    def apply_outbox(
+        self, rows: list[dict], counts: dict[str, dict[str, int]], names: dict[str, str] | None = None
+    ) -> list[dict]:
+        """Rows: the outbox rows still there (event_id, destination_id, status, attempts, last_error); counts: each
+        destination's rows by status; names: destination id -> name. A row that left was delivered."""
         out = []
-        present = {row["id"]: row for row in rows}
+        names = names or {}
+        present: dict[str, dict[str, dict]] = {}
+        for row in rows:
+            name = names.get(row["destination_id"] or "", row["destination_id"] or "no destination")
+            present.setdefault(row["event_id"], {})[name] = {
+                "status": row["status"],
+                "attempts": row["attempts"],
+                "lastError": row["last_error"],
+            }
         for event in self._events.values():
-            row = present.get(event.id)
-            state = (
-                None
-                if row is None
-                else {"status": row["status"], "attempts": row["attempts"], "lastError": row["last_error"]}
-            )
+            state = present.get(event.id)
             if state != event.outbox:
                 event.outbox = state
                 out.append(self._message(event))
-        if counts != self.outbox_counts:
-            self.outbox_counts = dict(counts)
+        totals: dict[str, int] = {}
+        for by_status in counts.values():
+            for status, n in by_status.items():
+                totals[status] = totals.get(status, 0) + n
+        if totals != self.outbox_counts:
+            self.outbox_counts = totals
             out.append({"kind": "outbox", "counts": self.outbox_counts})
         return out
 

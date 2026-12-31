@@ -258,9 +258,10 @@ class EventDeliveryFitness(unittest.TestCase):
         self.delivery(enabled=False)
         now = int(time.time() * 1000)
         psql(
-            "INSERT INTO evd_outbox (id, realm_id, user_id, type, payload, status, attempts, next_attempt_at,"
-            " created_at) SELECT 'fitness-' || g, "
-            f"'{self.realm_id}', NULL, 'user.updated', '{{}}', 'PENDING', 0, {now}, {now} + g"
+            "INSERT INTO evd_outbox (id, event_id, destination_id, realm_id, user_id, type, payload, status, attempts,"
+            " next_attempt_at, created_at) SELECT 'fitness-' || g, 'fitness-' || g,"
+            f" (SELECT id FROM component WHERE parent_id = '{self.realm_id}' AND provider_id = 'Event delivery'),"
+            f" '{self.realm_id}', NULL, 'user.updated', '{{}}', 'PENDING', 0, {now}, {now} + g"
             f" FROM generate_series(1, {BOUND + 500}) AS g"
         )
         since = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

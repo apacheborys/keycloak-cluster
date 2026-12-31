@@ -180,7 +180,7 @@ class EventDeliveryTest(unittest.TestCase):
             receiver("ok")
 
         def dead_row():
-            row = psql(f"SELECT status, last_error FROM evd_outbox WHERE id = '{first[0]['id']}'").stdout.strip()
+            row = psql(f"SELECT status, last_error FROM evd_outbox WHERE event_id = '{first[0]['id']}'").stdout.strip()
             return row if row.startswith("DEAD") else None
 
         row = wait_until("a dead row", dead_row)

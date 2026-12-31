@@ -142,3 +142,23 @@ Each app gets one command, `keycloak:pool`, through its own bridge (the real pat
 - **Q2. The playground's command, `keycloak:pool`**, in each stand app only; not in the libraries
   (recommended: it is a demo, and the libraries already have `createUser`, `updateUser` and `deleteUser`).
 - **Q3. Order:** extension first (release 0.3.0), then the stand and the console in one PR (recommended).
+
+## 10. As built
+
+- §5, extension integration tests: not written as Testcontainers tests. The upgrade from 0.2 and the
+  four-destination case, with one target down, were run on the stand (PostgreSQL, 26.8.4); TASK-088 records the
+  results. TASK-089 makes the four-destination case a stand script. The changeSet is untested on databases other
+  than PostgreSQL.
+- §4.1: destination names are unique by exact comparison. A case-insensitive check would need case mapping of
+  input, which SpotBugs refuses.
+- §4.3:
+  - There are four destinations: the realm's tab for the Symfony app (`default`, switched between transports by
+    the events suites) and three page destinations. TDD-009 planned four page destinations.
+  - They share the stand's one webhook secret, not one secret each.
+  - `make pool` creates them, not `make events-up`.
+  - TASK-089 gives the reasons.
+- §4.4: `keycloak:pool` calls each app's Keycloak HTTP client, not the bridge's `createUser` with a local user. The
+  playground keeps no local users, and the apps' copies come from the events.
+- §4.4, §4.5: names are `first.last` (up to 3 digits may follow), not `pool-*`, at the owner's request. The
+  e-mail `first.last@example.com`, which the pool gives, marks the pool's users: update and delete touch no other.
+

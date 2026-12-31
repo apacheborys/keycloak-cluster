@@ -39,6 +39,8 @@ services:
       KC_PROXY_HEADERS: xforwarded
       KC_HOSTNAME_STRICT: "false"
       KC_HTTP_ENABLED: "true"
+      # Shows the event-delivery page "Event destinations" in the admin console (Configure).
+      KC_FEATURES: ${KC_FEATURES:-declarative-ui}
     command: ["start"]
     volumes:
       - ./extensions:/opt/keycloak/providers
@@ -82,6 +84,8 @@ services:
       KC_PROXY_HEADERS: xforwarded
       KC_HOSTNAME_STRICT: "false"
       KC_HTTP_ENABLED: "true"
+      # Shows the event-delivery page "Event destinations" in the admin console (Configure).
+      KC_FEATURES: ${KC_FEATURES:-declarative-ui}
     command: ["start"]
     volumes:
       - ./extensions:/opt/keycloak/providers
@@ -137,6 +141,8 @@ services:
       CONSOLE_REALM: demo
       CONSOLE_KEYCLOAK_DB: ${POSTGRES_DB}
       CONSOLE_APPS: symfony=${POSTGRES_DB_SYM},symfony8=${POSTGRES_DB_SYM8:-symfony8},laravel=${POSTGRES_DB_LARAVEL:-laravel},yii3=${POSTGRES_DB_YII3:-yii3}
+      # Each app's Keycloak client (TDD-009 §4.3): the console names the app that made a change.
+      CONSOLE_CLIENTS: ${KEYCLOAK_SYMFONY_CLIENT_ID:-backend-symfony}=symfony,${KEYCLOAK_SYMFONY8_CLIENT_ID:-backend-symfony8}=symfony8,${KEYCLOAK_LARAVEL_CLIENT_ID:-backend-laravel}=laravel,${KEYCLOAK_YII3_CLIENT_ID:-backend-yii3}=yii3
       CONSOLE_PROJECT: ${COMPOSE_PROJECT_NAME:-keycloak-cluster}
       CONSOLE_PUBLIC_PORT: ${CONSOLE_PORT:-8095}
     volumes:
@@ -167,8 +173,9 @@ services:
       KEYCLOAK_BRIDGE_CALLSIGN: ${KEYCLOAK_BRIDGE_CALLSIGN}
       KEYCLOAK_BRIDGE_CLIENT_REALM: ${KEYCLOAK_BRIDGE_CLIENT_REALM}
       KEYCLOAK_BRIDGE_USER_REALM: ${KEYCLOAK_BRIDGE_USER_REALM}
-      KEYCLOAK_BRIDGE_CLIENT_ID: ${KEYCLOAK_BRIDGE_CLIENT_ID}
-      KEYCLOAK_BRIDGE_CLIENT_SECRET: ${KEYCLOAK_BRIDGE_CLIENT_SECRET}
+      # Each app writes to Keycloak with a client of its own, so Keycloak records which app made a change (TDD-009 §4.3).
+      KEYCLOAK_BRIDGE_CLIENT_ID: ${KEYCLOAK_SYMFONY_CLIENT_ID:-backend-symfony}
+      KEYCLOAK_BRIDGE_CLIENT_SECRET: ${KEYCLOAK_SYMFONY_CLIENT_SECRET:-local-symfony-secret-not-for-production}
       KEYCLOAK_BRIDGE_MAPPER_REALM: ${KEYCLOAK_BRIDGE_MAPPER_REALM}
       KEYCLOAK_BRIDGE_MAPPER_CLIENT_ID: ${KEYCLOAK_BRIDGE_MAPPER_CLIENT_ID}
       KEYCLOAK_BRIDGE_MAPPER_CLIENT_SECRET: ${KEYCLOAK_BRIDGE_MAPPER_CLIENT_SECRET}
@@ -225,6 +232,8 @@ services:
       <<: *symfony-environment
       DATABASE_URL: postgresql://${POSTGRES_USER_SYM}:${POSTGRES_PASSWORD_SYM}@postgres:5432/${POSTGRES_DB_SYM8:-symfony8}?serverVersion=16&charset=utf8
       LOCK_DSN: postgresql+advisory://${POSTGRES_USER_SYM}:${POSTGRES_PASSWORD_SYM}@postgres:5432/${POSTGRES_DB_SYM8:-symfony8}
+      KEYCLOAK_BRIDGE_CLIENT_ID: ${KEYCLOAK_SYMFONY8_CLIENT_ID:-backend-symfony8}
+      KEYCLOAK_BRIDGE_CLIENT_SECRET: ${KEYCLOAK_SYMFONY8_CLIENT_SECRET:-local-symfony8-secret-not-for-production}
     working_dir: /app
     volumes:
       - ./symfony8:/app
@@ -262,8 +271,8 @@ services:
       KEYCLOAK_CALLSIGN: laravel
       KEYCLOAK_CLIENT_REALM: ${KEYCLOAK_BRIDGE_CLIENT_REALM}
       KEYCLOAK_USER_REALM: ${KEYCLOAK_BRIDGE_USER_REALM}
-      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_BRIDGE_CLIENT_ID}
-      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_BRIDGE_CLIENT_SECRET}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_LARAVEL_CLIENT_ID:-backend-laravel}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_LARAVEL_CLIENT_SECRET:-local-laravel-secret-not-for-production}
       KEYCLOAK_TOKEN_ISSUER: ${KEYCLOAK_BRIDGE_TOKEN_ISSUER:-http://localhost:8080/realms/demo}
       KEYCLOAK_AUDIENCE: ${KEYCLOAK_BRIDGE_AUDIENCE:-account}
       # Keycloak events: the same demo secret and reader client as the Symfony app (`make events-bootstrap`).
@@ -323,8 +332,8 @@ services:
       KEYCLOAK_CALLSIGN: yii3
       KEYCLOAK_CLIENT_REALM: ${KEYCLOAK_BRIDGE_CLIENT_REALM}
       KEYCLOAK_USER_REALM: ${KEYCLOAK_BRIDGE_USER_REALM}
-      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_BRIDGE_CLIENT_ID}
-      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_BRIDGE_CLIENT_SECRET}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_YII3_CLIENT_ID:-backend-yii3}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_YII3_CLIENT_SECRET:-local-yii3-secret-not-for-production}
       KEYCLOAK_TOKEN_ISSUER: ${KEYCLOAK_BRIDGE_TOKEN_ISSUER:-http://localhost:8080/realms/demo}
       KEYCLOAK_AUDIENCE: ${KEYCLOAK_BRIDGE_AUDIENCE:-account}
       # Keycloak events: the same demo secret and reader client as the Symfony app (`make events-bootstrap`).

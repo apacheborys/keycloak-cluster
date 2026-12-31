@@ -96,15 +96,37 @@ class BookTest(unittest.TestCase):
         self.book.apply_copies("symfony", [copy("user.created", 1000)])
         self.assertEqual([], self.book.apply_copies("symfony", [copy("user.created", 1000)]))
 
-    def test_outbox_state_follows_the_row_and_leaves_with_it(self):
+    def test_outbox_state_follows_each_destinations_row_and_leaves_with_it(self):
         self.book.apply_admin_events([admin("e1", 1000)])
-        out = self.book.apply_outbox(
-            [{"id": "e1", "status": "PENDING", "attempts": 2, "last_error": "503"}], {"PENDING": 1}
-        )
+        names = {"d1": "default", "d2": "laravel"}
+        rows = [
+            {"event_id": "e1", "destination_id": "d1", "status": "PENDING", "attempts": 2, "last_error": "503"},
+            {"event_id": "e1", "destination_id": "d2", "status": "DEAD", "attempts": 6, "last_error": "410"},
+        ]
+        out = self.book.apply_outbox(rows, {"d1": {"PENDING": 1}, "d2": {"DEAD": 1, "PENDING": 2}}, names)
         self.assertEqual({"event", "outbox"}, {m["kind"] for m in out})
-        self.assertEqual("PENDING", self.event("e1")["outbox"]["status"])
-        self.book.apply_outbox([], {})
+        self.assertEqual({"PENDING": 3, "DEAD": 1}, self.book.outbox_counts)
+        self.assertEqual("PENDING", self.event("e1")["outbox"]["default"]["status"])
+        self.assertEqual("DEAD", self.event("e1")["outbox"]["laravel"]["status"])
+        # The default destination delivered; laravel's dead row stays.
+        self.book.apply_outbox(rows[1:], {"d2": {"DEAD": 1}}, names)
+        self.assertEqual(["laravel"], list(self.event("e1")["outbox"]))
+        self.book.apply_outbox([], {}, names)
         self.assertIsNone(self.event("e1")["outbox"])
+
+    def test_the_author_is_the_app_whose_client_made_the_change(self):
+        book = Book(clients={"backend-laravel": "laravel"})
+        book.apply_admin_events(
+            [admin("e1", 1000) | {"author": "backend-laravel"}, admin("e2", 2000) | {"author": "admin-cli"}]
+        )
+        received = [{"event_id": "e1", "type": "user.created", "received_count": 1}]
+        book.apply_received("laravel", received, 1500)
+        book.apply_received("symfony", received, 1500)
+        events = {e["id"]: e for e in book.snapshot()["events"]}
+        self.assertEqual(("backend-laravel", "laravel"), (events["e1"]["author"], events["e1"]["authorApp"]))
+        self.assertTrue(events["e1"]["apps"]["laravel"]["own"])
+        self.assertFalse(events["e1"]["apps"]["symfony"]["own"])
+        self.assertEqual(("admin-cli", None), (events["e2"]["author"], events["e2"]["authorApp"]))
 
     def test_keeps_the_newest_events_in_keycloak_order(self):
         book = Book(max_events=2)
