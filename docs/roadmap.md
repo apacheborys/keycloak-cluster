@@ -42,7 +42,7 @@ Stand fixes made (uncommitted at the time): Symfony CLI path in `symfony.Dockerf
 | 5 | Other frameworks: Laravel, Yii3, PSR-15 (M7) — [EPIC-009](backlog/epics/EPIC-009-laravel-and-yii3-bridges.md) (Done: closed by the owner 2026-12-30) | new packages, stand | Q; webhooks after 4 |
 | 6 | Optional outbox for the app's writes to Keycloak (owner, 2026-12-30: a later milestone, deferred) | client, core, bridges, stand | 5 |
 | 7 | Catch-up on a schedule, in the background (M8) — [EPIC-010](backlog/epics/EPIC-010-catch-up-on-a-schedule.md) (Done: closed by the owner 2026-12-30), [TDD-007](architecture/tdd/TDD-007-catch-up-on-a-schedule.md) (Accepted) | core, bridges, stand | 4, 5 |
-| 8 | The stand console: the stand's processes live, and its commands, in a browser (M9, opened 2026-12-30) — [EPIC-011](backlog/epics/EPIC-011-stand-console.md), [ADR 0017](architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](architecture/tdd/TDD-008-stand-console.md) (Accepted) | stand | 4, 7 |
+| 8 | The stand console: the stand's processes live, and its commands, in a browser (M9) — [EPIC-011](backlog/epics/EPIC-011-stand-console.md) (Done: closed by the owner 2026-12-31), [ADR 0017](architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](architecture/tdd/TDD-008-stand-console.md) (Accepted) | stand | 4, 7 |
 
 ---
 
@@ -357,7 +357,7 @@ Proposed (TASK-082; designed in TDD-007 rather than as a TDD-004 §4.9 amendment
 
 ## Step 8 — the stand console (M9)
 
-M9, opened by the owner 2026-12-30: [EPIC-011](backlog/epics/EPIC-011-stand-console.md),
+M9, opened by the owner 2026-12-30 and closed by the owner 2026-12-31: [EPIC-011](backlog/epics/EPIC-011-stand-console.md),
 [ADR 0017](architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](architecture/tdd/TDD-008-stand-console.md)
 (Accepted 2026-12-30, with the recommendations of TDD-008 §9), spike [TASK-083](backlog/tasks/TASK-083-stand-console-spike.md) done.
 
@@ -371,6 +371,43 @@ existing commands from there. Off-the-shelf tools were weighed (ADR 0017); the o
 Order: after M8, before EPIC-006 (owner, 2026-12-30), so that the migration work can be watched on the page.
 
 ## Review log
+
+### 2026-12-30 — Five-role audit of the whole codebase after M9
+
+The owner merged #92 (TASK-084, TASK-085) and asked for the audit the milestone rule requires.
+
+What was covered:
+- Read: the stand console (`console/`: model, sources, poller, server, commands, Docker client, page), its grants
+  script and check, and what changed elsewhere since the post-M8 audit (nothing outside the stand).
+- Run:
+  - `pip-audit` on the console's pinned requirements: none;
+  - `composer audit` in the four stand apps: none;
+  - Dependabot: no open alert on the seven PHP and stand repositories; the Java extensions keep B2 and B3;
+  - `check-one-copy.sh`: no copy in the bridges;
+  - after the fixes: `make console-test` (33 unit tests), `make console-check`, `make lint`.
+
+| # | Role | Finding | Action |
+|---|------|---------|--------|
+| E1 | Builder, Maintainer | **One stuck browser tab froze the console.** When a page's queue was full, the hub dropped the page with a blocking `put`. The poller and the commands publish through the hub, so the whole console stopped. Reproduced with a queue of two | Fixed here: the page's queue is emptied and the end marker put without blocking. A unit test proves that `publish` returns and the page gets nothing more |
+| E2 | Maintainer | `console-grants.sh` named the databases `symfony8`, `laravel` and `yii3` itself, while compose reads them from `.env` | Fixed here: the same variables and defaults as `docker-compose.yml` |
+| E3 | Maintainer | No repository has a `dependabot.yml`: alerts come through the dependency graph (it reads `console/requirements.txt` too), but no version updates are opened | Unchanged: on the backlog with the setup-php pin |
+| E4 | Prototyper | The console matches a copy write to an event by user and type; two writes inside one poll show as one | Unchanged: documented in TDD-008 §11 and on the page's purpose (to watch, not to record) |
+| E5 | Maintainer | Docker's API cannot stop an `exec`: a command silent for 5 minutes is left running | Unchanged: documented; the page says so |
+| E6 | Maintainer | The console runs as root in its container, to read the Docker socket | Unchanged: documented (TDD-008 §4.5); port on 127.0.0.1, opt-in, fixed commands |
+| E7 | Grower | Post-M8 D1: the sentence about `lock_ttl` above the longest run is still missing from the bundle's and the core's docs | Unchanged: with their next PR |
+
+**EPIC-011 against its criteria:**
+1. `make console` starts it; the page shows the services and their state: met.
+2. A change shows within 3 seconds, with its receipt and copy write in each app: met for the app that push delivery
+   reaches (the realm pushes to one app; the others receive through their catch-up). The stand check sees the
+   six changes of a flow arrive within about a second each.
+3. Repeats show as `×N`; a dead outbox row shows with its error: met (137 dead rows from the failure tests show).
+4. The listed commands run with their output; anything else is refused: met (`make console-check`).
+5. No secret on the page, localhost only, no command from another site: met (column grants, view without the secret,
+   `Host`, `Origin`, token).
+
+The owner approved the audit and closed EPIC-011 and M9 (2026-12-31). Next, as the owner ranked it: EPIC-006, bulk migration and a
+safe cut-over (M10).
 
 ### 2026-12-30 — TASK-084 and TASK-085 built: the stand console
 

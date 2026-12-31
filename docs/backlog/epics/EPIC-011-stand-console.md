@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Opened by the owner 2026-12-30 (milestone M9); spike [TASK-083](../tasks/TASK-083-stand-console-spike.md) done; [ADR 0017](../../architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](../../architecture/tdd/TDD-008-stand-console.md) accepted 2026-12-30; TASK-084 and TASK-085 done (in review) |
+| Status | Done — closed by the owner 2026-12-31 (milestone M9); criteria checked in the post-M9 audit (roadmap review log, 2026-12-30). Opened by the owner 2026-12-30; spike [TASK-083](../tasks/TASK-083-stand-console-spike.md) done; [ADR 0017](../../architecture/adr/0017-stand-console-of-our-own.md) and [TDD-008](../../architecture/tdd/TDD-008-stand-console.md) accepted 2026-12-30; TASK-084 and TASK-085 done (#92); post-M9 audit (#93) |
 | Roadmap | Step 8 / milestone M9 |
 | Decision | [ADR 0017](../../architecture/adr/0017-stand-console-of-our-own.md) (Accepted) |
 | Design | [TDD-008](../../architecture/tdd/TDD-008-stand-console.md) (Accepted) |

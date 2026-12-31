@@ -10,3 +10,6 @@
 .idea/
 *.iml
 /events-tls/
+
+# Python bytecode (the stand console, scripts)
+__pycache__/

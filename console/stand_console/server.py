@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import hmac
 import json
 import logging
@@ -59,8 +60,13 @@ class Hub:
                 for message in messages:
                     q.put_nowait(message)
             except queue.Full:
+                # Never block here: the poller and the commands publish through this. Empty the page's queue and
+                # tell its stream to end; the page reconnects and gets a snapshot.
                 self.unsubscribe(q)
-                q.put(None)  # tells the stream to end; the page reconnects and gets a snapshot
+                with contextlib.suppress(queue.Empty):
+                    while True:
+                        q.get_nowait()
+                q.put_nowait(None)
 
 
 class Console:

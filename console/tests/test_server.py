@@ -3,6 +3,7 @@ import json
 import threading
 import unittest
 
+from stand_console import server as server_module
 from stand_console.commands import Refused
 from stand_console.server import Console, Hub, serve
 
@@ -120,6 +121,24 @@ class ServerTest(unittest.TestCase):
         self.hub.publish([{"kind": "event", "event": {"id": "e1"}}])
         self.assertEqual("e1", json.loads(response.fp.readline()[6:])["event"]["id"])
         conn.close()
+
+
+class HubTest(unittest.TestCase):
+    def test_a_page_that_cannot_keep_up_is_dropped_without_blocking(self):
+        original = server_module.CLIENT_QUEUE
+        server_module.CLIENT_QUEUE = 2
+        try:
+            hub = Hub()
+            slow = hub.subscribe()
+            publisher = threading.Thread(target=hub.publish, args=([{"n": 1}, {"n": 2}, {"n": 3}],), daemon=True)
+            publisher.start()
+            publisher.join(2)
+            self.assertFalse(publisher.is_alive(), "publish blocked on a full page queue")
+            self.assertIsNone(slow.get_nowait())  # the stream's end marker, after the queue was emptied
+            hub.publish([{"n": 4}])  # the dropped page gets nothing more
+            self.assertTrue(slow.empty())
+        finally:
+            server_module.CLIENT_QUEUE = original
 
 
 if __name__ == "__main__":
