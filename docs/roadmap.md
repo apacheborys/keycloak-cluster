@@ -382,13 +382,32 @@ Asked by the owner on 2026-12-31: the stand must show the pool of users all apps
 every other app is told; another app changes it, and a third deletes it, each with notifications.
 
 - [ ] The extension delivers a realm's events to several destinations, each on its own; 0.2 settings carry over;
-      release 0.3.0 (TASK-088).
+      release 0.3.0 (TASK-088). Built and checked on the stand (keycloak-event-delivery PR #11); merge and release
+      wait for the owner.
 - [ ] The stand: every app is a destination, writes with a client of its own, and has the pool commands (TASK-089).
 - [ ] The console: the author of each change, delivery per destination, the playground (TASK-090).
 
 Order: before EPIC-006 (owner, 2026-12-31), which moves to M11.
 
 ## Review log
+
+### 2026-12-31 — TASK-088 built: several destinations per realm (event-delivery PR #11)
+
+- The extension has a page *Event destinations*, and one outbox row per enabled destination. Delivery, order per
+  user, retries, the bound and the circuit breaker work per destination. The 0.2 tab is read as `default`.
+  changeSet `evd-outbox-4`.
+- Checks: local CI on 26.0.5 and 26.8.4. On the stand: an upgrade from 0.2 with waiting rows; four destinations,
+  one of them down; `events-flow`, `events-e2e`, `events-fitness` and `console-check` — details in TASK-088.
+- Five-role review:
+  - Builder: a transport that throws was retried and never logged. It now logs at WARN, found when SQS and
+    Pub/Sub failed once on the stand after the Docker restart (cause unknown, fine after a node restart).
+  - Sweeper: the unused `settingsOf` was removed.
+  - Maintainer: the way back to 0.2 needs an empty outbox (CHANGELOG). The changeSet is tested on PostgreSQL only.
+  - Grower: the page and the log name destinations. While a 0.2 tab and a page destination point at one target,
+    events go there twice (README).
+- Deferred:
+  - the Testcontainers tests of TDD-009 §5 (TDD-009 §10; the stand script in TASK-089);
+  - whether a cached SQS client heals after its endpoint is recreated (observed once, not reproduced).
 
 ### 2026-12-31 — M10 opened: one pool of users, many apps; spikes done, ADR 0018 and TDD-009 proposed
 

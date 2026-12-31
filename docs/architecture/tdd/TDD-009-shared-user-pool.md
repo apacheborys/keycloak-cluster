@@ -142,3 +142,13 @@ Each app gets one command, `keycloak:pool`, through its own bridge (the real pat
 - **Q2. The playground's command, `keycloak:pool`**, in each stand app only; not in the libraries
   (recommended: it is a demo, and the libraries already have `createUser`, `updateUser` and `deleteUser`).
 - **Q3. Order:** extension first (release 0.3.0), then the stand and the console in one PR (recommended).
+
+## 10. As built
+
+- §5, extension integration tests: not written as Testcontainers tests. The upgrade from 0.2 and the
+  four-destination case, with one target down, were run on the stand (PostgreSQL, 26.8.4); TASK-088 records the
+  results. TASK-089 makes the four-destination case a stand script. The changeSet is untested on databases other
+  than PostgreSQL.
+- §4.1: destination names are unique by exact comparison. A case-insensitive check would need case mapping of
+  input, which SpotBugs refuses.
+
