@@ -16,6 +16,7 @@ goes to the app's webhook route and the flow is its own `keycloak:events:flow`.
 """
 
 import argparse
+import importlib.util
 import os
 import subprocess
 import sys
@@ -23,6 +24,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPOSE = ["docker", "compose", "-f", "docker-compose.yml", "-f", "docker-compose.events.yml"]
+_spec = importlib.util.spec_from_file_location("bootstrap_destinations", ROOT / "scripts" / "bootstrap-destinations.py")
+bootstrap_destinations = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(bootstrap_destinations)
 
 
 APPS = {
@@ -52,6 +56,8 @@ def main():
     app = APPS[parser.parse_args().app]
     hook = app["hook"]
     results = {}
+    # The pool's destinations (make pool) would push to the apps too, beside the path under test.
+    pool_was_on = bootstrap_destinations.apply(False, only_existing=True)
     try:
         results["webhook"] = bootstrap("on", hook=hook) and flow(app, "webhook")
         results["catch-up"] = bootstrap("off", hook=hook) and flow(app, "catch-up")
@@ -60,6 +66,8 @@ def main():
         results["pubsub"] = bootstrap("on", "gcp-pubsub") and flow(app, "pubsub")
     finally:
         bootstrap("on")
+        if pool_was_on:
+            bootstrap_destinations.apply(True, only_existing=True)
     for via, ok in results.items():
         print(f"{via}: {'OK' if ok else 'FAILED'}")
     sys.exit(0 if results and all(results.values()) else 1)

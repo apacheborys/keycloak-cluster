@@ -22,6 +22,7 @@ return [
     'keycloak:jwt-authorization:flow' => Commands\KeycloakJwtAuthorizationFlowCommand::class,
     'keycloak:jwt-policy:demo' => Commands\JwtPolicyDemoCommand::class,
     'keycloak:local-id-fallback:flow' => Commands\KeycloakLocalIdFallbackFlowCommand::class,
+    'keycloak:pool' => Commands\KeycloakPoolCommand::class,
     'keycloak:password-export:flow' => Commands\KeycloakPasswordExportFlowCommand::class,
     'keycloak:role-management:flow' => Commands\KeycloakRoleManagementFlowCommand::class,
     'keycloak:signing-keys:load-run' => Commands\KeycloakSigningKeysLoadRunCommand::class,

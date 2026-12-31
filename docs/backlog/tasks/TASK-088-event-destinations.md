@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In review: keycloak-event-delivery PR #11; the 0.3.0 release waits for the owner |
+| Status | Done 2026-12-31: PR #11 merged and v0.3.0 released, as the owner approved; the stand pins it |
 | Epic | [EPIC-012](../epics/EPIC-012-shared-user-pool-on-the-stand.md) |
 | Design | [TDD-009](../../architecture/tdd/TDD-009-shared-user-pool.md) §4.1–4.2, [ADR 0018](../../architecture/adr/0018-several-event-destinations-per-realm.md) |
 | Repos | keycloak-event-delivery, keycloak-cluster (pins the release) |

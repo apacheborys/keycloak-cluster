@@ -51,6 +51,6 @@ Out:
 | Task | What | Status |
 |---|---|---|
 | [TASK-087](../tasks/TASK-087-shared-pool-spike.md) | Spike: several destinations per realm; who made a change | Done |
-| [TASK-088](../tasks/TASK-088-event-destinations.md) | Extension: destinations, an outbox row per destination, the settings of 0.2 carried over; release 0.3.0 (TDD-009 §4.1–4.2) | In progress |
-| TASK-089 | Stand: four destinations, a client per app, the pool commands in each app (TDD-009 §4.3–4.4) | To do |
+| [TASK-088](../tasks/TASK-088-event-destinations.md) | Extension: destinations, an outbox row per destination, the settings of 0.2 carried over; release 0.3.0 (TDD-009 §4.1–4.2) | Done 2026-12-31: event-delivery PR #11, release v0.3.0 |
+| [TASK-089](../tasks/TASK-089-pool-on-the-stand.md) | Stand: four destinations, a client per app, the pool commands in each app (TDD-009 §4.3–4.4) | Done 2026-12-31 (stand PR with TASK-090) |
 | TASK-090 | Console: author, delivery per destination, the playground (TDD-009 §4.5) | To do |

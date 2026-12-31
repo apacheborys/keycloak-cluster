@@ -87,6 +87,10 @@ return [
     \App\Console\Commands\KeycloakEventsFlowCommand::class => ['__construct()' => [
         'realm' => $stand['user_realm'],
     ]],
+    \App\Console\Commands\KeycloakPoolCommand::class => ['__construct()' => [
+        'realm' => $stand['user_realm'],
+        'clientId' => $bridge['client_id'],
+    ]],
     \App\Console\Commands\KeycloakEventsCopiesCommand::class => ['__construct()' => [
         'realm' => $stand['user_realm'],
     ]],

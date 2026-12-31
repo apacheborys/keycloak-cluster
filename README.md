@@ -26,6 +26,14 @@ make demo   # build, start, bootstrap Keycloak, migrate, run all flows; idempote
 - `make console` opens the stand console at http://localhost:8095 (TDD-008): each change made in Keycloak on its way
   to every app's local copy, live, and the apps' `keycloak:events:*` commands with their output. `make console-check`
   checks it against the running stand.
+- `make pool` shows one pool of users shared by four apps (TDD-009). Each app writes to Keycloak with a client of
+  its own, and gets every change through its own event destination. Create a user from one app, change it from
+  another and delete it from a third:
+  `docker compose exec laravel php artisan keycloak:pool create pool-anna`, then
+  `docker compose exec yii3 ./yii keycloak:pool update pool-anna`, then
+  `docker compose exec symfony8 php bin/console keycloak:pool delete pool-anna`. Names start with `pool-`. Each app's
+  `keycloak:events:copies` shows the change, and the admin console's admin events name the app that made it.
+  `make pool-check` runs these three steps and checks all four apps.
 - `make catch-up-schedule` (and `-laravel`, `-yii3`) runs an app's catch-up in the background, as a scheduler would
   (TDD-007): each change once without push, an overlapping run skipped, and `keycloak:events:status` OK, then STALE
   once the runner stops.
@@ -34,7 +42,7 @@ make demo   # build, start, bootstrap Keycloak, migrate, run all flows; idempote
 - `make lint` checks the stand's shell and Python scripts, the Dockerfile, and that `symfony/` and `symfony8/` share
   the same code.
 - `make e2e` runs the client's end-to-end tests against the stand (needs `../keycloak-php-client`).
-- `make events-e2e` checks event delivery on both Keycloak nodes (with the pinned event delivery 0.2.0 jars);
+- `make events-e2e` checks event delivery on both Keycloak nodes (with the pinned event delivery 0.3.0 jars);
   `make events-flow` checks that user changes in Keycloak reach the Symfony app (webhook, catch-up, reconcile, SQS, Pub/Sub), and
   `make events-fitness` runs the fitness functions; see [Extensions](docs/stand/running.md#extensions).
 - `make help` lists all targets; `docker compose --profile sf8 --profile laravel --profile yii3 down` stops the stand.

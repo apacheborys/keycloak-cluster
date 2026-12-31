@@ -381,10 +381,9 @@ M10, opened by the owner 2026-12-31: [EPIC-012](backlog/epics/EPIC-012-shared-us
 Asked by the owner on 2026-12-31: the stand must show the pool of users all apps share. One app creates a user and
 every other app is told; another app changes it, and a third deletes it, each with notifications.
 
-- [ ] The extension delivers a realm's events to several destinations, each on its own; 0.2 settings carry over;
-      release 0.3.0 (TASK-088). Built and checked on the stand (keycloak-event-delivery PR #11); merge and release
-      wait for the owner.
-- [ ] The stand: every app is a destination, writes with a client of its own, and has the pool commands (TASK-089).
+- [x] The extension delivers a realm's events to several destinations, each on its own; 0.2 settings carry over;
+      release 0.3.0 (TASK-088). Done 2026-12-31: PR #11 merged and v0.3.0 released, as the owner approved.
+- [x] The stand: every app is a destination, writes with a client of its own, and has the pool commands (TASK-089).
 - [ ] The console: the author of each change, delivery per destination, the playground (TASK-090).
 
 Order: before EPIC-006 (owner, 2026-12-31), which moves to M11.
